@@ -11,6 +11,7 @@ import {
   commitMarch,
 } from "../systems/marchUnits";
 import { placeOrder } from "../systems/placeOrder";
+import { recallOrders } from "../systems/recallOrders";
 
 type Pointer = Input.Pointer;
 
@@ -28,14 +29,15 @@ export const handleInput = (
       }),
     );
 
-  hud.button.on("pointerup", () => {
+  hud.primary.on("pointerup", () => {
     if (marchOrigin(world) === undefined) advancePhase(world);
     else commitMarch(world);
     refresh();
   });
 
-  hud.cancel.on("pointerup", () => {
-    cancelMarch(world);
+  hud.secondary.on("pointerup", () => {
+    if (world.phase === "order") recallOrders(world);
+    else cancelMarch(world);
     refresh();
   });
 

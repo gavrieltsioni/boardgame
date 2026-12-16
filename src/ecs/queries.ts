@@ -19,6 +19,9 @@ export const grantedOrder = (
   kind: OrderKind,
 ) => orders.get(token)!.find((order) => order.kind === kind);
 
+export const hasPlacedOrders = ({ orders, locations }: World) =>
+  [...orders.keys()].some((order) => locations.has(order));
+
 export const orderableTerritories = (world: World): Entity[] =>
   [...world.territories.keys()].filter(
     (territory) =>

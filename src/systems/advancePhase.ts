@@ -1,14 +1,14 @@
 import { resolvableMarches } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { extractResources } from "./extractResources";
+import { recallOrders } from "./recallOrders";
 
 const finishActionPhase = (world: World) => {
   extractResources(world);
   world.phase = "order";
   world.activeOrder = undefined;
   world.spentOrders.clear();
-  for (const order of world.orders.keys())
-    world.locations.delete(order);
+  recallOrders(world);
 };
 
 export const finishResolvedMarches = (world: World) => {

@@ -11,7 +11,8 @@ const EFFECTS: Record<OrderKind, (bonus: number) => string> = {
   march: (bonus) =>
     `Move to neighbors${bonus > 0 ? `, +${bonus} attack` : ""}`,
   defend: (bonus) => `+${bonus} defense here`,
-  extract: (bonus) => `Collect ${1 + bonus} resource here`,
+  extract: (bonus) =>
+    `Collect ${1 + bonus} resource${bonus > 0 ? "s" : ""} here`,
 };
 
 const describeOrder = ({ kind, bonus }: Order): Description => ({

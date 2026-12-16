@@ -1,6 +1,4 @@
 import { createEntity, type World } from "../ecs/world";
-import { PIECE_SIZE, RESOURCE_SIZE } from "../config";
-import { roomiestPoint, squareAround } from "../map/geometry";
 import { carveLandmass } from "../map/landmass";
 import {
   findBorders,
@@ -10,6 +8,7 @@ import {
   type Border,
 } from "../map/outlines";
 import { growRegions } from "../map/regions";
+import { findSpots } from "../map/spots";
 import { createDiagram } from "../map/voronoi";
 
 const createTerritoryMap = () => {
@@ -38,15 +37,6 @@ export const generateTerritories = (world: World) => {
       .map(({ beyond }) => entities.get(beyond)!);
     world.territories.set(entity, new Set(neighbors));
     world.outlines.set(entity, outline);
-    const pieceSpot = roomiestPoint(outline);
-    world.pieceSpots.set(entity, pieceSpot);
-    const pieceArea = squareAround(pieceSpot, PIECE_SIZE);
-    const resourceSpot = roomiestPoint(outline, pieceArea);
-    const resourceArea = squareAround(resourceSpot, RESOURCE_SIZE);
-    world.resourceSpots.set(entity, resourceSpot);
-    world.orderSpots.set(
-      entity,
-      roomiestPoint(outline, pieceArea, resourceArea),
-    );
+    world.spots.set(entity, findSpots(outline));
   }
 };

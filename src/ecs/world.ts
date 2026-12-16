@@ -9,6 +9,11 @@ export type Phase = "order" | "action";
 export const PIECE_KINDS = ["footman", "knight"] as const;
 export type PieceKind = (typeof PIECE_KINDS)[number];
 
+export interface Strength {
+  attack: number;
+  defense: number;
+}
+
 export const ORDER_KINDS = ["march", "defend", "extract"] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
 
@@ -26,6 +31,9 @@ export interface Hero {
 export const RESOURCE_KINDS = ["castle", "gold"] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
+export type SpotKind = PieceKind | "resource" | "order";
+export type TerritorySpots = Record<SpotKind, Point>;
+
 export interface Extraction {
   territory: Entity;
   resource: ResourceKind;
@@ -38,9 +46,7 @@ export interface World {
   nextEntity: Entity;
   phase: Phase;
   outlines: Map<Entity, Point[]>;
-  pieceSpots: Map<Entity, Point>;
-  orderSpots: Map<Entity, Point>;
-  resourceSpots: Map<Entity, Point>;
+  spots: Map<Entity, TerritorySpots>;
   territories: TerritoryGraph;
   pieces: Map<Entity, PieceKind>;
   teams: Map<Entity, Team>;
@@ -51,16 +57,16 @@ export interface World {
   extractions: Extraction[];
   locations: Map<Entity, Entity>;
   spentOrders: Set<Entity>;
-  selected?: Entity;
+  activeOrder?: Entity;
+  grabbed: Set<Entity>;
+  marched: Set<Entity>;
 }
 
 export const createWorld = (): World => ({
   nextEntity: LOCAL_PLAYER + 1,
   phase: "order",
   outlines: new Map(),
-  pieceSpots: new Map(),
-  orderSpots: new Map(),
-  resourceSpots: new Map(),
+  spots: new Map(),
   territories: new Map(),
   pieces: new Map(),
   teams: new Map([[LOCAL_PLAYER, PLAYER_TEAM]]),
@@ -71,6 +77,8 @@ export const createWorld = (): World => ({
   extractions: [],
   locations: new Map(),
   spentOrders: new Set(),
+  grabbed: new Set(),
+  marched: new Set(),
 });
 
 export const createEntity = (world: World): Entity =>

@@ -3,7 +3,7 @@ import { MOVE_DURATION } from "../config";
 import type { Entity } from "../ecs/world";
 import type { Point } from "../map/geometry";
 
-export type Sprite = GameObjects.Image | GameObjects.Container;
+export type Sprite = GameObjects.Container;
 export type Sprites = Map<Entity, Sprite>;
 
 interface Placement extends Point {

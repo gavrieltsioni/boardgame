@@ -3,6 +3,7 @@ import type {
   Order,
   PieceKind,
   ResourceKind,
+  Strength,
   Team,
 } from "./ecs/world";
 
@@ -22,6 +23,7 @@ export const OCEAN_COLOR = 0xa9cbd6;
 export const TERRITORY_COLOR = 0xe9c46a;
 export const BORDER_COLOR = 0x4a4238;
 export const HIGHLIGHT_COLOR = 0xffffff;
+export const ORIGIN_COLOR = 0xb5473c;
 export const PANEL_COLOR = 0x3b342c;
 export const BUTTON_COLOR = "#e9c46a";
 export const TEXT_COLOR = "#fffaf0";
@@ -33,8 +35,10 @@ export const TEAM_COLORS: Record<Team, number> = {
 };
 
 export const PIECE_SIZE = 40;
-export const SELECTED_PIECE_SIZE = 52;
+export const GRABBED_PIECE_SIZE = 50;
+export const GRABBED_PIECE_OFFSET = 12;
 export const PLACED_ORDER_SIZE = 34;
+export const READY_ORDER_SCALE = 1.25;
 export const SHELVED_ORDER_SIZE = 60;
 export const SPENT_ORDER_ALPHA = 0.35;
 export const HERO_CARD = {
@@ -55,9 +59,16 @@ export const EXTRACTION_DURATION = 1600;
 
 export const PLAYER_TEAM: Team = "red";
 
-export const STARTING_PIECES: PieceKind[] = [
-  "footman", "footman", "footman", "footman",
-  "knight", "knight",
+export const PIECE_STRENGTH: Record<PieceKind, Strength> = {
+  footman: { attack: 1, defense: 1 },
+  knight: { attack: 3, defense: 3 },
+};
+
+export const STARTING_ARMIES: PieceKind[][] = [
+  ["footman", "footman", "footman"],
+  ["footman", "footman", "knight"],
+  ["knight", "knight"],
+  ["footman"],
 ];
 
 export const STARTING_ORDERS: Order[] = [

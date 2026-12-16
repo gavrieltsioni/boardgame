@@ -1,20 +1,17 @@
 import type { Scene } from "phaser";
-import { NUMBER_FONT, SHELVED_ORDER_SIZE } from "../config";
+import { SHELVED_ORDER_SIZE } from "../config";
 import type { Order } from "../ecs/world";
-import { addText } from "./addText";
+import { addNumber } from "./addText";
+import { formatBonus } from "./formatBonus";
 
-const formatBonus = (bonus: number) =>
-  bonus > 0 ? `+${bonus}` : `${bonus}`;
-
-export const createOrderToken = (scene: Scene, order: Order) => {
+export const createOrderToken = (
+  scene: Scene,
+  { kind, bonus }: Order,
+) => {
   const size = SHELVED_ORDER_SIZE;
-  const icon = scene.add
-    .image(0, 0, order.kind)
-    .setDisplaySize(size, size);
-  const bonus = addText(scene, 0, 25, formatBonus(order.bonus), 28)
-    .setFontFamily(NUMBER_FONT)
-    .setFontStyle("bold")
-    .setStroke("#2f2a25", 8)
-    .setResolution(2);
-  return scene.add.container(0, 0, [icon, bonus]).setSize(size, size);
+  const icon = scene.add.image(0, 0, kind).setDisplaySize(size, size);
+  const label = addNumber(scene, 0, 25, 28);
+  return scene.add
+    .container(0, 0, [icon, label.setText(formatBonus(bonus))])
+    .setSize(size, size);
 };

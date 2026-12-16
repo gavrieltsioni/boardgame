@@ -19,6 +19,7 @@ export interface Hud {
   stockpile: Record<ResourceKind, GameObjects.Text>;
   hint: GameObjects.Text;
   button: GameObjects.Text;
+  cancel: GameObjects.Text;
 }
 
 const CENTER = MAP.width / 2;
@@ -55,8 +56,8 @@ const addShelfLabels = (scene: Scene) =>
     addText(scene, x, SHELF_CENTER + 38, capitalize(kind), 16);
   });
 
-const addButton = (scene: Scene) =>
-  addText(scene, MAP.width - 150, SHELF_CENTER, "", 20)
+const addButton = (scene: Scene, x: number, label = "") =>
+  addText(scene, x, SHELF_CENTER, label, 20)
     .setColor("#2f2a25")
     .setBackgroundColor(BUTTON_COLOR)
     .setPadding(20, 14)
@@ -82,6 +83,7 @@ export const createHud = (scene: Scene, team: Team): Hud => {
       gold: addCounter(scene, MAP.width - 130, "gold"),
     },
     hint: addText(scene, CENTER, BANNER_CENTER + 20, "", 16),
-    button: addButton(scene),
+    button: addButton(scene, MAP.width - 150),
+    cancel: addButton(scene, MAP.width - 290, "Cancel"),
   };
 };

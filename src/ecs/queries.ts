@@ -1,24 +1,17 @@
+import { PIECE_STRENGTH } from "../config";
 import type { Entity, OrderKind, World } from "./world";
 
-const occupant = (
+const occupants = (
   { locations }: World,
   candidates: Map<Entity, unknown>,
   territory: Entity,
 ) =>
-  [...candidates.keys()].find(
+  [...candidates.keys()].filter(
     (entity) => locations.get(entity) === territory,
   );
 
-export const pieceAt = (world: World, territory: Entity) =>
-  occupant(world, world.pieces, territory);
-
-export const orderAt = (world: World, territory: Entity) =>
-  occupant(world, world.orders, territory);
-
-export const vacantNeighbors = (world: World, territory: Entity) =>
-  [...world.territories.get(territory)!].filter(
-    (neighbor) => pieceAt(world, neighbor) === undefined,
-  );
+export const unitsAt = (world: World, territory: Entity) =>
+  occupants(world, world.pieces, territory);
 
 export const grantedOrder = (
   { orders }: World,
@@ -26,32 +19,47 @@ export const grantedOrder = (
   kind: OrderKind,
 ) => orders.get(token)!.find((order) => order.kind === kind);
 
-const canMarchFrom = (world: World, territory: Entity) => {
-  const order = orderAt(world, territory);
+export const orderableTerritories = (world: World): Entity[] =>
+  [...world.territories.keys()].filter(
+    (territory) =>
+      unitsAt(world, territory).length > 0 &&
+      occupants(world, world.orders, territory).length === 0,
+  );
+
+const canMarch = (world: World, token: Entity) => {
+  const territory = world.locations.get(token);
   return (
-    order !== undefined &&
-    grantedOrder(world, order, "march") !== undefined &&
-    !world.spentOrders.has(order) &&
-    pieceAt(world, territory) !== undefined &&
-    vacantNeighbors(world, territory).length > 0
+    territory !== undefined &&
+    !world.spentOrders.has(token) &&
+    grantedOrder(world, token, "march") !== undefined &&
+    unitsAt(world, territory).length > 0
   );
 };
 
-export const orderableTerritories = (world: World): Entity[] =>
-  [...world.pieces.keys()]
-    .map((piece) => world.locations.get(piece)!)
-    .filter((territory) => orderAt(world, territory) === undefined);
+export const resolvableMarches = (world: World): Entity[] =>
+  world.phase === "action" && world.activeOrder === undefined
+    ? [...world.orders.keys()].filter((t) => canMarch(world, t))
+    : [];
 
-export const marchOrigins = (world: World): Entity[] =>
-  [...world.territories.keys()].filter((territory) =>
-    canMarchFrom(world, territory),
-  );
+export const marchOrigin = (world: World): Entity | undefined =>
+  world.phase === "action" && world.activeOrder !== undefined
+    ? world.locations.get(world.activeOrder)
+    : undefined;
 
 export const availableTerritories = (world: World): Entity[] => {
-  const { phase, selected } = world;
-  if (phase === "order")
-    return selected === undefined ? [] : orderableTerritories(world);
-  return selected === undefined
-    ? marchOrigins(world)
-    : vacantNeighbors(world, world.locations.get(selected)!);
+  const origin = marchOrigin(world);
+  if (origin !== undefined)
+    return world.grabbed.size > 0
+      ? [...world.territories.get(origin)!]
+      : [];
+  return world.activeOrder === undefined
+    ? []
+    : orderableTerritories(world);
 };
+
+export const grabbedAttack = (world: World): number =>
+  [...world.grabbed].reduce(
+    (sum, unit) =>
+      sum + PIECE_STRENGTH[world.pieces.get(unit)!].attack,
+    0,
+  );

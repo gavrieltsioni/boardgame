@@ -1,4 +1,4 @@
-import { Geom, Scene, type GameObjects, type Input } from "phaser";
+import { Scene } from "phaser";
 import {
   BANNER_HEIGHT,
   SHELVED_ORDER_SIZE,
@@ -11,12 +11,9 @@ import {
   PIECE_KINDS,
   RESOURCE_KINDS,
 } from "../ecs/world";
-import type { Sprite, Sprites } from "../graphics/glideSprite";
+import type { Sprites } from "../graphics/glideSprite";
 import { createHud } from "../graphics/hud";
-import { advancePhase } from "../systems/advancePhase";
 import { generateTerritories } from "../systems/generateTerritories";
-import { activateTerritory } from "../systems/marchPieces";
-import { placeOrder } from "../systems/placeOrder";
 import { renderExtractions } from "../systems/renderExtractions";
 import { renderHighlights } from "../systems/renderHighlights";
 import { renderHud } from "../systems/renderHud";
@@ -30,6 +27,7 @@ import {
   setUpPieces,
   setUpResources,
 } from "../systems/setUpGame";
+import { handleInput } from "./handleInput";
 
 const TEXTURE_SIZE = {
   width: SHELVED_ORDER_SIZE * 2,
@@ -73,54 +71,7 @@ export class MapScene extends Scene {
       renderHud(this.world, hud);
       renderExtractions(this.world, this);
     };
-    this.handleInput(hud.button, refresh);
+    handleInput(this, this.world, hud, refresh);
     refresh();
-  }
-
-  private handleInput(
-    button: GameObjects.Text,
-    refresh: () => void,
-  ) {
-    button.on("pointerup", () => {
-      advancePhase(this.world);
-      refresh();
-    });
-    this.input.on("pointerdown", (pointer: Input.Pointer) => {
-      activateTerritory(this.world, this.territoryAt(pointer));
-      refresh();
-    });
-    this.input.on(
-      "dragstart",
-      (_: Input.Pointer, sprite: Sprite) => {
-        this.world.selected = sprite.getData("entity");
-        refresh();
-      },
-    );
-    this.input.on(
-      "drag",
-      (pointer: Input.Pointer, sprite: Sprite) => {
-        this.tweens.killTweensOf(sprite);
-        sprite.setPosition(pointer.worldX, pointer.worldY);
-        this.children.bringToTop(sprite);
-      },
-    );
-    this.input.on(
-      "dragend",
-      (pointer: Input.Pointer, sprite: Sprite) => {
-        const territory = this.territoryAt(pointer);
-        placeOrder(this.world, sprite.getData("entity"), territory);
-        refresh();
-      },
-    );
-  }
-
-  private territoryAt({ worldX, worldY }: Input.Pointer) {
-    const { outlines } = this.world;
-    return [...outlines.keys()].find((territory) =>
-      new Geom.Polygon(outlines.get(territory)).contains(
-        worldX,
-        worldY,
-      ),
-    );
   }
 }

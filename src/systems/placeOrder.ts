@@ -10,5 +10,5 @@ export const placeOrder = (
   if (territory === undefined) world.locations.delete(order);
   else if (orderableTerritories(world).includes(territory))
     world.locations.set(order, territory);
-  world.selected = undefined;
+  world.activeOrder = undefined;
 };

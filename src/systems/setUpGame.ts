@@ -1,7 +1,7 @@
 import {
+  STARTING_ARMIES,
   STARTING_HEROES,
   STARTING_ORDERS,
-  STARTING_PIECES,
   STARTING_RESOURCES,
 } from "../config";
 import {
@@ -14,11 +14,13 @@ import { shuffle } from "../map/random";
 export const setUpPieces = (world: World) => {
   const territories = shuffle([...world.territories.keys()]);
   const team = world.teams.get(LOCAL_PLAYER)!;
-  STARTING_PIECES.forEach((kind, index) => {
-    const piece = createEntity(world);
-    world.pieces.set(piece, kind);
-    world.teams.set(piece, team);
-    world.locations.set(piece, territories[index]);
+  STARTING_ARMIES.forEach((army, index) => {
+    for (const kind of army) {
+      const piece = createEntity(world);
+      world.pieces.set(piece, kind);
+      world.teams.set(piece, team);
+      world.locations.set(piece, territories[index]);
+    }
   });
 };
 

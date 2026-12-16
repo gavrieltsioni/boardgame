@@ -6,12 +6,12 @@ import { addText } from "../graphics/addText";
 const UNITS = { castle: "VP", gold: "Gold" };
 
 export const renderExtractions = (
-  { extractions, resourceSpots }: World,
+  { extractions, spots }: World,
   scene: Scene,
 ) => {
   for (const extraction of extractions.splice(0)) {
     const { territory, resource, amount } = extraction;
-    const { x, y } = resourceSpots.get(territory)!;
+    const { x, y } = spots.get(territory)!.resource;
     const gain = `+${amount} ${UNITS[resource]}`;
     const label = addText(scene, x, y - 20, gain, 22).setStroke(
       "#2f2a25",

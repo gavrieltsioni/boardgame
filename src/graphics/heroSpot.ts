@@ -1,13 +1,33 @@
 import { HERO_CARD } from "../config";
 import type { Entity, World } from "../ecs/world";
+import type { Point } from "../map/geometry";
+
+const clearance = (a: Point, b: Point) => {
+  const { placedWidth, pieceDistance } = HERO_CARD;
+  const beside = Math.abs(a.x - b.x) / (placedWidth * 0.65);
+  const stacked = Math.abs(a.y - b.y) / pieceDistance;
+  return Math.max(beside, stacked);
+};
 
 export const heroSpot = (
-  { pieceSpots, resourceSpots, resources }: World,
+  { spots, resources }: World,
   territory: Entity,
-) => {
-  const { x, y } = pieceSpots.get(territory)!;
-  const resourceAbove =
-    resources.has(territory) && resourceSpots.get(territory)!.y < y;
+): Point => {
+  const { footman, knight, resource, order } = spots.get(territory)!;
+  const obstacles = resources.has(territory)
+    ? [footman, knight, resource]
+    : [footman, knight];
+  const crowding = (spot: Point) =>
+    Math.min(...obstacles.map((o) => clearance(spot, o)), 1);
   const offset = HERO_CARD.pieceDistance;
-  return { x, y: resourceAbove ? y + offset : y - offset };
+  return [footman, knight]
+    .flatMap(({ x, y }) => [
+      { x, y: y - offset },
+      { x, y: y + offset },
+    ])
+    .reduce(
+      (best, spot) =>
+        crowding(spot) > crowding(best) ? spot : best,
+      order,
+    );
 };

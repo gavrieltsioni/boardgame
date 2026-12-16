@@ -14,7 +14,7 @@ const createCoastline = () => {
     waves.reduce(
       (radius, { frequency, height, phase }) =>
         radius + height * Math.sin(frequency * angle + phase),
-      0.8,
+      MAP.landReach,
     );
 };
 
@@ -23,7 +23,10 @@ const createLandTest = () => {
   return ({ x, y }: Point) => {
     const dx = (2 * x) / MAP.width - 1;
     const dy = (2 * y) / MAP.height - 1;
-    return Math.hypot(dx, dy) < coastline(Math.atan2(dy, dx));
+    const power = MAP.landSquareness;
+    const distance =
+      (Math.abs(dx) ** power + Math.abs(dy) ** power) ** (1 / power);
+    return distance < coastline(Math.atan2(dy, dx));
   };
 };
 

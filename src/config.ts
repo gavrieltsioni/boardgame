@@ -8,8 +8,10 @@ import type {
 } from "./ecs/world";
 
 export const MAP = {
-  width: 1280,
+  width: 1600,
   height: 720,
+  landReach: 0.92,
+  landSquareness: 4,
   cells: 700,
   relaxations: 1,
   territories: 45,

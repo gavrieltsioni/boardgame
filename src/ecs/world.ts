@@ -28,7 +28,11 @@ export interface Hero {
   orders: Order[];
 }
 
-export const RESOURCE_KINDS = ["castle", "gold"] as const;
+export const RESOURCE_KINDS = [
+  "castle",
+  "influence",
+  "gold",
+] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
 export type SpotKind = PieceKind | "resource" | "order";
@@ -45,6 +49,7 @@ export interface World {
   nextEntity: Entity;
   phase: Phase;
   activeTeam: Team;
+  dominance: Team[];
   outlines: Map<Entity, Point[]>;
   spots: Map<Entity, TerritorySpots>;
   territories: TerritoryGraph;
@@ -62,10 +67,17 @@ export interface World {
   marched: Set<Entity>;
 }
 
+const emptyStockpile = (): Stockpile => ({
+  castle: 0,
+  influence: 0,
+  gold: 0,
+});
+
 export const createWorld = (): World => ({
   nextEntity: 0,
   phase: "order",
   activeTeam: "red",
+  dominance: [...TEAMS],
   outlines: new Map(),
   spots: new Map(),
   territories: new Map(),
@@ -75,8 +87,8 @@ export const createWorld = (): World => ({
   heroes: new Map(),
   resources: new Map(),
   stockpiles: {
-    red: { castle: 0, gold: 0 },
-    blue: { castle: 0, gold: 0 },
+    red: emptyStockpile(),
+    blue: emptyStockpile(),
   },
   announcements: [],
   locations: new Map(),

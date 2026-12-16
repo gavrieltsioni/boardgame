@@ -1,7 +1,11 @@
 import { grantedOrder, hasAlliesAt } from "../ecs/queries";
 import type { World } from "../ecs/world";
 
-const UNITS = { castle: "VP", gold: "Gold" };
+const UNITS = {
+  castle: "VP",
+  influence: "Influence",
+  gold: "Gold",
+};
 
 export const extractResources = (world: World) => {
   for (const token of world.orders.keys()) {

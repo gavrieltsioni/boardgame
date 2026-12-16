@@ -106,6 +106,8 @@ export const STARTING_HEROES: Hero[] = [
 
 export const STARTING_RESOURCES: ResourceKind[] = [
   "castle", "castle", "castle", "castle",
+  "influence", "influence", "influence",
+  "influence", "influence",
   "gold", "gold", "gold", "gold",
   "gold", "gold", "gold", "gold",
 ];

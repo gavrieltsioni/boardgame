@@ -8,8 +8,8 @@ import {
   SHELF_HEIGHT,
   STARTING_ORDERS,
 } from "../config";
-import type { Phase, ResourceKind } from "../ecs/world";
-import { addText } from "./addText";
+import { TEAMS, type Phase, type ResourceKind } from "../ecs/world";
+import { addNumber, addText } from "./addText";
 import { capitalize } from "./capitalize";
 import { SHELF_CENTER, orderSlot } from "./shelf";
 
@@ -17,6 +17,7 @@ export interface Hud {
   badge: { disc: GameObjects.Arc; name: GameObjects.Text };
   phases: Record<Phase, GameObjects.Text>;
   stockpile: Record<ResourceKind, GameObjects.Text>;
+  dominance: GameObjects.Arc[];
   hint: GameObjects.Text;
   primary: GameObjects.Text;
   secondary: GameObjects.Text;
@@ -42,12 +43,25 @@ const addCounter = (
   );
 };
 
+const addDisc = (scene: Scene, x: number) =>
+  scene.add
+    .circle(x, BANNER_CENTER, 15)
+    .setStrokeStyle(2, HIGHLIGHT_COLOR);
+
 const addTeamBadge = (scene: Scene) => ({
-  disc: scene.add
-    .circle(48, BANNER_CENTER, 15)
-    .setStrokeStyle(2, HIGHLIGHT_COLOR),
+  disc: addDisc(scene, 48),
   name: addText(scene, 76, BANNER_CENTER, "", 20).setOrigin(0, 0.5),
 });
+
+const addDominance = (scene: Scene) => {
+  addText(scene, 340, BANNER_CENTER, "Dominance", 20);
+  return TEAMS.map((_, index) => {
+    const x = 420 + index * 42;
+    const disc = addDisc(scene, x);
+    addNumber(scene, x, BANNER_CENTER, 18).setText(`${index + 1}`);
+    return disc;
+  });
+};
 
 const addShelfLabels = (scene: Scene) =>
   STARTING_ORDERS.forEach(({ kind }, index) => {
@@ -79,9 +93,11 @@ export const createHud = (scene: Scene): Hud => {
       action: addPhase("Action", PHASE_OFFSET),
     },
     stockpile: {
-      castle: addCounter(scene, MAP.width - 340, "castle"),
+      castle: addCounter(scene, MAP.width - 520, "castle"),
+      influence: addCounter(scene, MAP.width - 310, "influence"),
       gold: addCounter(scene, MAP.width - 130, "gold"),
     },
+    dominance: addDominance(scene),
     hint: addText(scene, CENTER, BANNER_CENTER + 20, "", 16),
     primary: addButton(scene).setX(MAP.width - 40),
     secondary: addButton(scene),

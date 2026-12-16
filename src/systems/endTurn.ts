@@ -1,21 +1,26 @@
 import { resolvableMarches } from "../ecs/queries";
 import { TEAMS, type World } from "../ecs/world";
 import { extractResources } from "./extractResources";
+import { refreshRound } from "./refreshRound";
 
-const finishRound = (world: World) => {
-  extractResources(world);
-  world.phase = "order";
-  world.spentOrders.clear();
-  for (const token of world.orders.keys())
-    world.locations.delete(token);
+const turnOrder = ({ phase, dominance }: World) =>
+  phase === "order" ? TEAMS : dominance;
+
+const startNextPhase = (world: World) => {
+  if (world.phase === "order") world.phase = "action";
+  else {
+    extractResources(world);
+    refreshRound(world);
+    world.phase = "order";
+  }
+  world.activeTeam = turnOrder(world)[0];
 };
 
 const passTurn = (world: World) => {
-  const next = TEAMS[TEAMS.indexOf(world.activeTeam) + 1];
-  world.activeTeam = next ?? TEAMS[0];
-  if (next) return;
-  if (world.phase === "order") world.phase = "action";
-  else finishRound(world);
+  const order = turnOrder(world);
+  const next = order[order.indexOf(world.activeTeam) + 1];
+  if (next) world.activeTeam = next;
+  else startNextPhase(world);
 };
 
 export const skipResolvedTurns = (world: World) => {

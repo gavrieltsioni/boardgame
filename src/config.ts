@@ -135,6 +135,7 @@ export const STARTING_HEROES: Hero[] = [
   },
 ];
 
+export const CASTLES_TO_WIN = 4;
 export const CASTLES_PER_TEAM = 2;
 export const CASTLE_DISTANCE = 2;
 

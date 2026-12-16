@@ -3,6 +3,7 @@ import { totalStrength } from "../ecs/battles";
 import {
   activeOrders,
   alliesAt,
+  extractableAt,
   grantedOrder,
   orderableTerritories,
 } from "../ecs/queries";
@@ -16,7 +17,7 @@ const extractScore = (
   territory: Entity,
 ) => {
   const extract = grantedOrder(world, token, "extract");
-  return extract
+  return extract && extractableAt(world, territory)
     ? resourceValue(world, territory) * (1 + extract.bonus)
     : 0;
 };

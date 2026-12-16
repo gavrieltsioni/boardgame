@@ -18,7 +18,8 @@ type BidPart = "title" | "lower" | "amount" | "raise";
 export interface Hud {
   badge: { disc: GameObjects.Arc; name: GameObjects.Text };
   phases: Record<Phase, GameObjects.Text>;
-  stockpile: Record<ResourceKind, GameObjects.Text>;
+  resources: Record<ResourceKind, GameObjects.Text>;
+  victory: GameObjects.Text;
   dominance: GameObjects.Arc[];
   bid: Record<BidPart, GameObjects.Text>;
   hint: GameObjects.Text;
@@ -111,11 +112,13 @@ export const createHud = (scene: Scene): Hud => {
       order: addPhase("Order", -PHASE_OFFSET),
       action: addPhase("Action", PHASE_OFFSET),
     },
-    stockpile: {
-      castle: addCounter(scene, MAP.width - 520, "castle"),
+    resources: {
+      castle: addCounter(scene, MAP.width - 550, "castle"),
       influence: addCounter(scene, MAP.width - 310, "influence"),
       gold: addCounter(scene, MAP.width - 130, "gold"),
     },
+    victory: addText(scene, CENTER, MAP.height / 2, "", 88)
+      .setDepth(1),
     dominance: addDominance(scene),
     bid: addBid(scene),
     hint: addText(scene, CENTER, BANNER_CENTER + 20, "", 16),

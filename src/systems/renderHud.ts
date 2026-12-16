@@ -3,7 +3,9 @@ import {
   grantedOrder,
   hasPlacedOrders,
   marchOrigin,
+  victoryPoints,
   viewingTeam,
+  winningTeam,
 } from "../ecs/queries";
 import {
   attackerWins,
@@ -11,17 +13,11 @@ import {
   totalStrength,
   type Battle,
 } from "../ecs/battles";
-import { TEAM_COLORS } from "../config";
-import { RESOURCE_KINDS, type World } from "../ecs/world";
+import { CASTLES_TO_WIN, TEAM_COLORS } from "../config";
+import type { World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
 import { formatBonus } from "../graphics/formatBonus";
 import type { Hud } from "../graphics/hud";
-
-const RESOURCE_LABELS = {
-  castle: "Victory Points",
-  influence: "Influence",
-  gold: "Gold",
-};
 
 const attackHint = (world: World) => {
   const { bonus } = grantedOrder(world, world.activeOrder!, "march")!;
@@ -51,6 +47,12 @@ const waitingHints = {
 
 const describe = (world: World) => {
   const controller = activeController(world);
+  if (controller === undefined)
+    return {
+      hint: "Refresh the page to play again",
+      primary: "",
+      secondary: "",
+    };
   if (controller !== "human")
     return {
       hint: waitingHints[controller],
@@ -92,6 +94,16 @@ const renderBid = (world: World, { bid }: Hud) => {
   bid.raise.setAlpha(amount < gold ? 1 : 0.4);
 };
 
+const renderVictory = (world: World, { victory }: Hud) => {
+  const winner = winningTeam(world);
+  victory.setVisible(winner !== undefined);
+  if (winner)
+    victory
+      .setText(`${capitalize(winner)} Team Wins!`)
+      .setColor(`#${TEAM_COLORS[winner].toString(16)}`)
+      .setStroke("#fffaf0", 14);
+};
+
 export const renderHud = (world: World, hud: Hud) => {
   const { phase, activeTeam, stockpiles, marched } = world;
   const { hint, primary, secondary } = describe(world);
@@ -101,14 +113,17 @@ export const renderHud = (world: World, hud: Hud) => {
   hud.badge.name.setText(`${capitalize(activeTeam)} Team's Turn`);
   hud.phases.order.setAlpha(phase === "order" ? 1 : 0.35);
   hud.phases.action.setAlpha(phase === "action" ? 1 : 0.35);
-  for (const kind of RESOURCE_KINDS) {
-    const amount = stockpiles[viewingTeam(world)][kind];
-    hud.stockpile[kind].setText(`${RESOURCE_LABELS[kind]} ${amount}`);
-  }
+  const viewer = viewingTeam(world);
+  const { influence, gold } = stockpiles[viewer];
+  const points = `${victoryPoints(world, viewer)}/${CASTLES_TO_WIN}`;
+  hud.resources.castle.setText(`Victory Points ${points}`);
+  hud.resources.influence.setText(`Influence ${influence}`);
+  hud.resources.gold.setText(`Gold ${gold}`);
   world.dominance.forEach((team, rank) =>
     hud.dominance[rank].setFillStyle(TEAM_COLORS[team]),
   );
   renderBid(world, hud);
+  renderVictory(world, hud);
   hud.hint.setText(hint);
   hud.primary
     .setText(primary)

@@ -46,7 +46,8 @@ export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 export type SpotKind = PieceKind | "resource" | "order";
 export type TerritorySpots = Record<SpotKind, Point>;
 
-export type Stockpile = Record<ResourceKind, number>;
+export type ExtractableKind = Exclude<ResourceKind, "castle">;
+export type Stockpile = Record<ExtractableKind, number>;
 
 export interface Announcement {
   territory: Entity;
@@ -83,7 +84,6 @@ export const perTeam = <T>(create: (team: Team) => T) =>
   ) as Record<Team, T>;
 
 const startingStockpile = (): Stockpile => ({
-  castle: 0,
   influence: 0,
   gold: STARTING_GOLD,
 });

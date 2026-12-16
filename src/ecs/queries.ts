@@ -1,8 +1,16 @@
-import { PLAYER_TEAM } from "../config";
-import type { Entity, OrderKind, World } from "./world";
+import { CASTLES_TO_WIN, PLAYER_TEAM } from "../config";
+import {
+  TEAMS,
+  type Entity,
+  type OrderKind,
+  type Team,
+  type World,
+} from "./world";
 
 export const activeController = (world: World) =>
-  world.controllers[world.activeTeam];
+  winningTeam(world)
+    ? undefined
+    : world.controllers[world.activeTeam];
 
 export const viewingTeam = (world: World) =>
   activeController(world) === "human"
@@ -38,6 +46,21 @@ export const controllingTeam = (world: World, territory: Entity) => {
     .filter((holder) => !marched.has(holder))
     .map((holder) => teams.get(holder))
     .find((team) => team !== undefined);
+};
+
+export const victoryPoints = (world: World, team: Team) =>
+  [...world.resources].filter(
+    ([territory, resource]) =>
+      resource === "castle" &&
+      controllingTeam(world, territory) === team,
+  ).length;
+
+export const winningTeam = (world: World) =>
+  TEAMS.find((team) => victoryPoints(world, team) >= CASTLES_TO_WIN);
+
+export const extractableAt = (world: World, territory: Entity) => {
+  const resource = world.resources.get(territory);
+  return resource === "castle" ? undefined : resource;
 };
 
 export const ordersAt = (world: World, territory: Entity) =>

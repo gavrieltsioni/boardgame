@@ -1,8 +1,8 @@
 import type { GameObjects } from "phaser";
 import { HIGHLIGHT_COLOR } from "../config";
+import { marchDestinations, marchOrigins } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { drawOutline } from "../graphics/drawOutline";
-import { destinations } from "./movePieces";
 
 export const renderHighlights = (
   world: World,
@@ -12,6 +12,10 @@ export const renderHighlights = (
     .clear()
     .lineStyle(4, HIGHLIGHT_COLOR)
     .fillStyle(HIGHLIGHT_COLOR, 0.35);
-  for (const territory of destinations(world))
+  const clickable =
+    world.selected === undefined
+      ? marchOrigins(world)
+      : marchDestinations(world);
+  for (const territory of clickable)
     drawOutline(graphics, world.outlines.get(territory)!);
 };

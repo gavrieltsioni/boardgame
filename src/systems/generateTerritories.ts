@@ -1,5 +1,6 @@
 import { createEntity, type World } from "../ecs/world";
-import { innermostPoint } from "../map/geometry";
+import { PIECE_SIZE } from "../config";
+import { roomiestPoint, squareAround } from "../map/geometry";
 import { carveLandmass } from "../map/landmass";
 import {
   findBorders,
@@ -37,6 +38,11 @@ export const generateTerritories = (world: World) => {
       .map(({ beyond }) => entities.get(beyond)!);
     world.territories.set(entity, new Set(neighbors));
     world.outlines.set(entity, outline);
-    world.centers.set(entity, innermostPoint(outline));
+    const pieceSpot = roomiestPoint(outline);
+    world.pieceSpots.set(entity, pieceSpot);
+    world.orderSpots.set(
+      entity,
+      roomiestPoint(outline, squareAround(pieceSpot, PIECE_SIZE)),
+    );
   }
 };

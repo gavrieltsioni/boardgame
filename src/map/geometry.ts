@@ -30,7 +30,20 @@ export const smooth = (path: Point[], passes: number): Point[] => {
   return smooth([path[0], ...rounded, path.at(-1)!], passes - 1);
 };
 
-export const innermostPoint = (outline: Point[]): Point => {
-  const [x, y] = polylabel([outline.map((p) => [p.x, p.y])]);
+export const roomiestPoint = (...rings: Point[][]): Point => {
+  const [x, y] = polylabel(
+    rings.map((ring) => ring.map((p) => [p.x, p.y])),
+  );
   return { x, y };
 };
+
+export const squareAround = ({ x, y }: Point, size: number) =>
+  [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([dx, dy]) => ({
+    x: x + (dx * size) / 2,
+    y: y + (dy * size) / 2,
+  }));

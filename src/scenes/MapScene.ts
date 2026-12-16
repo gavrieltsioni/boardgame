@@ -1,47 +1,97 @@
-import { Geom, Scene, type Input } from "phaser";
-import { PIECE_SIZE } from "../config";
-import { createWorld, PIECE_KINDS } from "../ecs/world";
+import { Geom, Scene, type GameObjects, type Input } from "phaser";
+import { BANNER_HEIGHT, SHELVED_ORDER_SIZE } from "../config";
+import {
+  createWorld,
+  ORDER_KINDS,
+  PIECE_KINDS,
+} from "../ecs/world";
+import type { Sprites } from "../graphics/glideSprite";
+import { createHud } from "../graphics/hud";
+import { advancePhase } from "../systems/advancePhase";
 import { colorTerritories } from "../systems/colorTerritories";
 import { generateTerritories } from "../systems/generateTerritories";
-import { activateTerritory } from "../systems/movePieces";
-import { placePieces } from "../systems/placePieces";
+import { activateTerritory } from "../systems/marchPieces";
+import { placeOrder } from "../systems/placeOrder";
 import { renderHighlights } from "../systems/renderHighlights";
-import { renderPieces, type Sprites } from "../systems/renderPieces";
+import { renderHud } from "../systems/renderHud";
+import { renderOrders } from "../systems/renderOrders";
+import { renderPieces } from "../systems/renderPieces";
 import { renderTerritories } from "../systems/renderTerritories";
+import { setUpOrders, setUpPieces } from "../systems/setUpGame";
+
+const TEXTURE_SIZE = {
+  width: SHELVED_ORDER_SIZE * 2,
+  height: SHELVED_ORDER_SIZE * 2,
+};
 
 export class MapScene extends Scene {
   private readonly world = createWorld();
   private readonly sprites: Sprites = new Map();
 
   preload() {
-    const size = { width: PIECE_SIZE * 2, height: PIECE_SIZE * 2 };
     for (const kind of PIECE_KINDS)
-      this.load.svg(kind, `pieces/${kind}.svg`, size);
+      this.load.svg(kind, `pieces/${kind}.svg`, TEXTURE_SIZE);
+    for (const kind of ORDER_KINDS)
+      this.load.svg(kind, `orders/${kind}.svg`, TEXTURE_SIZE);
   }
 
   create() {
     generateTerritories(this.world);
     colorTerritories(this.world);
-    placePieces(this.world);
-    renderTerritories(this.world, this.add.graphics());
+    setUpPieces(this.world);
+    setUpOrders(this.world);
 
+    this.cameras.main.setScroll(0, -BANNER_HEIGHT);
+    renderTerritories(this.world, this.add.graphics());
     const highlights = this.add.graphics();
+    const hud = createHud(this);
+
     const refresh = () => {
       renderHighlights(this.world, highlights);
       renderPieces(this.world, this, this.sprites);
+      renderOrders(this.world, this, this.sprites);
+      renderHud(this.world, hud);
     };
-    this.input.on("pointerdown", ({ x, y }: Input.Pointer) => {
-      activateTerritory(this.world, this.territoryAt(x, y));
-      refresh();
-    });
+    this.handleInput(hud.button, refresh);
     refresh();
   }
 
-  private territoryAt(x: number, y: number) {
-    return [...this.world.outlines.keys()].find((territory) =>
-      new Geom.Polygon(this.world.outlines.get(territory)).contains(
-        x,
-        y,
+  private handleInput(
+    button: GameObjects.Text,
+    refresh: () => void,
+  ) {
+    button.on("pointerup", () => {
+      advancePhase(this.world);
+      refresh();
+    });
+    this.input.on("pointerdown", (pointer: Input.Pointer) => {
+      activateTerritory(this.world, this.territoryAt(pointer));
+      refresh();
+    });
+    this.input.on(
+      "drag",
+      (pointer: Input.Pointer, sprite: GameObjects.Image) => {
+        this.tweens.killTweensOf(sprite);
+        sprite.setPosition(pointer.worldX, pointer.worldY);
+        this.children.bringToTop(sprite);
+      },
+    );
+    this.input.on(
+      "dragend",
+      (pointer: Input.Pointer, sprite: GameObjects.Image) => {
+        const territory = this.territoryAt(pointer);
+        placeOrder(this.world, sprite.getData("entity"), territory);
+        refresh();
+      },
+    );
+  }
+
+  private territoryAt({ worldX, worldY }: Input.Pointer) {
+    const { outlines } = this.world;
+    return [...outlines.keys()].find((territory) =>
+      new Geom.Polygon(outlines.get(territory)).contains(
+        worldX,
+        worldY,
       ),
     );
   }

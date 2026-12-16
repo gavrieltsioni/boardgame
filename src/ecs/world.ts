@@ -14,6 +14,7 @@ export type OrderKind = (typeof ORDER_KINDS)[number];
 
 export interface Hero {
   name: string;
+  portrait: string;
   orders: OrderKind[];
 }
 
@@ -33,7 +34,7 @@ export interface World {
   pieces: Map<Entity, PieceKind>;
   teams: Map<Entity, Team>;
   orders: Map<Entity, OrderKind[]>;
-  heroes: Map<Entity, string>;
+  heroes: Map<Entity, Hero>;
   resources: Map<Entity, ResourceKind>;
   stockpile: Record<ResourceKind, number>;
   extractions: Entity[];

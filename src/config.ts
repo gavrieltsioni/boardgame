@@ -37,10 +37,13 @@ export const PLACED_ORDER_SIZE = 34;
 export const SHELVED_ORDER_SIZE = 60;
 export const SPENT_ORDER_ALPHA = 0.35;
 export const HERO_CARD = {
-  width: 136,
-  height: 96,
-  placedWidth: 56,
-  iconSize: 46,
+  width: 168,
+  height: 104,
+  placedWidth: 100,
+  pieceDistance: 50,
+  portraitSize: 68,
+  iconSize: 36,
+  gap: 4,
   color: 0xf6ecd2,
   borderColor: 0xc9962b,
 };
@@ -62,7 +65,11 @@ export const STARTING_ORDERS: OrderKind[] = [
 ];
 
 export const STARTING_HEROES: Hero[] = [
-  { name: "King Arthur", orders: ["march", "defend"] },
+  {
+    name: "King Arthur",
+    portrait: "king-arthur",
+    orders: ["march", "defend"],
+  },
 ];
 
 export const STARTING_RESOURCES: ResourceKind[] = [

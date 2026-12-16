@@ -35,9 +35,9 @@ export const setUpOrders = (world: World) => {
 };
 
 export const setUpHeroes = (world: World) => {
-  for (const { name, orders } of STARTING_HEROES) {
-    const hero = createEntity(world);
-    world.heroes.set(hero, name);
-    world.orders.set(hero, orders);
+  for (const hero of STARTING_HEROES) {
+    const entity = createEntity(world);
+    world.heroes.set(entity, hero);
+    world.orders.set(entity, hero.orders);
   }
 };

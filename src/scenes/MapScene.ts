@@ -1,5 +1,9 @@
 import { Geom, Scene, type GameObjects, type Input } from "phaser";
-import { BANNER_HEIGHT, SHELVED_ORDER_SIZE } from "../config";
+import {
+  BANNER_HEIGHT,
+  SHELVED_ORDER_SIZE,
+  STARTING_HEROES,
+} from "../config";
 import {
   createWorld,
   LOCAL_PLAYER,
@@ -41,6 +45,7 @@ export class MapScene extends Scene {
       pieces: PIECE_KINDS,
       orders: ORDER_KINDS,
       resources: RESOURCE_KINDS,
+      heroes: STARTING_HEROES.map(({ portrait }) => portrait),
     };
     for (const [folder, kinds] of Object.entries(folders))
       for (const kind of kinds)

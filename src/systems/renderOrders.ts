@@ -7,7 +7,7 @@ import {
   SPENT_ORDER_ALPHA,
 } from "../config";
 import { resolvableMarches, viewingTeam } from "../ecs/queries";
-import type { Entity, World } from "../ecs/world";
+import { perTeam, type Entity, type World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {
   createHeroCard,
@@ -29,7 +29,7 @@ export const renderOrders = (
     spots.get(at)![resources.has(at) ? "order" : "resource"];
   const viewer = viewingTeam(world);
   const ready = resolvableMarches(world);
-  const slotsTaken = { red: 0, blue: 0 };
+  const slotsTaken = perTeam(() => 0);
   for (const [order, granted] of orders) {
     const team = teams.get(order)!;
     const index = slotsTaken[team]++;

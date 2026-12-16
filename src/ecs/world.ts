@@ -1,9 +1,14 @@
-import { CONTROLLERS, GAME_MODE, STARTING_GOLD } from "../config";
+import {
+  GAME_MODE,
+  PLAYER_TEAM,
+  RIVAL_CONTROLLERS,
+  STARTING_GOLD,
+} from "../config";
 import type { Point } from "../map/geometry";
 
 export type Entity = number;
 export type TerritoryGraph = Map<Entity, Set<Entity>>;
-export const TEAMS = ["red", "blue"] as const;
+export const TEAMS = ["red", "blue", "green", "purple"] as const;
 export type Team = (typeof TEAMS)[number];
 export type GameMode = "passAndPlay" | "ai" | "online";
 export type Controller = "human" | "computer" | "remote";
@@ -72,6 +77,11 @@ export interface World {
   marched: Set<Entity>;
 }
 
+export const perTeam = <T>(create: (team: Team) => T) =>
+  Object.fromEntries(
+    TEAMS.map((team) => [team, create(team)]),
+  ) as Record<Team, T>;
+
 const startingStockpile = (): Stockpile => ({
   castle: 0,
   influence: 0,
@@ -81,10 +91,12 @@ const startingStockpile = (): Stockpile => ({
 export const createWorld = (): World => ({
   nextEntity: 0,
   phase: "order",
-  activeTeam: "red",
-  controllers: CONTROLLERS[GAME_MODE],
+  activeTeam: TEAMS[0],
+  controllers: perTeam((team) =>
+    team === PLAYER_TEAM ? "human" : RIVAL_CONTROLLERS[GAME_MODE],
+  ),
   dominance: [...TEAMS],
-  bids: { red: 0, blue: 0 },
+  bids: perTeam(() => 0),
   outlines: new Map(),
   spots: new Map(),
   territories: new Map(),
@@ -93,10 +105,7 @@ export const createWorld = (): World => ({
   orders: new Map(),
   heroes: new Map(),
   resources: new Map(),
-  stockpiles: {
-    red: startingStockpile(),
-    blue: startingStockpile(),
-  },
+  stockpiles: perTeam(startingStockpile),
   announcements: [],
   locations: new Map(),
   spentOrders: new Set(),

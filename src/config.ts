@@ -11,16 +11,14 @@ import type {
 
 export const GAME_MODE: GameMode = "ai";
 
-export const CONTROLLERS: Record<
-  GameMode,
-  Record<Team, Controller>
-> = {
-  passAndPlay: { red: "human", blue: "human" },
-  ai: { red: "human", blue: "computer" },
-  online: { red: "human", blue: "remote" },
+export const PLAYER_TEAM: Team = "red";
+export const RIVAL_CONTROLLERS: Record<GameMode, Controller> = {
+  passAndPlay: "human",
+  ai: "computer",
+  online: "remote",
 };
 
-export const COMPUTER_STEP_DELAY = 700;
+export const COMPUTER_STEP_DELAY = 450;
 export const RESOURCE_VALUE: Record<ResourceKind, number> = {
   castle: 3,
   influence: 2,
@@ -63,11 +61,15 @@ export const NUMBER_FONT = "Arial, sans-serif";
 export const TEAM_COLORS: Record<Team, number> = {
   red: 0xe0584a,
   blue: 0x5a8fe0,
+  green: 0x5fa84f,
+  purple: 0xa05fc4,
 };
 
 export const CONTROLLED_COLORS: Record<Team, number> = {
   red: 0xe79a82,
   blue: 0x92a8dc,
+  green: 0xa3c47a,
+  purple: 0xc79ad6,
 };
 
 export const PIECE_SIZE = 40;

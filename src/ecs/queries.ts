@@ -1,9 +1,5 @@
-import {
-  TEAMS,
-  type Entity,
-  type OrderKind,
-  type World,
-} from "./world";
+import { PLAYER_TEAM } from "../config";
+import type { Entity, OrderKind, World } from "./world";
 
 export const activeController = (world: World) =>
   world.controllers[world.activeTeam];
@@ -11,7 +7,7 @@ export const activeController = (world: World) =>
 export const viewingTeam = (world: World) =>
   activeController(world) === "human"
     ? world.activeTeam
-    : TEAMS.find((team) => world.controllers[team] === "human")!;
+    : PLAYER_TEAM;
 
 const occupants = (
   { locations }: World,

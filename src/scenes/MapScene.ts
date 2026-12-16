@@ -27,6 +27,7 @@ import {
   setUpPieces,
   setUpResources,
 } from "../systems/setUpGame";
+import { handleHover } from "./handleHover";
 import { handleInput } from "./handleInput";
 
 const TEXTURE_SIZE = {
@@ -72,6 +73,7 @@ export class MapScene extends Scene {
       renderExtractions(this.world, this);
     };
     handleInput(this, this.world, hud, refresh);
+    handleHover(this, this.world);
     refresh();
   }
 }

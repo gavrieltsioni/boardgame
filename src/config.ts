@@ -57,6 +57,8 @@ export const HERO_CARD = {
   borderColor: 0xc9962b,
 };
 
+export const TOOLTIP = { width: 300, padding: 12, gap: 10 };
+
 export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
 export const EXTRACTION_DURATION = 1600;

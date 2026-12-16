@@ -30,8 +30,8 @@ export const setUpResources = (world: World) => {
 };
 
 export const setUpOrders = (world: World) => {
-  for (const kind of STARTING_ORDERS)
-    world.orders.set(createEntity(world), [kind]);
+  for (const order of STARTING_ORDERS)
+    world.orders.set(createEntity(world), [order]);
 };
 
 export const setUpHeroes = (world: World) => {

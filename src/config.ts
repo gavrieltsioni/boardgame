@@ -1,6 +1,6 @@
 import type {
   Hero,
-  OrderKind,
+  Order,
   PieceKind,
   ResourceKind,
   Team,
@@ -26,6 +26,7 @@ export const PANEL_COLOR = 0x3b342c;
 export const BUTTON_COLOR = "#e9c46a";
 export const TEXT_COLOR = "#fffaf0";
 export const FONT = "Georgia, serif";
+export const NUMBER_FONT = "Arial, sans-serif";
 
 export const TEAM_COLORS: Record<Team, number> = {
   red: 0xe0584a,
@@ -39,8 +40,8 @@ export const SPENT_ORDER_ALPHA = 0.35;
 export const HERO_CARD = {
   width: 168,
   height: 104,
-  placedWidth: 100,
-  pieceDistance: 50,
+  placedWidth: 112,
+  pieceDistance: 55,
   portraitSize: 68,
   iconSize: 36,
   gap: 4,
@@ -59,16 +60,23 @@ export const STARTING_PIECES: PieceKind[] = [
   "knight", "knight",
 ];
 
-export const STARTING_ORDERS: OrderKind[] = [
-  "march", "march", "defend", "defend",
-  "extract", "extract",
+export const STARTING_ORDERS: Order[] = [
+  { kind: "march", bonus: 0 },
+  { kind: "march", bonus: 1 },
+  { kind: "defend", bonus: 1 },
+  { kind: "defend", bonus: 1 },
+  { kind: "extract" },
+  { kind: "extract" },
 ];
 
 export const STARTING_HEROES: Hero[] = [
   {
     name: "King Arthur",
     portrait: "king-arthur",
-    orders: ["march", "defend"],
+    orders: [
+      { kind: "march", bonus: 2 },
+      { kind: "defend", bonus: 1 },
+    ],
   },
 ];
 

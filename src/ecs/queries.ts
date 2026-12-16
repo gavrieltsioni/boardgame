@@ -1,4 +1,4 @@
-import type { Entity, World } from "./world";
+import type { Entity, OrderKind, World } from "./world";
 
 const occupant = (
   { locations }: World,
@@ -20,11 +20,17 @@ export const vacantNeighbors = (world: World, territory: Entity) =>
     (neighbor) => pieceAt(world, neighbor) === undefined,
   );
 
+export const grantsOrder = (
+  { orders }: World,
+  order: Entity,
+  kind: OrderKind,
+) => orders.get(order)!.some((granted) => granted.kind === kind);
+
 const canMarchFrom = (world: World, territory: Entity) => {
   const order = orderAt(world, territory);
   return (
     order !== undefined &&
-    world.orders.get(order)!.includes("march") &&
+    grantsOrder(world, order, "march") &&
     !world.spentOrders.has(order) &&
     pieceAt(world, territory) !== undefined &&
     vacantNeighbors(world, territory).length > 0

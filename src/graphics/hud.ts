@@ -50,7 +50,7 @@ const addTeamBadge = (scene: Scene, team: Team) => {
 };
 
 const addShelfLabels = (scene: Scene) =>
-  STARTING_ORDERS.forEach((kind, index) => {
+  STARTING_ORDERS.forEach(({ kind }, index) => {
     const { x } = orderSlot(index);
     addText(scene, x, SHELF_CENTER + 38, capitalize(kind), 16);
   });

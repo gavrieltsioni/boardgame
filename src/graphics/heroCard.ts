@@ -2,6 +2,7 @@ import type { GameObjects, Scene } from "phaser";
 import { HERO_CARD } from "../config";
 import type { Hero } from "../ecs/world";
 import { addText } from "./addText";
+import { createOrderToken } from "./orderToken";
 
 const BOX = "box";
 
@@ -21,12 +22,11 @@ export const createHeroCard = (
   const face = scene.add
     .image(left + portraitSize / 2, row, portrait)
     .setDisplaySize(portraitSize, portraitSize);
-  const icons = orders.map((kind, index) => {
+  const icons = orders.map((order, index) => {
     const offset = portraitSize + gap + iconSize / 2;
     const x = left + offset + index * (iconSize + gap);
-    return scene.add
-      .image(x, row, kind)
-      .setDisplaySize(iconSize, iconSize);
+    const token = createOrderToken(scene, order);
+    return token.setPosition(x, row).setScale(iconSize / token.width);
   });
   const title = addText(scene, 0, height / 2 - 16, name, 19)
     .setColor("#2f2a25")

@@ -2,6 +2,7 @@ import { CASTLES_TO_WIN, TEAM_COLORS } from "../config";
 import {
   activeController,
   marchOrigin,
+  rivalTeams,
   victoryPoints,
   viewingTeam,
   winningTeam,
@@ -50,6 +51,11 @@ export const renderHud = (world: World, hud: Hud) => {
   hud.resources.castle.setText(`Victory Points ${points}`);
   hud.resources.influence.setText(`Influence ${influence}`);
   hud.resources.gold.setText(`Gold ${gold}`);
+  rivalTeams(world).forEach((team, rival) => {
+    const { disc, name } = hud.rivals[rival];
+    disc.setFillStyle(TEAM_COLORS[team]);
+    name.setText(`${capitalize(team)} Team`);
+  });
   world.dominance.forEach((team, rank) =>
     hud.dominance[rank].setFillStyle(TEAM_COLORS[team]),
   );

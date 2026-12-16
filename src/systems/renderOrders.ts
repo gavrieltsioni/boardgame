@@ -4,9 +4,10 @@ import {
   PLACED_ORDER_SIZE,
   READY_ORDER_SCALE,
   SHELVED_ORDER_SIZE,
+  SIDEBAR,
   SPENT_ORDER_ALPHA,
 } from "../config";
-import { resolvableOrders, viewingTeam } from "../ecs/queries";
+import { resolvableOrders, rivalTeams } from "../ecs/queries";
 import { perTeam, type Entity, type World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {
@@ -17,6 +18,7 @@ import {
 import { heroSpot } from "../graphics/heroSpot";
 import { createOrderToken } from "../graphics/orderToken";
 import { heroSlot, orderSlot } from "../graphics/shelf";
+import { rivalHeroSlot } from "../graphics/sidebar";
 
 export const renderOrders = (
   world: World,
@@ -27,22 +29,26 @@ export const renderOrders = (
     world;
   const orderSpot = (at: Entity) =>
     spots.get(at)![resources.has(at) ? "order" : "resource"];
-  const viewer = viewingTeam(world);
+  const rivals = rivalTeams(world);
   const ready =
     world.activeOrder === undefined ? resolvableOrders(world) : [];
   const slotsTaken = perTeam(() => 0);
   for (const [order, granted] of orders) {
     const team = teams.get(order)!;
     const index = slotsTaken[team]++;
-    const isViewed = team === viewer;
+    const isViewed = !rivals.includes(team);
     const isSpent = world.spentOrders.has(order);
     const hero = heroes.get(order);
     const look = hero
       ? {
           create: () => createHeroCard(scene, hero),
-          slot: heroSlot(index),
+          slot: isViewed
+            ? heroSlot(index)
+            : rivalHeroSlot(rivals.indexOf(team), index),
           spot: (at: Entity) => heroSpot(world, at),
-          shelvedSize: HERO_CARD.width,
+          shelvedSize: isViewed
+            ? HERO_CARD.width
+            : SIDEBAR.cardWidth,
           placedSize: HERO_CARD.placedWidth,
         }
       : {
@@ -53,6 +59,7 @@ export const renderOrders = (
           placedSize: PLACED_ORDER_SIZE,
         };
     const territory = locations.get(order);
+    const isPlaced = territory !== undefined;
     const emphasis =
       ready.includes(order) && !hero ? READY_ORDER_SCALE : 1;
     const placement =
@@ -67,11 +74,11 @@ export const renderOrders = (
       alpha: isSpent && !hero ? SPENT_ORDER_ALPHA : 1,
     });
     if (hero) {
-      showCardBox(sprite, territory === undefined);
+      showCardBox(sprite, !isPlaced);
       fadeSpentMarch(sprite, isSpent);
     }
     sprite
-      .setVisible(isViewed || territory !== undefined)
+      .setVisible(isViewed || isPlaced || hero !== undefined)
       .setInteractive({ useHandCursor: true });
     scene.input.setDraggable(
       sprite,

@@ -48,6 +48,18 @@ export const MAP = {
 
 export const BANNER_HEIGHT = 72;
 export const SHELF_HEIGHT = 152;
+export const SIDEBAR = {
+  width: 240,
+  cardWidth: 104,
+  cardGap: 10,
+  top: 0,
+  sectionHeight: 200,
+  absentAlpha: 0.3,
+};
+export const SCREEN = {
+  width: MAP.width + SIDEBAR.width,
+  height: BANNER_HEIGHT + MAP.height + SHELF_HEIGHT,
+};
 
 export const OCEAN_COLOR = 0xa9cbd6;
 export const TERRITORY_COLOR = 0xe9c46a;

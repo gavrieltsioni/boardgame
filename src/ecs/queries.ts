@@ -19,6 +19,9 @@ export const viewingTeam = (world: World) =>
     ? world.activeTeam
     : PLAYER_TEAM;
 
+export const rivalTeams = (world: World) =>
+  TEAMS.filter((team) => team !== viewingTeam(world));
+
 const occupants = (
   { locations }: World,
   candidates: Map<Entity, unknown>,

@@ -12,11 +12,13 @@ import { TEAMS, type ResourceKind } from "../ecs/world";
 import { addNumber, addText } from "./addText";
 import { capitalize } from "./capitalize";
 import { SHELF_CENTER, orderSlot } from "./shelf";
+import { createSidebar } from "./sidebar";
 
 type BidPart = "title" | "lower" | "amount" | "raise";
 
 export interface Hud {
   badge: { disc: GameObjects.Arc; name: GameObjects.Text };
+  rivals: ReturnType<typeof createSidebar>;
   phases: Record<"order" | "action", GameObjects.Text>;
   resources: Record<ResourceKind, GameObjects.Text>;
   victory: GameObjects.Text;
@@ -108,6 +110,7 @@ export const createHud = (scene: Scene): Hud => {
 
   return {
     badge: addTeamBadge(scene),
+    rivals: createSidebar(scene),
     phases: {
       order: addPhase("Order", -PHASE_OFFSET),
       action: addPhase("Action", PHASE_OFFSET),

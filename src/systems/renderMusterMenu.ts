@@ -11,7 +11,7 @@ import { panelPosition } from "../graphics/panelPosition";
 
 export const renderMusterMenu = (
   world: World,
-  { menu, title, rows }: MusterMenu,
+  { menu, rows }: MusterMenu,
   sprites: Sprites,
 ) => {
   const isOpen =
@@ -19,7 +19,7 @@ export const renderMusterMenu = (
     activeController(world) === "human";
   menu.setVisible(isOpen);
   if (!isOpen) return;
-  const { activeTeam, activeOrder, stockpiles } = world;
+  const { activeTeam, activeOrder } = world;
   const token = sprites.get(activeOrder!)!;
   const { x, y } = panelPosition(
     token,
@@ -27,8 +27,6 @@ export const renderMusterMenu = (
     MENU_HEIGHT,
   );
   menu.setPosition(x, y);
-  const { gold } = stockpiles[activeTeam];
-  title.setText(`Muster (you have ${gold} gold)`);
   for (const { kind, row, figure } of rows) {
     row.setAlpha(canAfford(world, kind) ? 1 : 0.4);
     figure.setTint(TEAM_COLORS[activeTeam]);

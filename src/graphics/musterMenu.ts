@@ -71,7 +71,7 @@ export const createMusterMenu = (
     .rectangle(0, 0, width, MENU_HEIGHT, PANEL_COLOR, 0.95)
     .setStrokeStyle(2, HIGHLIGHT_COLOR)
     .setOrigin(0);
-  const title = addText(scene, width / 2, HEADER / 2, "", 18);
+  const title = addText(scene, width / 2, HEADER / 2, "Muster", 18);
   title.setColor(BUTTON_COLOR);
   const rows = PIECE_KINDS.map((kind, index) =>
     addRow(scene, kind, index, choose),
@@ -79,5 +79,5 @@ export const createMusterMenu = (
   const menu = scene.add
     .container(0, 0, [panel, title, ...rows.map(({ row }) => row)])
     .setDepth(1);
-  return { menu, title, rows };
+  return { menu, rows };
 };

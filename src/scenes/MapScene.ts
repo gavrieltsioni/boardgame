@@ -1,9 +1,11 @@
 import { Scene } from "phaser";
 import {
   BANNER_HEIGHT,
+  COMPUTER_STEP_DELAY,
   SHELVED_ORDER_SIZE,
   STARTING_HEROES,
 } from "../config";
+import { activeController } from "../ecs/queries";
 import {
   createWorld,
   ORDER_KINDS,
@@ -13,6 +15,7 @@ import {
 import type { Sprites } from "../graphics/glideSprite";
 import { createHud } from "../graphics/hud";
 import { generateTerritories } from "../systems/generateTerritories";
+import { playComputerStep } from "../systems/playComputerStep";
 import { renderAnnouncements } from "../systems/renderAnnouncements";
 import { renderHighlights } from "../systems/renderHighlights";
 import { renderHud } from "../systems/renderHud";
@@ -68,6 +71,13 @@ export class MapScene extends Scene {
       renderOrders(this.world, this, this.sprites);
       renderHud(this.world, hud);
       renderAnnouncements(this.world, this);
+      const controller = activeController(this.world);
+      this.input.enabled = controller === "human";
+      if (controller === "computer")
+        this.time.delayedCall(COMPUTER_STEP_DELAY, () => {
+          playComputerStep(this.world);
+          refresh();
+        });
     };
     handleInput(this, this.world, hud, refresh);
     handleHover(this, this.world);

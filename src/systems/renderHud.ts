@@ -1,7 +1,9 @@
 import {
+  activeController,
   grantedOrder,
   hasPlacedOrders,
   marchOrigin,
+  viewingTeam,
 } from "../ecs/queries";
 import {
   attackerWins,
@@ -42,7 +44,19 @@ const marchHint = (world: World) => {
     : "Click units to grab them, Shift-click to grab one";
 };
 
+const waitingHints = {
+  computer: "The computer is making its move",
+  remote: "Online play is not available yet",
+};
+
 const describe = (world: World) => {
+  const controller = activeController(world);
+  if (controller !== "human")
+    return {
+      hint: waitingHints[controller],
+      primary: "",
+      secondary: "",
+    };
   if (world.phase === "order")
     return {
       hint: world.bids
@@ -65,7 +79,9 @@ const describe = (world: World) => {
 };
 
 const renderBid = (world: World, { bid }: Hud) => {
-  const { bids, activeTeam, stockpiles } = world;
+  const { activeTeam, stockpiles } = world;
+  const isBidding = activeController(world) === "human";
+  const bids = isBidding ? world.bids : undefined;
   for (const part of Object.values(bid))
     part.setVisible(bids !== undefined);
   if (!bids) return;
@@ -86,7 +102,7 @@ export const renderHud = (world: World, hud: Hud) => {
   hud.phases.order.setAlpha(phase === "order" ? 1 : 0.35);
   hud.phases.action.setAlpha(phase === "action" ? 1 : 0.35);
   for (const kind of RESOURCE_KINDS) {
-    const amount = stockpiles[activeTeam][kind];
+    const amount = stockpiles[viewingTeam(world)][kind];
     hud.stockpile[kind].setText(`${RESOURCE_LABELS[kind]} ${amount}`);
   }
   world.dominance.forEach((team, rank) =>
@@ -94,7 +110,10 @@ export const renderHud = (world: World, hud: Hud) => {
   );
   renderBid(world, hud);
   hud.hint.setText(hint);
-  hud.primary.setText(primary).setAlpha(unmoved ? 0.4 : 1);
+  hud.primary
+    .setText(primary)
+    .setVisible(primary !== "")
+    .setAlpha(unmoved ? 0.4 : 1);
   hud.secondary
     .setText(secondary)
     .setVisible(secondary !== "")

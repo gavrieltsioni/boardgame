@@ -1,10 +1,12 @@
-import { STARTING_GOLD } from "../config";
+import { CONTROLLERS, GAME_MODE, STARTING_GOLD } from "../config";
 import type { Point } from "../map/geometry";
 
 export type Entity = number;
 export type TerritoryGraph = Map<Entity, Set<Entity>>;
 export const TEAMS = ["red", "blue"] as const;
 export type Team = (typeof TEAMS)[number];
+export type GameMode = "passAndPlay" | "ai" | "online";
+export type Controller = "human" | "computer" | "remote";
 export type Phase = "order" | "action";
 
 export const PIECE_KINDS = ["footman", "knight"] as const;
@@ -50,6 +52,7 @@ export interface World {
   nextEntity: Entity;
   phase: Phase;
   activeTeam: Team;
+  controllers: Record<Team, Controller>;
   dominance: Team[];
   bids?: Record<Team, number>;
   outlines: Map<Entity, Point[]>;
@@ -79,6 +82,7 @@ export const createWorld = (): World => ({
   nextEntity: 0,
   phase: "order",
   activeTeam: "red",
+  controllers: CONTROLLERS[GAME_MODE],
   dominance: [...TEAMS],
   bids: { red: 0, blue: 0 },
   outlines: new Map(),

@@ -1,3 +1,4 @@
+import { capitalize } from "../graphics/capitalize";
 import { attackerWins, pendingBattles } from "../ecs/battles";
 import { hasAlliesAt, ordersAt } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
@@ -18,12 +19,11 @@ export const resolveBattles = (world: World) => {
   for (const battle of pendingBattles(world)) {
     const { territory, attackers, defenders } = battle;
     const won = attackerWins(battle);
+    const [survivor] = won ? attackers : defenders;
+    const winner = capitalize(world.teams.get(survivor)!);
     for (const unit of won ? defenders : attackers)
       destroyUnit(world, unit);
     removeOrphanedOrders(world, territory);
-    world.announcements.push({
-      territory,
-      text: won ? "Victory!" : "Defeat!",
-    });
+    world.announcements.push({ territory, text: `${winner} Wins!` });
   }
 };

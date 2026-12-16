@@ -1,4 +1,6 @@
 import type {
+  Controller,
+  GameMode,
   Hero,
   Order,
   PieceKind,
@@ -6,6 +8,31 @@ import type {
   Strength,
   Team,
 } from "./ecs/world";
+
+export const GAME_MODE: GameMode = "ai";
+
+export const CONTROLLERS: Record<
+  GameMode,
+  Record<Team, Controller>
+> = {
+  passAndPlay: { red: "human", blue: "human" },
+  ai: { red: "human", blue: "computer" },
+  online: { red: "human", blue: "remote" },
+};
+
+export const COMPUTER_STEP_DELAY = 700;
+export const RESOURCE_VALUE: Record<ResourceKind, number> = {
+  castle: 3,
+  influence: 2,
+  gold: 1,
+};
+export const AI_WEIGHTS = {
+  territory: 3,
+  kill: 4,
+  rescue: 5,
+  approach: 1,
+  danger: 0.5,
+};
 
 export const MAP = {
   width: 1600,

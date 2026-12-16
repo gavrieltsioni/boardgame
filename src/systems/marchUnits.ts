@@ -24,7 +24,7 @@ const grabStack = (world: World, unit: Entity, single: boolean) => {
   world.grabbed = alreadyHeld ? new Set() : wanted;
 };
 
-const marchGrabbed = (world: World, destination?: Entity) => {
+export const marchGrabbed = (world: World, destination?: Entity) => {
   if (
     destination !== undefined &&
     availableTerritories(world).includes(destination)

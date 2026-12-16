@@ -1,9 +1,10 @@
 import { PIECE_STRENGTH } from "../config";
 import {
+  alliesAt,
+  enemiesAt,
   grantedOrder,
   marchOrigin,
   ordersAt,
-  unitsAt,
 } from "./queries";
 import type { Entity, Strength, World } from "./world";
 
@@ -31,27 +32,26 @@ const defenseBonus = (world: World, territory: Entity) =>
     .map((token) => grantedOrder(world, token, "defend")?.bonus ?? 0)
     .reduce((sum, bonus) => sum + bonus, 0);
 
+export const defenseOf = (world: World, territory: Entity) =>
+  totalStrength(world, enemiesAt(world, territory), "defense") +
+  defenseBonus(world, territory);
+
 export const pendingBattles = (world: World): Battle[] => {
-  const { activeOrder, activeTeam, marched, teams } = world;
+  const { activeOrder, marched } = world;
   if (marchOrigin(world) === undefined) return [];
   const { bonus } = grantedOrder(world, activeOrder!, "march")!;
-  const isActive = (unit: Entity) => teams.get(unit) === activeTeam;
   const invaded = new Set(
     [...marched].map((unit) => world.locations.get(unit)!),
   );
   return [...invaded]
     .map((territory) => {
-      const units = unitsAt(world, territory);
-      const attackers = units.filter(isActive);
-      const defenders = units.filter((u) => !isActive(u));
+      const attackers = alliesAt(world, territory);
       return {
         territory,
         attackers,
-        defenders,
+        defenders: enemiesAt(world, territory),
         attack: totalStrength(world, attackers, "attack") + bonus,
-        defense:
-          totalStrength(world, defenders, "defense") +
-          defenseBonus(world, territory),
+        defense: defenseOf(world, territory),
       };
     })
     .filter(({ defenders }) => defenders.length > 0);

@@ -6,7 +6,7 @@ import {
   SHELVED_ORDER_SIZE,
   SPENT_ORDER_ALPHA,
 } from "../config";
-import { resolvableMarches } from "../ecs/queries";
+import { resolvableMarches, viewingTeam } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {
@@ -27,12 +27,13 @@ export const renderOrders = (
     world;
   const orderSpot = (at: Entity) =>
     spots.get(at)![resources.has(at) ? "order" : "resource"];
+  const viewer = viewingTeam(world);
   const ready = resolvableMarches(world);
   const slotsTaken = { red: 0, blue: 0 };
   for (const [order, granted] of orders) {
     const team = teams.get(order)!;
     const index = slotsTaken[team]++;
-    const isActive = team === world.activeTeam;
+    const isViewed = team === viewer;
     const isSpent = world.spentOrders.has(order);
     const hero = heroes.get(order);
     const look = hero
@@ -69,11 +70,11 @@ export const renderOrders = (
       fadeSpentMarch(sprite, isSpent);
     }
     sprite
-      .setVisible(isActive || territory !== undefined)
+      .setVisible(isViewed || territory !== undefined)
       .setInteractive({ useHandCursor: true });
     scene.input.setDraggable(
       sprite,
-      isActive && world.phase === "order",
+      isViewed && world.phase === "order",
     );
   }
 };

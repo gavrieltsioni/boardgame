@@ -1,4 +1,17 @@
-import type { Entity, OrderKind, World } from "./world";
+import {
+  TEAMS,
+  type Entity,
+  type OrderKind,
+  type World,
+} from "./world";
+
+export const activeController = (world: World) =>
+  world.controllers[world.activeTeam];
+
+export const viewingTeam = (world: World) =>
+  activeController(world) === "human"
+    ? world.activeTeam
+    : TEAMS.find((team) => world.controllers[team] === "human")!;
 
 const occupants = (
   { locations }: World,
@@ -11,6 +24,16 @@ const occupants = (
 
 export const unitsAt = (world: World, territory: Entity) =>
   occupants(world, world.pieces, territory);
+
+export const alliesAt = (world: World, territory: Entity) =>
+  unitsAt(world, territory).filter(
+    (unit) => world.teams.get(unit) === world.activeTeam,
+  );
+
+export const enemiesAt = (world: World, territory: Entity) =>
+  unitsAt(world, territory).filter(
+    (unit) => world.teams.get(unit) !== world.activeTeam,
+  );
 
 export const controllingTeam = (world: World, territory: Entity) => {
   const { teams, marched } = world;

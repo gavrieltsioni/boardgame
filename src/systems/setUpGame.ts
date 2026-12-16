@@ -13,6 +13,7 @@ import {
 } from "../ecs/world";
 import { findFairStarts, type Start } from "../map/fairStarts";
 import { shuffle } from "../map/random";
+import { createUnit } from "./createUnit";
 import { generateTerritories } from "./generateTerritories";
 
 const setUpBoard = (world: World): Start[] => {
@@ -31,12 +32,8 @@ const setUpTeam = (
   world.teams.set(home, team);
   world.resources.set(home, "gold");
   for (const castle of castles) world.resources.set(castle, "castle");
-  for (const kind of STARTING_ARMY) {
-    const piece = createEntity(world);
-    world.pieces.set(piece, kind);
-    world.teams.set(piece, team);
-    world.locations.set(piece, home);
-  }
+  for (const kind of STARTING_ARMY)
+    createUnit(world, team, kind, home);
 };
 
 const setUpNeutralResources = (world: World) => {

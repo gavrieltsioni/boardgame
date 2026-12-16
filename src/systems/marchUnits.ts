@@ -1,7 +1,7 @@
 import {
   availableTerritories,
   marchOrigin,
-  resolvableMarches,
+  resolvableOrders,
   unitsAt,
 } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
@@ -49,7 +49,7 @@ export const clickBoard = (
   const origin = marchOrigin(world);
 
   if (origin === undefined)
-    world.activeOrder = resolvableMarches(world).find(
+    world.activeOrder = resolvableOrders(world).find(
       (order) => order === target,
     );
   else if (unit !== undefined && clicked === origin)

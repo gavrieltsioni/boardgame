@@ -6,7 +6,7 @@ import {
   SHELVED_ORDER_SIZE,
   SPENT_ORDER_ALPHA,
 } from "../config";
-import { resolvableMarches, viewingTeam } from "../ecs/queries";
+import { resolvableOrders, viewingTeam } from "../ecs/queries";
 import { perTeam, type Entity, type World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {
@@ -28,7 +28,8 @@ export const renderOrders = (
   const orderSpot = (at: Entity) =>
     spots.get(at)![resources.has(at) ? "order" : "resource"];
   const viewer = viewingTeam(world);
-  const ready = resolvableMarches(world);
+  const ready =
+    world.activeOrder === undefined ? resolvableOrders(world) : [];
   const slotsTaken = perTeam(() => 0);
   for (const [order, granted] of orders) {
     const team = teams.get(order)!;

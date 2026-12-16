@@ -14,10 +14,13 @@ import {
 } from "../ecs/world";
 import type { Sprites } from "../graphics/glideSprite";
 import { createHud } from "../graphics/hud";
+import { createMusterMenu } from "../graphics/musterMenu";
+import { musterUnit } from "../systems/musterUnit";
 import { playComputerStep } from "../systems/playComputerStep";
 import { renderAnnouncements } from "../systems/renderAnnouncements";
 import { renderHighlights } from "../systems/renderHighlights";
 import { renderHud } from "../systems/renderHud";
+import { renderMusterMenu } from "../systems/renderMusterMenu";
 import { renderOrders } from "../systems/renderOrders";
 import { renderPieces } from "../systems/renderPieces";
 import { renderResources } from "../systems/renderResources";
@@ -56,13 +59,20 @@ export class MapScene extends Scene {
     renderResources(this.world, this);
     const hud = createHud(this);
 
+    const menu = createMusterMenu(this, (kind) => {
+      musterUnit(this.world, kind);
+      refresh();
+    });
+
     const refresh = () => {
       renderTerritories(this.world, land);
       renderHighlights(this.world, highlights);
       renderPieces(this.world, this, this.sprites);
       renderOrders(this.world, this, this.sprites);
+      renderMusterMenu(this.world, menu, this.sprites);
       renderHud(this.world, hud);
       renderAnnouncements(this.world, this);
+      this.children.queueDepthSort();
       const controller = activeController(this.world);
       this.input.enabled = controller === "human";
       if (controller === "computer")

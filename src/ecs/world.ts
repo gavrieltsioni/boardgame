@@ -12,7 +12,7 @@ export const TEAMS = ["red", "blue", "green", "purple"] as const;
 export type Team = (typeof TEAMS)[number];
 export type GameMode = "passAndPlay" | "ai" | "online";
 export type Controller = "human" | "computer" | "remote";
-export type Phase = "order" | "action";
+export type Phase = "order" | "march" | "muster";
 
 export const PIECE_KINDS = ["footman", "knight"] as const;
 export type PieceKind = (typeof PIECE_KINDS)[number];
@@ -22,7 +22,12 @@ export interface Strength {
   defense: number;
 }
 
-export const ORDER_KINDS = ["march", "defend", "extract"] as const;
+export const ORDER_KINDS = [
+  "march",
+  "defend",
+  "muster",
+  "extract",
+] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
 
 export interface Order {

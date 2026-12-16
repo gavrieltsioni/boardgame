@@ -1,17 +1,12 @@
-import { Math as PhaserMath, type Scene } from "phaser";
-import {
-  BANNER_HEIGHT,
-  HIGHLIGHT_COLOR,
-  MAP,
-  PANEL_COLOR,
-  TOOLTIP,
-} from "../config";
+import type { Scene } from "phaser";
+import { HIGHLIGHT_COLOR, PANEL_COLOR, TOOLTIP } from "../config";
 import { addText } from "./addText";
 import type { Description } from "./describeOrder";
 import type { Sprite } from "./glideSprite";
+import { panelPosition } from "./panelPosition";
 
 export const createTooltip = (scene: Scene) => {
-  const { width, padding, gap } = TOOLTIP;
+  const { width, padding } = TOOLTIP;
   const panel = scene.add
     .rectangle(0, 0, 0, 0, PANEL_COLOR, 0.95)
     .setStrokeStyle(2, HIGHLIGHT_COLOR)
@@ -36,19 +31,8 @@ export const createTooltip = (scene: Scene) => {
     const boxHeight = body.y + body.height + padding;
     panel.setSize(boxWidth, boxHeight);
 
-    const { centerX, top, bottom } = sprite.getBounds();
-    const above = top - gap - boxHeight;
-    const fitsAbove = above > -BANNER_HEIGHT;
-    tooltip
-      .setPosition(
-        PhaserMath.Clamp(
-          centerX - boxWidth / 2,
-          gap,
-          MAP.width - gap - boxWidth,
-        ),
-        fitsAbove ? above : bottom + gap,
-      )
-      .setVisible(true);
+    const { x, y } = panelPosition(sprite, boxWidth, boxHeight);
+    tooltip.setPosition(x, y).setVisible(true);
   };
 
   return { show, hide: () => tooltip.setVisible(false) };

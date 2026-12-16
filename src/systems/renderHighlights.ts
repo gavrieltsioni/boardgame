@@ -1,6 +1,9 @@
 import type { GameObjects } from "phaser";
 import { HIGHLIGHT_COLOR, TEAM_COLORS } from "../config";
-import { availableTerritories, marchOrigin } from "../ecs/queries";
+import {
+  availableTerritories,
+  resolvingTerritory,
+} from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { drawOutline } from "../graphics/drawOutline";
 
@@ -13,7 +16,7 @@ export const renderHighlights = (
     for (const territory of territories)
       drawOutline(graphics, world.outlines.get(territory)!);
   };
-  const origin = marchOrigin(world);
+  const origin = resolvingTerritory(world);
   graphics.clear();
   highlight(availableTerritories(world), HIGHLIGHT_COLOR);
   if (origin !== undefined)

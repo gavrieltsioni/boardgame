@@ -30,6 +30,7 @@ export const AI_WEIGHTS = {
   rescue: 5,
   approach: 2.5,
   danger: 0.5,
+  muster: 2,
 };
 
 export const MAP = {
@@ -94,6 +95,13 @@ export const HERO_CARD = {
 
 export const TOOLTIP = { width: 300, padding: 12, gap: 10 };
 
+export const MUSTER_MENU = {
+  width: 260,
+  rowHeight: 48,
+  padding: 8,
+  iconSize: 36,
+};
+
 export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
 export const ANNOUNCEMENT_DURATION = 1600;
@@ -101,6 +109,11 @@ export const ANNOUNCEMENT_DURATION = 1600;
 export const PIECE_STRENGTH: Record<PieceKind, Strength> = {
   footman: { attack: 1, defense: 1 },
   knight: { attack: 3, defense: 3 },
+};
+
+export const PIECE_COST: Record<PieceKind, number> = {
+  footman: 1,
+  knight: 3,
 };
 
 export const STARTING_ARMY: PieceKind[] = ["footman", "footman"];
@@ -112,6 +125,7 @@ export const STARTING_ORDERS: Order[] = [
   { kind: "march", bonus: 1 },
   { kind: "defend", bonus: 1 },
   { kind: "defend", bonus: 1 },
+  { kind: "muster", bonus: -1 },
   { kind: "extract", bonus: 0 },
   { kind: "extract", bonus: 1 },
 ];

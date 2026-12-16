@@ -8,7 +8,7 @@ import {
   SHELF_HEIGHT,
   STARTING_ORDERS,
 } from "../config";
-import { TEAMS, type Phase, type ResourceKind } from "../ecs/world";
+import { TEAMS, type ResourceKind } from "../ecs/world";
 import { addNumber, addText } from "./addText";
 import { capitalize } from "./capitalize";
 import { SHELF_CENTER, orderSlot } from "./shelf";
@@ -17,7 +17,7 @@ type BidPart = "title" | "lower" | "amount" | "raise";
 
 export interface Hud {
   badge: { disc: GameObjects.Arc; name: GameObjects.Text };
-  phases: Record<Phase, GameObjects.Text>;
+  phases: Record<"order" | "action", GameObjects.Text>;
   resources: Record<ResourceKind, GameObjects.Text>;
   victory: GameObjects.Text;
   dominance: GameObjects.Arc[];

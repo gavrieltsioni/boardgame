@@ -1,84 +1,15 @@
+import { CASTLES_TO_WIN, TEAM_COLORS } from "../config";
 import {
   activeController,
-  grantedOrder,
-  hasPlacedOrders,
   marchOrigin,
   victoryPoints,
   viewingTeam,
   winningTeam,
 } from "../ecs/queries";
-import {
-  attackerWins,
-  pendingBattles,
-  totalStrength,
-  type Battle,
-} from "../ecs/battles";
-import { CASTLES_TO_WIN, TEAM_COLORS } from "../config";
 import type { World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
-import { formatBonus } from "../graphics/formatBonus";
 import type { Hud } from "../graphics/hud";
-
-const attackHint = (world: World) => {
-  const { bonus } = grantedOrder(world, world.activeOrder!, "march")!;
-  const strength = totalStrength(world, world.grabbed, "attack");
-  const attack = `${strength} (${formatBonus(bonus)})`;
-  return `Attack ${attack}: click a neighboring territory`;
-};
-
-const battleHint = (battle: Battle) => {
-  const { attack, defense } = battle;
-  const outcome = attackerWins(battle) ? "you win" : "you lose";
-  return `${attack} attack vs ${defense} defense: ${outcome}`;
-};
-
-const marchHint = (world: World) => {
-  if (world.grabbed.size > 0) return attackHint(world);
-  const battles = pendingBattles(world);
-  return battles.length > 0
-    ? battles.map(battleHint).join("  |  ")
-    : "Click units to grab them, Shift-click to grab one";
-};
-
-const waitingHints = {
-  computer: "The computer is making its move",
-  remote: "Online play is not available yet",
-};
-
-const describe = (world: World) => {
-  const controller = activeController(world);
-  if (controller === undefined)
-    return {
-      hint: "Refresh the page to play again",
-      primary: "",
-      secondary: "",
-    };
-  if (controller !== "human")
-    return {
-      hint: waitingHints[controller],
-      primary: "",
-      secondary: "",
-    };
-  if (world.phase === "order")
-    return {
-      hint: world.bids
-        ? "Place orders and bid gold to act first"
-        : "Drag orders onto territories with your units",
-      primary: "Done Placing Orders",
-      secondary: hasPlacedOrders(world) ? "Recall All Orders" : "",
-    };
-  if (marchOrigin(world) === undefined)
-    return {
-      hint: "Click a March order to resolve it",
-      primary: "End Turn",
-      secondary: "",
-    };
-  return {
-    hint: marchHint(world),
-    primary: "Commit",
-    secondary: "Cancel",
-  };
-};
+import { describeTurn } from "./describeTurn";
 
 const renderBid = (world: World, { bid }: Hud) => {
   const { activeTeam, stockpiles } = world;
@@ -106,13 +37,13 @@ const renderVictory = (world: World, { victory }: Hud) => {
 
 export const renderHud = (world: World, hud: Hud) => {
   const { phase, activeTeam, stockpiles, marched } = world;
-  const { hint, primary, secondary } = describe(world);
+  const { hint, primary, secondary } = describeTurn(world);
   const unmoved =
     marchOrigin(world) !== undefined && marched.size === 0;
   hud.badge.disc.setFillStyle(TEAM_COLORS[activeTeam]);
   hud.badge.name.setText(`${capitalize(activeTeam)} Team's Turn`);
   hud.phases.order.setAlpha(phase === "order" ? 1 : 0.35);
-  hud.phases.action.setAlpha(phase === "action" ? 1 : 0.35);
+  hud.phases.action.setAlpha(phase !== "order" ? 1 : 0.35);
   const viewer = viewingTeam(world);
   const { influence, gold } = stockpiles[viewer];
   const points = `${victoryPoints(world, viewer)}/${CASTLES_TO_WIN}`;

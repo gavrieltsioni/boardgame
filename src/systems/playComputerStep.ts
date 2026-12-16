@@ -1,16 +1,18 @@
 import { planMarch } from "../ai/planMarch";
 import { planOrder } from "../ai/planOrder";
-import { marchOrigin, resolvableMarches } from "../ecs/queries";
+import { bestRecruit } from "../ai/planMuster";
+import { marchOrigin, resolvableOrders } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { between } from "../map/random";
 import { changeBid } from "./bidDominance";
 import { endTurn } from "./endTurn";
 import { commitMarch, marchGrabbed } from "./marchUnits";
+import { musterUnit } from "./musterUnit";
 import { placeOrder } from "./placeOrder";
 
 const finishOrders = (world: World) => {
   const { gold } = world.stockpiles[world.activeTeam];
-  changeBid(world, Math.floor(between(0, gold + 1)));
+  changeBid(world, Math.floor(between(0, gold / 2 + 1)));
   endTurn(world);
 };
 
@@ -21,7 +23,7 @@ const orderStep = (world: World) => {
 };
 
 const openMarch = (world: World) => {
-  world.activeOrder = resolvableMarches(world).find((token) =>
+  world.activeOrder = resolvableOrders(world).find((token) =>
     planMarch(world, token, world.locations.get(token)!),
   );
   if (world.activeOrder === undefined) endTurn(world);
@@ -36,5 +38,19 @@ const marchStep = (world: World) => {
   marchGrabbed(world, plan.destination);
 };
 
+const musterStep = (world: World) => {
+  const unit = bestRecruit(world);
+  if (world.activeOrder !== undefined && unit)
+    return musterUnit(world, unit);
+  world.activeOrder = resolvableOrders(world).at(0);
+  if (world.activeOrder === undefined) endTurn(world);
+};
+
+const COMPUTER_STEPS = {
+  order: orderStep,
+  march: marchStep,
+  muster: musterStep,
+};
+
 export const playComputerStep = (world: World) =>
-  world.phase === "order" ? orderStep(world) : marchStep(world);
+  COMPUTER_STEPS[world.phase](world);

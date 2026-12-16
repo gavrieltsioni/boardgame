@@ -29,8 +29,9 @@ export const totalStrength = (
 const defenseBonus = (world: World, territory: Entity) =>
   ordersAt(world, territory)
     .filter((token) => world.teams.get(token) !== world.activeTeam)
-    .map((token) => grantedOrder(world, token, "defend")?.bonus ?? 0)
-    .reduce((sum, bonus) => sum + bonus, 0);
+    .flatMap((token) => world.orders.get(token)!)
+    .filter(({ kind }) => kind === "defend" || kind === "muster")
+    .reduce((sum, { bonus }) => sum + bonus, 0);
 
 export const defenseOf = (world: World, territory: Entity) =>
   totalStrength(world, enemiesAt(world, territory), "defense") +

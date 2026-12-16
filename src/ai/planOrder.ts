@@ -9,6 +9,7 @@ import {
 } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { resourceValue, threatTo } from "./assess";
+import { musterScore } from "./planMuster";
 import { planMarch } from "./planMarch";
 
 const extractScore = (
@@ -47,6 +48,7 @@ export const planOrder = (world: World) =>
         score:
           (planMarch(world, token, territory)?.score ?? 0) +
           extractScore(world, token, territory) +
+          musterScore(world, token, territory) +
           defendScore(world, token, territory),
       })),
     )

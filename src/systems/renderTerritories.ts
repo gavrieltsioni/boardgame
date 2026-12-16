@@ -1,13 +1,13 @@
 import type { GameObjects } from "phaser";
-import { BORDER_COLOR } from "../config";
+import { BORDER_COLOR, TERRITORY_COLOR } from "../config";
 import type { World } from "../ecs/world";
 import { drawOutline } from "../graphics/drawOutline";
 
 export const renderTerritories = (
-  { outlines, colors }: World,
+  { outlines }: World,
   graphics: GameObjects.Graphics,
 ) => {
-  graphics.lineStyle(2, BORDER_COLOR);
-  for (const [entity, outline] of outlines)
-    drawOutline(graphics.fillStyle(colors.get(entity)!), outline);
+  graphics.lineStyle(2, BORDER_COLOR).fillStyle(TERRITORY_COLOR);
+  for (const outline of outlines.values())
+    drawOutline(graphics, outline);
 };

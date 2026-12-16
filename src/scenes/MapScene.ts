@@ -9,7 +9,6 @@ import {
 import type { Sprites } from "../graphics/glideSprite";
 import { createHud } from "../graphics/hud";
 import { advancePhase } from "../systems/advancePhase";
-import { colorTerritories } from "../systems/colorTerritories";
 import { generateTerritories } from "../systems/generateTerritories";
 import { activateTerritory } from "../systems/marchPieces";
 import { placeOrder } from "../systems/placeOrder";
@@ -48,7 +47,6 @@ export class MapScene extends Scene {
 
   create() {
     generateTerritories(this.world);
-    colorTerritories(this.world);
     setUpPieces(this.world);
     setUpResources(this.world);
     setUpOrders(this.world);

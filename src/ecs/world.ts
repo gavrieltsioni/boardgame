@@ -17,7 +17,6 @@ export interface World {
   nextEntity: Entity;
   phase: Phase;
   outlines: Map<Entity, Point[]>;
-  colors: Map<Entity, number>;
   pieceSpots: Map<Entity, Point>;
   orderSpots: Map<Entity, Point>;
   resourceSpots: Map<Entity, Point>;
@@ -36,7 +35,6 @@ export const createWorld = (): World => ({
   nextEntity: 0,
   phase: "order",
   outlines: new Map(),
-  colors: new Map(),
   pieceSpots: new Map(),
   orderSpots: new Map(),
   resourceSpots: new Map(),

@@ -17,17 +17,13 @@ export const BANNER_HEIGHT = 72;
 export const SHELF_HEIGHT = 116;
 
 export const OCEAN_COLOR = 0xa9cbd6;
+export const TERRITORY_COLOR = 0xe9c46a;
 export const BORDER_COLOR = 0x4a4238;
 export const HIGHLIGHT_COLOR = 0xffffff;
 export const PANEL_COLOR = 0x3b342c;
 export const BUTTON_COLOR = "#e9c46a";
 export const TEXT_COLOR = "#fffaf0";
 export const FONT = "Georgia, serif";
-
-export const TERRITORY_PALETTE = [
-  0xe9c46a, 0xf4a261, 0xe07a5f, 0x81b29a,
-  0xa3b18a, 0xd4a5a5, 0x8e9aaf, 0xf2e2ba,
-];
 
 export const PIECE_SIZE = 40;
 export const SELECTED_PIECE_SIZE = 52;

@@ -27,7 +27,6 @@ export const OCEAN_COLOR = 0xa9cbd6;
 export const TERRITORY_COLOR = 0xe9c46a;
 export const BORDER_COLOR = 0x4a4238;
 export const HIGHLIGHT_COLOR = 0xffffff;
-export const ORIGIN_COLOR = 0xb5473c;
 export const PANEL_COLOR = 0x3b342c;
 export const BUTTON_COLOR = "#e9c46a";
 export const TEXT_COLOR = "#fffaf0";
@@ -64,8 +63,6 @@ export const TOOLTIP = { width: 300, padding: 12, gap: 10 };
 export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
 export const ANNOUNCEMENT_DURATION = 1600;
-
-export const PLAYER_TEAM: Team = "red";
 
 export const PIECE_STRENGTH: Record<PieceKind, Strength> = {
   footman: { attack: 1, defense: 1 },

@@ -12,8 +12,20 @@ const occupants = (
 export const unitsAt = (world: World, territory: Entity) =>
   occupants(world, world.pieces, territory);
 
-export const orderAt = (world: World, territory: Entity) =>
-  occupants(world, world.orders, territory).at(0);
+export const ordersAt = (world: World, territory: Entity) =>
+  occupants(world, world.orders, territory);
+
+export const activeOrders = ({ orders, teams, activeTeam }: World) =>
+  [...orders.keys()].filter((o) => teams.get(o) === activeTeam);
+
+export const hasAlliesAt = (
+  world: World,
+  entity: Entity,
+  territory: Entity,
+) =>
+  unitsAt(world, territory).some(
+    (unit) => world.teams.get(unit) === world.teams.get(entity),
+  );
 
 export const grantedOrder = (
   { orders }: World,
@@ -21,22 +33,18 @@ export const grantedOrder = (
   kind: OrderKind,
 ) => orders.get(token)!.find((order) => order.kind === kind);
 
-export const hasPlacedOrders = ({ orders, locations }: World) =>
-  [...orders.keys()].some((order) => locations.has(order));
+export const hasPlacedOrders = (world: World) =>
+  activeOrders(world).some((token) => world.locations.has(token));
 
 export const orderableTerritories = (
   world: World,
   token: Entity,
-): Entity[] => {
-  const { teams, territories } = world;
-  return [...territories.keys()].filter(
+): Entity[] =>
+  [...world.territories.keys()].filter(
     (territory) =>
-      orderAt(world, territory) === undefined &&
-      unitsAt(world, territory).some(
-        (unit) => teams.get(unit) === teams.get(token),
-      ),
+      ordersAt(world, territory).length === 0 &&
+      hasAlliesAt(world, token, territory),
   );
-};
 
 const canMarch = (world: World, token: Entity) => {
   const territory = world.locations.get(token);
@@ -44,13 +52,13 @@ const canMarch = (world: World, token: Entity) => {
     territory !== undefined &&
     !world.spentOrders.has(token) &&
     grantedOrder(world, token, "march") !== undefined &&
-    unitsAt(world, territory).length > 0
+    hasAlliesAt(world, token, territory)
   );
 };
 
 export const resolvableMarches = (world: World): Entity[] =>
   world.phase === "action" && world.activeOrder === undefined
-    ? [...world.orders.keys()].filter((t) => canMarch(world, t))
+    ? activeOrders(world).filter((token) => canMarch(world, token))
     : [];
 
 export const marchOrigin = (world: World): Entity | undefined =>

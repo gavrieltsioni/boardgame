@@ -1,4 +1,3 @@
-import { PLAYER_TEAM } from "../config";
 import type { Point } from "../map/geometry";
 
 export type Entity = number;
@@ -35,16 +34,17 @@ export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 export type SpotKind = PieceKind | "resource" | "order";
 export type TerritorySpots = Record<SpotKind, Point>;
 
+export type Stockpile = Record<ResourceKind, number>;
+
 export interface Announcement {
   territory: Entity;
   text: string;
 }
 
-export const LOCAL_PLAYER: Entity = 0;
-
 export interface World {
   nextEntity: Entity;
   phase: Phase;
+  activeTeam: Team;
   outlines: Map<Entity, Point[]>;
   spots: Map<Entity, TerritorySpots>;
   territories: TerritoryGraph;
@@ -53,7 +53,7 @@ export interface World {
   orders: Map<Entity, Order[]>;
   heroes: Map<Entity, Hero>;
   resources: Map<Entity, ResourceKind>;
-  stockpile: Record<ResourceKind, number>;
+  stockpiles: Record<Team, Stockpile>;
   announcements: Announcement[];
   locations: Map<Entity, Entity>;
   spentOrders: Set<Entity>;
@@ -63,17 +63,21 @@ export interface World {
 }
 
 export const createWorld = (): World => ({
-  nextEntity: LOCAL_PLAYER + 1,
+  nextEntity: 0,
   phase: "order",
+  activeTeam: "red",
   outlines: new Map(),
   spots: new Map(),
   territories: new Map(),
   pieces: new Map(),
-  teams: new Map([[LOCAL_PLAYER, PLAYER_TEAM]]),
+  teams: new Map(),
   orders: new Map(),
   heroes: new Map(),
   resources: new Map(),
-  stockpile: { castle: 0, gold: 0 },
+  stockpiles: {
+    red: { castle: 0, gold: 0 },
+    blue: { castle: 0, gold: 0 },
+  },
   announcements: [],
   locations: new Map(),
   spentOrders: new Set(),

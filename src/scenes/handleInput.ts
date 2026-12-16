@@ -4,7 +4,7 @@ import type { World } from "../ecs/world";
 import type { Sprite } from "../graphics/glideSprite";
 import type { Hud } from "../graphics/hud";
 import { contains } from "../map/geometry";
-import { advancePhase } from "../systems/advancePhase";
+import { endTurn } from "../systems/endTurn";
 import {
   cancelMarch,
   clickBoard,
@@ -30,7 +30,7 @@ export const handleInput = (
     );
 
   hud.primary.on("pointerup", () => {
-    if (marchOrigin(world) === undefined) advancePhase(world);
+    if (marchOrigin(world) === undefined) endTurn(world);
     else commitMarch(world);
     refresh();
   });

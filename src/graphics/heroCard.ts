@@ -1,5 +1,5 @@
 import type { GameObjects, Scene } from "phaser";
-import { HERO_CARD } from "../config";
+import { HERO_CARD, SPENT_ORDER_ALPHA } from "../config";
 import type { Hero } from "../ecs/world";
 import { addText } from "./addText";
 import { createOrderToken } from "./orderToken";
@@ -40,3 +40,11 @@ export const showCardBox = (
   card: GameObjects.Container,
   visible: boolean,
 ) => card.getByName<GameObjects.Rectangle>(BOX).setVisible(visible);
+
+export const fadeSpentMarch = (
+  card: GameObjects.Container,
+  spent: boolean,
+) => {
+  const march = card.getByName<GameObjects.Container>("march");
+  march?.setAlpha(spent ? SPENT_ORDER_ALPHA : 1);
+};

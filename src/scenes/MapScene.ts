@@ -6,7 +6,6 @@ import {
 } from "../config";
 import {
   createWorld,
-  LOCAL_PLAYER,
   ORDER_KINDS,
   PIECE_KINDS,
   RESOURCE_KINDS,
@@ -22,7 +21,6 @@ import { renderPieces } from "../systems/renderPieces";
 import { renderResources } from "../systems/renderResources";
 import { renderTerritories } from "../systems/renderTerritories";
 import {
-  setUpHeroes,
   setUpOrders,
   setUpPieces,
   setUpResources,
@@ -56,14 +54,12 @@ export class MapScene extends Scene {
     setUpPieces(this.world);
     setUpResources(this.world);
     setUpOrders(this.world);
-    setUpHeroes(this.world);
 
     this.cameras.main.setScroll(0, -BANNER_HEIGHT);
     renderTerritories(this.world, this.add.graphics());
     const highlights = this.add.graphics();
     renderResources(this.world, this);
-    const team = this.world.teams.get(LOCAL_PLAYER)!;
-    const hud = createHud(this, team);
+    const hud = createHud(this);
 
     const refresh = () => {
       renderHighlights(this.world, highlights);

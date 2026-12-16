@@ -13,5 +13,6 @@ export const createOrderToken = (
   const label = addNumber(scene, 0, 25, 28);
   return scene.add
     .container(0, 0, [icon, label.setText(formatBonus(bonus))])
-    .setSize(size, size);
+    .setSize(size, size)
+    .setName(kind);
 };

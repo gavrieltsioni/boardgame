@@ -5,7 +5,7 @@ import {
   unitsAt,
 } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
-import { finishResolvedMarches } from "./advancePhase";
+import { skipResolvedTurns } from "./endTurn";
 import { resolveBattles } from "./resolveBattles";
 
 export interface BoardClick {
@@ -68,7 +68,7 @@ export const commitMarch = (world: World) => {
   resolveBattles(world);
   world.spentOrders.add(world.activeOrder!);
   closeMarch(world);
-  finishResolvedMarches(world);
+  skipResolvedTurns(world);
 };
 
 export const cancelMarch = (world: World) => {

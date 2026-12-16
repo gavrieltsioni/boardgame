@@ -6,9 +6,9 @@ import {
 } from "../config";
 import {
   createEntity,
-  LOCAL_PLAYER,
   TEAMS,
   type Order,
+  type Team,
   type World,
 } from "../ecs/world";
 import { shuffle } from "../map/random";
@@ -35,18 +35,20 @@ export const setUpResources = (world: World) => {
   );
 };
 
-const addOrderToken = (world: World, orders: Order[]) => {
+const addOrderToken = (world: World, team: Team, orders: Order[]) => {
   const token = createEntity(world);
   world.orders.set(token, orders);
-  world.teams.set(token, world.teams.get(LOCAL_PLAYER)!);
+  world.teams.set(token, team);
   return token;
 };
 
 export const setUpOrders = (world: World) => {
-  for (const order of STARTING_ORDERS) addOrderToken(world, [order]);
-};
-
-export const setUpHeroes = (world: World) => {
-  for (const hero of STARTING_HEROES)
-    world.heroes.set(addOrderToken(world, hero.orders), hero);
+  for (const team of TEAMS) {
+    for (const order of STARTING_ORDERS)
+      addOrderToken(world, team, [order]);
+    for (const hero of STARTING_HEROES) {
+      const token = addOrderToken(world, team, hero.orders);
+      world.heroes.set(token, hero);
+    }
+  }
 };

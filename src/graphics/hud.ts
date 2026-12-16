@@ -7,14 +7,14 @@ import {
   PANEL_COLOR,
   SHELF_HEIGHT,
   STARTING_ORDERS,
-  TEAM_COLORS,
 } from "../config";
-import type { Phase, ResourceKind, Team } from "../ecs/world";
+import type { Phase, ResourceKind } from "../ecs/world";
 import { addText } from "./addText";
 import { capitalize } from "./capitalize";
 import { SHELF_CENTER, orderSlot } from "./shelf";
 
 export interface Hud {
+  badge: { disc: GameObjects.Arc; name: GameObjects.Text };
   phases: Record<Phase, GameObjects.Text>;
   stockpile: Record<ResourceKind, GameObjects.Text>;
   hint: GameObjects.Text;
@@ -42,13 +42,12 @@ const addCounter = (
   );
 };
 
-const addTeamBadge = (scene: Scene, team: Team) => {
-  scene.add
-    .circle(48, BANNER_CENTER, 15, TEAM_COLORS[team])
-    .setStrokeStyle(2, HIGHLIGHT_COLOR);
-  const label = `${capitalize(team)} Team`;
-  addText(scene, 76, BANNER_CENTER, label, 20).setOrigin(0, 0.5);
-};
+const addTeamBadge = (scene: Scene) => ({
+  disc: scene.add
+    .circle(48, BANNER_CENTER, 15)
+    .setStrokeStyle(2, HIGHLIGHT_COLOR),
+  name: addText(scene, 76, BANNER_CENTER, "", 20).setOrigin(0, 0.5),
+});
 
 const addShelfLabels = (scene: Scene) =>
   STARTING_ORDERS.forEach(({ kind }, index) => {
@@ -64,17 +63,17 @@ const addButton = (scene: Scene) =>
     .setPadding(20, 14)
     .setInteractive({ useHandCursor: true });
 
-export const createHud = (scene: Scene, team: Team): Hud => {
+export const createHud = (scene: Scene): Hud => {
   addPanel(scene, BANNER_CENTER, BANNER_HEIGHT);
   addPanel(scene, SHELF_CENTER, SHELF_HEIGHT);
   addText(scene, CENTER, PHASE_Y, "›", 26);
-  addTeamBadge(scene, team);
   addShelfLabels(scene);
 
   const addPhase = (label: string, offset: number) =>
     addText(scene, CENTER + offset, PHASE_Y, label, 28);
 
   return {
+    badge: addTeamBadge(scene),
     phases: {
       order: addPhase("Order", -PHASE_OFFSET),
       action: addPhase("Action", PHASE_OFFSET),

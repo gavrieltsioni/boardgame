@@ -9,7 +9,11 @@ import {
 import { resolvableMarches } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
-import { createHeroCard, showCardBox } from "../graphics/heroCard";
+import {
+  createHeroCard,
+  fadeSpentMarch,
+  showCardBox,
+} from "../graphics/heroCard";
 import { heroSpot } from "../graphics/heroSpot";
 import { createOrderToken } from "../graphics/orderToken";
 import { heroSlot, orderSlot } from "../graphics/shelf";
@@ -19,11 +23,17 @@ export const renderOrders = (
   scene: Scene,
   sprites: Sprites,
 ) => {
-  const { orders, heroes, locations, resources, spots } = world;
+  const { orders, heroes, teams, locations, resources, spots } =
+    world;
   const orderSpot = (at: Entity) =>
     spots.get(at)![resources.has(at) ? "order" : "resource"];
   const ready = resolvableMarches(world);
-  [...orders].forEach(([order, granted], index) => {
+  const slotsTaken = { red: 0, blue: 0 };
+  for (const [order, granted] of orders) {
+    const team = teams.get(order)!;
+    const index = slotsTaken[team]++;
+    const isActive = team === world.activeTeam;
+    const isSpent = world.spentOrders.has(order);
     const hero = heroes.get(order);
     const look = hero
       ? {
@@ -52,10 +62,18 @@ export const renderOrders = (
           };
     const sprite = glideSprite(scene, sprites, order, look.create, {
       ...placement,
-      alpha: world.spentOrders.has(order) ? SPENT_ORDER_ALPHA : 1,
+      alpha: isSpent && !hero ? SPENT_ORDER_ALPHA : 1,
     });
-    if (hero) showCardBox(sprite, territory === undefined);
-    sprite.setInteractive({ useHandCursor: true });
-    scene.input.setDraggable(sprite, world.phase === "order");
-  });
+    if (hero) {
+      showCardBox(sprite, territory === undefined);
+      fadeSpentMarch(sprite, isSpent);
+    }
+    sprite
+      .setVisible(isActive || territory !== undefined)
+      .setInteractive({ useHandCursor: true });
+    scene.input.setDraggable(
+      sprite,
+      isActive && world.phase === "order",
+    );
+  }
 };

@@ -9,7 +9,9 @@ import {
   totalStrength,
   type Battle,
 } from "../ecs/battles";
+import { TEAM_COLORS } from "../config";
 import type { World } from "../ecs/world";
+import { capitalize } from "../graphics/capitalize";
 import { formatBonus } from "../graphics/formatBonus";
 import type { Hud } from "../graphics/hud";
 
@@ -44,7 +46,7 @@ const describe = (world: World) => {
   if (marchOrigin(world) === undefined)
     return {
       hint: "Click a March order to resolve it",
-      primary: "End Action Phase",
+      primary: "End Turn",
       secondary: "",
     };
   return {
@@ -55,14 +57,17 @@ const describe = (world: World) => {
 };
 
 export const renderHud = (world: World, hud: Hud) => {
-  const { phase, stockpile, marched } = world;
+  const { phase, activeTeam, stockpiles, marched } = world;
+  const { castle, gold } = stockpiles[activeTeam];
   const { hint, primary, secondary } = describe(world);
   const unmoved =
     marchOrigin(world) !== undefined && marched.size === 0;
+  hud.badge.disc.setFillStyle(TEAM_COLORS[activeTeam]);
+  hud.badge.name.setText(`${capitalize(activeTeam)} Team's Turn`);
   hud.phases.order.setAlpha(phase === "order" ? 1 : 0.35);
   hud.phases.action.setAlpha(phase === "action" ? 1 : 0.35);
-  hud.stockpile.castle.setText(`Victory Points ${stockpile.castle}`);
-  hud.stockpile.gold.setText(`Gold ${stockpile.gold}`);
+  hud.stockpile.castle.setText(`Victory Points ${castle}`);
+  hud.stockpile.gold.setText(`Gold ${gold}`);
   hud.hint.setText(hint);
   hud.primary.setText(primary).setAlpha(unmoved ? 0.4 : 1);
   hud.secondary

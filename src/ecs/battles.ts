@@ -1,5 +1,10 @@
 import { PIECE_STRENGTH } from "../config";
-import { grantedOrder, orderAt, unitsAt } from "./queries";
+import {
+  grantedOrder,
+  marchOrigin,
+  ordersAt,
+  unitsAt,
+} from "./queries";
 import type { Entity, Strength, World } from "./world";
 
 export interface Battle {
@@ -20,25 +25,25 @@ export const totalStrength = (
     0,
   );
 
-const defenseBonus = (world: World, territory: Entity) => {
-  const token = orderAt(world, territory);
-  if (token === undefined) return 0;
-  return grantedOrder(world, token, "defend")?.bonus ?? 0;
-};
+const defenseBonus = (world: World, territory: Entity) =>
+  ordersAt(world, territory)
+    .filter((token) => world.teams.get(token) !== world.activeTeam)
+    .map((token) => grantedOrder(world, token, "defend")?.bonus ?? 0)
+    .reduce((sum, bonus) => sum + bonus, 0);
 
 export const pendingBattles = (world: World): Battle[] => {
-  const { activeOrder, marched, teams, locations } = world;
-  if (activeOrder === undefined) return [];
-  const team = teams.get(activeOrder);
-  const { bonus } = grantedOrder(world, activeOrder, "march")!;
+  const { activeOrder, activeTeam, marched, teams } = world;
+  if (marchOrigin(world) === undefined) return [];
+  const { bonus } = grantedOrder(world, activeOrder!, "march")!;
+  const isActive = (unit: Entity) => teams.get(unit) === activeTeam;
   const invaded = new Set(
-    [...marched].map((unit) => locations.get(unit)!),
+    [...marched].map((unit) => world.locations.get(unit)!),
   );
   return [...invaded]
     .map((territory) => {
       const units = unitsAt(world, territory);
-      const attackers = units.filter((u) => teams.get(u) === team);
-      const defenders = units.filter((u) => teams.get(u) !== team);
+      const attackers = units.filter(isActive);
+      const defenders = units.filter((u) => !isActive(u));
       return {
         territory,
         attackers,

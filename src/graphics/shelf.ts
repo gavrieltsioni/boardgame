@@ -12,6 +12,6 @@ export const orderSlot = (index: number) => ({
 });
 
 export const heroSlot = (index: number) => ({
-  x: slotX(index) + 25,
+  x: slotX(index),
   y: SHELF_CENTER,
 });

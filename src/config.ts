@@ -19,7 +19,7 @@ export const MAP = {
 };
 
 export const BANNER_HEIGHT = 72;
-export const SHELF_HEIGHT = 116;
+export const SHELF_HEIGHT = 152;
 
 export const OCEAN_COLOR = 0xa9cbd6;
 export const TERRITORY_COLOR = 0xe9c46a;
@@ -44,12 +44,12 @@ export const READY_ORDER_SCALE = 1.25;
 export const SHELVED_ORDER_SIZE = 60;
 export const SPENT_ORDER_ALPHA = 0.35;
 export const HERO_CARD = {
-  width: 168,
-  height: 104,
-  placedWidth: 112,
-  pieceDistance: 55,
-  portraitSize: 68,
-  iconSize: 36,
+  width: 120,
+  height: 140,
+  placedWidth: 74,
+  pieceDistance: 64,
+  portraitSize: 64,
+  iconSize: 34,
   gap: 4,
   color: 0xf6ecd2,
   borderColor: 0xc9962b,

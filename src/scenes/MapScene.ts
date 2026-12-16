@@ -2,6 +2,7 @@ import { Geom, Scene, type GameObjects, type Input } from "phaser";
 import { BANNER_HEIGHT, SHELVED_ORDER_SIZE } from "../config";
 import {
   createWorld,
+  LOCAL_PLAYER,
   ORDER_KINDS,
   PIECE_KINDS,
   RESOURCE_KINDS,
@@ -55,7 +56,8 @@ export class MapScene extends Scene {
     renderTerritories(this.world, this.add.graphics());
     const highlights = this.add.graphics();
     renderResources(this.world, this);
-    const hud = createHud(this);
+    const team = this.world.teams.get(LOCAL_PLAYER)!;
+    const hud = createHud(this, team);
 
     const refresh = () => {
       renderHighlights(this.world, highlights);

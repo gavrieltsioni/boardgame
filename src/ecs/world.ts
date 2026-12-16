@@ -1,3 +1,4 @@
+import { PLAYER_TEAM } from "../config";
 import type { Point } from "../map/geometry";
 
 export type Entity = number;
@@ -13,6 +14,8 @@ export type OrderKind = (typeof ORDER_KINDS)[number];
 
 export const RESOURCE_KINDS = ["castle", "gold"] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
+
+export const LOCAL_PLAYER: Entity = 0;
 
 export interface World {
   nextEntity: Entity;
@@ -34,7 +37,7 @@ export interface World {
 }
 
 export const createWorld = (): World => ({
-  nextEntity: 0,
+  nextEntity: LOCAL_PLAYER + 1,
   phase: "order",
   outlines: new Map(),
   pieceSpots: new Map(),
@@ -42,7 +45,7 @@ export const createWorld = (): World => ({
   resourceSpots: new Map(),
   territories: new Map(),
   pieces: new Map(),
-  teams: new Map(),
+  teams: new Map([[LOCAL_PLAYER, PLAYER_TEAM]]),
   orders: new Map(),
   resources: new Map(),
   stockpile: { castle: 0, gold: 0 },

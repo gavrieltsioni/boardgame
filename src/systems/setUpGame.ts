@@ -1,18 +1,22 @@
 import {
-  PLAYER_TEAM,
   STARTING_ORDERS,
   STARTING_PIECES,
   STARTING_RESOURCES,
 } from "../config";
-import { createEntity, type World } from "../ecs/world";
+import {
+  createEntity,
+  LOCAL_PLAYER,
+  type World,
+} from "../ecs/world";
 import { shuffle } from "../map/random";
 
 export const setUpPieces = (world: World) => {
   const territories = shuffle([...world.territories.keys()]);
+  const team = world.teams.get(LOCAL_PLAYER)!;
   STARTING_PIECES.forEach((kind, index) => {
     const piece = createEntity(world);
     world.pieces.set(piece, kind);
-    world.teams.set(piece, PLAYER_TEAM);
+    world.teams.set(piece, team);
     world.locations.set(piece, territories[index]);
   });
 };

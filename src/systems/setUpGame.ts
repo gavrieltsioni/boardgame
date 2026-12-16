@@ -7,14 +7,18 @@ import {
 import {
   createEntity,
   LOCAL_PLAYER,
+  TEAMS,
+  type Order,
   type World,
 } from "../ecs/world";
 import { shuffle } from "../map/random";
 
 export const setUpPieces = (world: World) => {
   const territories = shuffle([...world.territories.keys()]);
-  const team = world.teams.get(LOCAL_PLAYER)!;
-  STARTING_ARMIES.forEach((army, index) => {
+  const armies = TEAMS.flatMap((team) =>
+    STARTING_ARMIES.map((army) => ({ team, army })),
+  );
+  armies.forEach(({ team, army }, index) => {
     for (const kind of army) {
       const piece = createEntity(world);
       world.pieces.set(piece, kind);
@@ -31,15 +35,18 @@ export const setUpResources = (world: World) => {
   );
 };
 
+const addOrderToken = (world: World, orders: Order[]) => {
+  const token = createEntity(world);
+  world.orders.set(token, orders);
+  world.teams.set(token, world.teams.get(LOCAL_PLAYER)!);
+  return token;
+};
+
 export const setUpOrders = (world: World) => {
-  for (const order of STARTING_ORDERS)
-    world.orders.set(createEntity(world), [order]);
+  for (const order of STARTING_ORDERS) addOrderToken(world, [order]);
 };
 
 export const setUpHeroes = (world: World) => {
-  for (const hero of STARTING_HEROES) {
-    const entity = createEntity(world);
-    world.heroes.set(entity, hero);
-    world.orders.set(entity, hero.orders);
-  }
+  for (const hero of STARTING_HEROES)
+    world.heroes.set(addOrderToken(world, hero.orders), hero);
 };

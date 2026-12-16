@@ -3,7 +3,8 @@ import type { Point } from "../map/geometry";
 
 export type Entity = number;
 export type TerritoryGraph = Map<Entity, Set<Entity>>;
-export type Team = "red";
+export const TEAMS = ["red", "blue"] as const;
+export type Team = (typeof TEAMS)[number];
 export type Phase = "order" | "action";
 
 export const PIECE_KINDS = ["footman", "knight"] as const;
@@ -34,10 +35,9 @@ export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 export type SpotKind = PieceKind | "resource" | "order";
 export type TerritorySpots = Record<SpotKind, Point>;
 
-export interface Extraction {
+export interface Announcement {
   territory: Entity;
-  resource: ResourceKind;
-  amount: number;
+  text: string;
 }
 
 export const LOCAL_PLAYER: Entity = 0;
@@ -54,7 +54,7 @@ export interface World {
   heroes: Map<Entity, Hero>;
   resources: Map<Entity, ResourceKind>;
   stockpile: Record<ResourceKind, number>;
-  extractions: Extraction[];
+  announcements: Announcement[];
   locations: Map<Entity, Entity>;
   spentOrders: Set<Entity>;
   activeOrder?: Entity;
@@ -74,7 +74,7 @@ export const createWorld = (): World => ({
   heroes: new Map(),
   resources: new Map(),
   stockpile: { castle: 0, gold: 0 },
-  extractions: [],
+  announcements: [],
   locations: new Map(),
   spentOrders: new Set(),
   grabbed: new Set(),

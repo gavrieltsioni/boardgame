@@ -6,6 +6,7 @@ import {
 } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { finishResolvedMarches } from "./advancePhase";
+import { resolveBattles } from "./resolveBattles";
 
 export interface BoardClick {
   target?: Entity;
@@ -64,6 +65,7 @@ const closeMarch = (world: World) => {
 
 export const commitMarch = (world: World) => {
   if (world.marched.size === 0) return;
+  resolveBattles(world);
   world.spentOrders.add(world.activeOrder!);
   closeMarch(world);
   finishResolvedMarches(world);

@@ -8,7 +8,7 @@ export const placeOrder = (
 ) => {
   if (world.phase !== "order") return;
   if (territory === undefined) world.locations.delete(order);
-  else if (orderableTerritories(world).includes(territory))
+  else if (orderableTerritories(world, order).includes(territory))
     world.locations.set(order, territory);
   world.activeOrder = undefined;
 };

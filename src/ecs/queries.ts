@@ -1,4 +1,3 @@
-import { PIECE_STRENGTH } from "../config";
 import type { Entity, OrderKind, World } from "./world";
 
 const occupants = (
@@ -13,6 +12,9 @@ const occupants = (
 export const unitsAt = (world: World, territory: Entity) =>
   occupants(world, world.pieces, territory);
 
+export const orderAt = (world: World, territory: Entity) =>
+  occupants(world, world.orders, territory).at(0);
+
 export const grantedOrder = (
   { orders }: World,
   token: Entity,
@@ -22,12 +24,19 @@ export const grantedOrder = (
 export const hasPlacedOrders = ({ orders, locations }: World) =>
   [...orders.keys()].some((order) => locations.has(order));
 
-export const orderableTerritories = (world: World): Entity[] =>
-  [...world.territories.keys()].filter(
+export const orderableTerritories = (
+  world: World,
+  token: Entity,
+): Entity[] => {
+  const { teams, territories } = world;
+  return [...territories.keys()].filter(
     (territory) =>
-      unitsAt(world, territory).length > 0 &&
-      occupants(world, world.orders, territory).length === 0,
+      orderAt(world, territory) === undefined &&
+      unitsAt(world, territory).some(
+        (unit) => teams.get(unit) === teams.get(token),
+      ),
   );
+};
 
 const canMarch = (world: World, token: Entity) => {
   const territory = world.locations.get(token);
@@ -57,12 +66,5 @@ export const availableTerritories = (world: World): Entity[] => {
       : [];
   return world.activeOrder === undefined
     ? []
-    : orderableTerritories(world);
+    : orderableTerritories(world, world.activeOrder);
 };
-
-export const grabbedAttack = (world: World): number =>
-  [...world.grabbed].reduce(
-    (sum, unit) =>
-      sum + PIECE_STRENGTH[world.pieces.get(unit)!].attack,
-    0,
-  );

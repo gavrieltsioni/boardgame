@@ -36,11 +36,13 @@ export const NUMBER_FONT = "Arial, sans-serif";
 
 export const TEAM_COLORS: Record<Team, number> = {
   red: 0xe0584a,
+  blue: 0x5a8fe0,
 };
 
 export const PIECE_SIZE = 40;
 export const GRABBED_PIECE_SIZE = 50;
 export const GRABBED_PIECE_OFFSET = 12;
+export const INVADER_DISTANCE = 46;
 export const PLACED_ORDER_SIZE = 34;
 export const READY_ORDER_SCALE = 1.25;
 export const SHELVED_ORDER_SIZE = 60;
@@ -61,7 +63,7 @@ export const TOOLTIP = { width: 300, padding: 12, gap: 10 };
 
 export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
-export const EXTRACTION_DURATION = 1600;
+export const ANNOUNCEMENT_DURATION = 1600;
 
 export const PLAYER_TEAM: Team = "red";
 

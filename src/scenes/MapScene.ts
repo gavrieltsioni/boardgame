@@ -14,7 +14,7 @@ import {
 import type { Sprites } from "../graphics/glideSprite";
 import { createHud } from "../graphics/hud";
 import { generateTerritories } from "../systems/generateTerritories";
-import { renderExtractions } from "../systems/renderExtractions";
+import { renderAnnouncements } from "../systems/renderAnnouncements";
 import { renderHighlights } from "../systems/renderHighlights";
 import { renderHud } from "../systems/renderHud";
 import { renderOrders } from "../systems/renderOrders";
@@ -70,7 +70,7 @@ export class MapScene extends Scene {
       renderPieces(this.world, this, this.sprites);
       renderOrders(this.world, this, this.sprites);
       renderHud(this.world, hud);
-      renderExtractions(this.world, this);
+      renderAnnouncements(this.world, this);
     };
     handleInput(this, this.world, hud, refresh);
     handleHover(this, this.world);

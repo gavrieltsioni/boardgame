@@ -1,23 +1,43 @@
 import {
-  grabbedAttack,
   grantedOrder,
   hasPlacedOrders,
   marchOrigin,
 } from "../ecs/queries";
+import {
+  attackerWins,
+  pendingBattles,
+  totalStrength,
+  type Battle,
+} from "../ecs/battles";
 import type { World } from "../ecs/world";
 import { formatBonus } from "../graphics/formatBonus";
 import type { Hud } from "../graphics/hud";
 
 const attackHint = (world: World) => {
   const { bonus } = grantedOrder(world, world.activeOrder!, "march")!;
-  const attack = `${grabbedAttack(world)} (${formatBonus(bonus)})`;
+  const strength = totalStrength(world, world.grabbed, "attack");
+  const attack = `${strength} (${formatBonus(bonus)})`;
   return `Attack ${attack}: click a neighboring territory`;
+};
+
+const battleHint = (battle: Battle) => {
+  const { attack, defense } = battle;
+  const outcome = attackerWins(battle) ? "you win" : "you lose";
+  return `${attack} attack vs ${defense} defense: ${outcome}`;
+};
+
+const marchHint = (world: World) => {
+  if (world.grabbed.size > 0) return attackHint(world);
+  const battles = pendingBattles(world);
+  return battles.length > 0
+    ? battles.map(battleHint).join("  |  ")
+    : "Click units to grab them, Shift-click to grab one";
 };
 
 const describe = (world: World) => {
   if (world.phase === "order")
     return {
-      hint: "Drag orders onto territories with units",
+      hint: "Drag orders onto territories with your units",
       primary: "Done Placing Orders",
       secondary: hasPlacedOrders(world) ? "Recall All Orders" : "",
     };
@@ -28,10 +48,7 @@ const describe = (world: World) => {
       secondary: "",
     };
   return {
-    hint:
-      world.grabbed.size > 0
-        ? attackHint(world)
-        : "Click units to grab them, Shift-click to grab one",
+    hint: marchHint(world),
     primary: "Commit",
     secondary: "Cancel",
   };

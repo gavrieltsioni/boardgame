@@ -1,4 +1,5 @@
 import {
+  STARTING_HEROES,
   STARTING_ORDERS,
   STARTING_PIECES,
   STARTING_RESOURCES,
@@ -30,5 +31,13 @@ export const setUpResources = (world: World) => {
 
 export const setUpOrders = (world: World) => {
   for (const kind of STARTING_ORDERS)
-    world.orders.set(createEntity(world), kind);
+    world.orders.set(createEntity(world), [kind]);
+};
+
+export const setUpHeroes = (world: World) => {
+  for (const { name, orders } of STARTING_HEROES) {
+    const hero = createEntity(world);
+    world.heroes.set(hero, name);
+    world.orders.set(hero, orders);
+  }
 };

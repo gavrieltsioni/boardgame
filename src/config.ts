@@ -1,4 +1,5 @@
 import type {
+  Hero,
   OrderKind,
   PieceKind,
   ResourceKind,
@@ -35,6 +36,15 @@ export const SELECTED_PIECE_SIZE = 52;
 export const PLACED_ORDER_SIZE = 34;
 export const SHELVED_ORDER_SIZE = 60;
 export const SPENT_ORDER_ALPHA = 0.35;
+export const HERO_CARD = {
+  width: 136,
+  height: 96,
+  placedWidth: 56,
+  iconSize: 46,
+  color: 0xf6ecd2,
+  borderColor: 0xc9962b,
+};
+
 export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
 export const EXTRACTION_DURATION = 1600;
@@ -49,6 +59,10 @@ export const STARTING_PIECES: PieceKind[] = [
 export const STARTING_ORDERS: OrderKind[] = [
   "march", "march", "defend", "defend",
   "extract", "extract",
+];
+
+export const STARTING_HEROES: Hero[] = [
+  { name: "King Arthur", orders: ["march", "defend"] },
 ];
 
 export const STARTING_RESOURCES: ResourceKind[] = [

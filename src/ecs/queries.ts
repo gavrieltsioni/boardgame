@@ -24,7 +24,7 @@ const canMarchFrom = (world: World, territory: Entity) => {
   const order = orderAt(world, territory);
   return (
     order !== undefined &&
-    world.orders.get(order) === "march" &&
+    world.orders.get(order)!.includes("march") &&
     !world.spentOrders.has(order) &&
     pieceAt(world, territory) !== undefined &&
     vacantNeighbors(world, territory).length > 0

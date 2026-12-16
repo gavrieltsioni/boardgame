@@ -12,6 +12,11 @@ export type PieceKind = (typeof PIECE_KINDS)[number];
 export const ORDER_KINDS = ["march", "defend", "extract"] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
 
+export interface Hero {
+  name: string;
+  orders: OrderKind[];
+}
+
 export const RESOURCE_KINDS = ["castle", "gold"] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
@@ -27,7 +32,8 @@ export interface World {
   territories: TerritoryGraph;
   pieces: Map<Entity, PieceKind>;
   teams: Map<Entity, Team>;
-  orders: Map<Entity, OrderKind>;
+  orders: Map<Entity, OrderKind[]>;
+  heroes: Map<Entity, string>;
   resources: Map<Entity, ResourceKind>;
   stockpile: Record<ResourceKind, number>;
   extractions: Entity[];
@@ -47,6 +53,7 @@ export const createWorld = (): World => ({
   pieces: new Map(),
   teams: new Map([[LOCAL_PLAYER, PLAYER_TEAM]]),
   orders: new Map(),
+  heroes: new Map(),
   resources: new Map(),
   stockpile: { castle: 0, gold: 0 },
   extractions: [],

@@ -12,7 +12,7 @@ import {
 import type { Phase, ResourceKind, Team } from "../ecs/world";
 import { addText } from "./addText";
 import { capitalize } from "./capitalize";
-import { SHELF_CENTER, shelfSlot } from "./shelf";
+import { SHELF_CENTER, orderSlot } from "./shelf";
 
 export interface Hud {
   phases: Record<Phase, GameObjects.Text>;
@@ -51,7 +51,7 @@ const addTeamBadge = (scene: Scene, team: Team) => {
 
 const addShelfLabels = (scene: Scene) =>
   STARTING_ORDERS.forEach((kind, index) => {
-    const { x } = shelfSlot(index);
+    const { x } = orderSlot(index);
     addText(scene, x, SHELF_CENTER + 38, capitalize(kind), 16);
   });
 

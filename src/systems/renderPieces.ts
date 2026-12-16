@@ -12,9 +12,12 @@ export const renderPieces = (
   scene: Scene,
   sprites: Sprites,
 ) => {
-  for (const [piece, kind] of pieces)
-    glideSprite(scene, sprites, piece, kind, {
+  for (const [piece, kind] of pieces) {
+    const color = TEAM_COLORS[teams.get(piece)!];
+    const create = () => scene.add.image(0, 0, kind).setTint(color);
+    glideSprite(scene, sprites, piece, create, {
       ...pieceSpots.get(locations.get(piece)!)!,
       size: piece === selected ? SELECTED_PIECE_SIZE : PIECE_SIZE,
-    }).setTint(TEAM_COLORS[teams.get(piece)!]);
+    });
+  }
 };

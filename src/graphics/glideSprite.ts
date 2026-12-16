@@ -3,7 +3,8 @@ import { MOVE_DURATION } from "../config";
 import type { Entity } from "../ecs/world";
 import type { Point } from "../map/geometry";
 
-export type Sprites = Map<Entity, GameObjects.Image>;
+export type Sprite = GameObjects.Image | GameObjects.Container;
+export type Sprites = Map<Entity, Sprite>;
 
 interface Placement extends Point {
   size: number;
@@ -14,24 +15,24 @@ export const glideSprite = (
   scene: Scene,
   sprites: Sprites,
   entity: Entity,
-  texture: string,
+  create: () => Sprite,
   { x, y, size, alpha = 1 }: Placement,
 ) => {
-  const sprite =
-    sprites.get(entity) ??
-    scene.add
-      .image(x, y, texture)
-      .setDisplaySize(size, size)
-      .setData("entity", entity);
-  sprites.set(entity, sprite);
+  const existing = sprites.get(entity);
+  const sprite = existing ?? create();
+  const scale = size / sprite.width;
+  if (!existing) {
+    sprite.setPosition(x, y).setScale(scale);
+    sprite.setData("entity", entity);
+    sprites.set(entity, sprite);
+  }
   scene.tweens.killTweensOf(sprite);
   scene.tweens.add({
     targets: sprite,
     x,
     y,
+    scale,
     alpha,
-    displayWidth: size,
-    displayHeight: size,
     duration: MOVE_DURATION,
     ease: "Sine.easeInOut",
   });

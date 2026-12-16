@@ -7,7 +7,7 @@ import {
   PIECE_KINDS,
   RESOURCE_KINDS,
 } from "../ecs/world";
-import type { Sprites } from "../graphics/glideSprite";
+import type { Sprite, Sprites } from "../graphics/glideSprite";
 import { createHud } from "../graphics/hud";
 import { advancePhase } from "../systems/advancePhase";
 import { generateTerritories } from "../systems/generateTerritories";
@@ -21,6 +21,7 @@ import { renderPieces } from "../systems/renderPieces";
 import { renderResources } from "../systems/renderResources";
 import { renderTerritories } from "../systems/renderTerritories";
 import {
+  setUpHeroes,
   setUpOrders,
   setUpPieces,
   setUpResources,
@@ -51,6 +52,7 @@ export class MapScene extends Scene {
     setUpPieces(this.world);
     setUpResources(this.world);
     setUpOrders(this.world);
+    setUpHeroes(this.world);
 
     this.cameras.main.setScroll(0, -BANNER_HEIGHT);
     renderTerritories(this.world, this.add.graphics());
@@ -84,14 +86,14 @@ export class MapScene extends Scene {
     });
     this.input.on(
       "dragstart",
-      (_: Input.Pointer, sprite: GameObjects.Image) => {
+      (_: Input.Pointer, sprite: Sprite) => {
         this.world.selected = sprite.getData("entity");
         refresh();
       },
     );
     this.input.on(
       "drag",
-      (pointer: Input.Pointer, sprite: GameObjects.Image) => {
+      (pointer: Input.Pointer, sprite: Sprite) => {
         this.tweens.killTweensOf(sprite);
         sprite.setPosition(pointer.worldX, pointer.worldY);
         this.children.bringToTop(sprite);
@@ -99,7 +101,7 @@ export class MapScene extends Scene {
     );
     this.input.on(
       "dragend",
-      (pointer: Input.Pointer, sprite: GameObjects.Image) => {
+      (pointer: Input.Pointer, sprite: Sprite) => {
         const territory = this.territoryAt(pointer);
         placeOrder(this.world, sprite.getData("entity"), territory);
         refresh();

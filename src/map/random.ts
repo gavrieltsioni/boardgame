@@ -1,0 +1,5 @@
+export const between = (min: number, max: number) =>
+  min + Math.random() * (max - min);
+
+export const pick = <T>(items: T[]): T =>
+  items[Math.floor(between(0, items.length))];

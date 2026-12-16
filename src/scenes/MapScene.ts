@@ -4,6 +4,7 @@ import {
   createWorld,
   ORDER_KINDS,
   PIECE_KINDS,
+  RESOURCE_KINDS,
 } from "../ecs/world";
 import type { Sprites } from "../graphics/glideSprite";
 import { createHud } from "../graphics/hud";
@@ -12,12 +13,18 @@ import { colorTerritories } from "../systems/colorTerritories";
 import { generateTerritories } from "../systems/generateTerritories";
 import { activateTerritory } from "../systems/marchPieces";
 import { placeOrder } from "../systems/placeOrder";
+import { renderExtractions } from "../systems/renderExtractions";
 import { renderHighlights } from "../systems/renderHighlights";
 import { renderHud } from "../systems/renderHud";
 import { renderOrders } from "../systems/renderOrders";
 import { renderPieces } from "../systems/renderPieces";
+import { renderResources } from "../systems/renderResources";
 import { renderTerritories } from "../systems/renderTerritories";
-import { setUpOrders, setUpPieces } from "../systems/setUpGame";
+import {
+  setUpOrders,
+  setUpPieces,
+  setUpResources,
+} from "../systems/setUpGame";
 
 const TEXTURE_SIZE = {
   width: SHELVED_ORDER_SIZE * 2,
@@ -29,21 +36,27 @@ export class MapScene extends Scene {
   private readonly sprites: Sprites = new Map();
 
   preload() {
-    for (const kind of PIECE_KINDS)
-      this.load.svg(kind, `pieces/${kind}.svg`, TEXTURE_SIZE);
-    for (const kind of ORDER_KINDS)
-      this.load.svg(kind, `orders/${kind}.svg`, TEXTURE_SIZE);
+    const folders = {
+      pieces: PIECE_KINDS,
+      orders: ORDER_KINDS,
+      resources: RESOURCE_KINDS,
+    };
+    for (const [folder, kinds] of Object.entries(folders))
+      for (const kind of kinds)
+        this.load.svg(kind, `${folder}/${kind}.svg`, TEXTURE_SIZE);
   }
 
   create() {
     generateTerritories(this.world);
     colorTerritories(this.world);
     setUpPieces(this.world);
+    setUpResources(this.world);
     setUpOrders(this.world);
 
     this.cameras.main.setScroll(0, -BANNER_HEIGHT);
     renderTerritories(this.world, this.add.graphics());
     const highlights = this.add.graphics();
+    renderResources(this.world, this);
     const hud = createHud(this);
 
     const refresh = () => {
@@ -51,6 +64,7 @@ export class MapScene extends Scene {
       renderPieces(this.world, this, this.sprites);
       renderOrders(this.world, this, this.sprites);
       renderHud(this.world, hud);
+      renderExtractions(this.world, this);
     };
     this.handleInput(hud.button, refresh);
     refresh();
@@ -68,6 +82,13 @@ export class MapScene extends Scene {
       activateTerritory(this.world, this.territoryAt(pointer));
       refresh();
     });
+    this.input.on(
+      "dragstart",
+      (_: Input.Pointer, sprite: GameObjects.Image) => {
+        this.world.selected = sprite.getData("entity");
+        refresh();
+      },
+    );
     this.input.on(
       "drag",
       (pointer: Input.Pointer, sprite: GameObjects.Image) => {

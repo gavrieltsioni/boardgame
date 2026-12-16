@@ -31,14 +31,21 @@ const canMarchFrom = (world: World, territory: Entity) => {
   );
 };
 
-export const marchOrigins = (world: World): Entity[] =>
-  world.phase === "action"
-    ? [...world.territories.keys()].filter((territory) =>
-        canMarchFrom(world, territory),
-      )
-    : [];
+export const orderableTerritories = (world: World): Entity[] =>
+  [...world.pieces.keys()]
+    .map((piece) => world.locations.get(piece)!)
+    .filter((territory) => orderAt(world, territory) === undefined);
 
-export const marchDestinations = (world: World): Entity[] =>
-  world.selected === undefined
-    ? []
-    : vacantNeighbors(world, world.locations.get(world.selected)!);
+export const marchOrigins = (world: World): Entity[] =>
+  [...world.territories.keys()].filter((territory) =>
+    canMarchFrom(world, territory),
+  );
+
+export const availableTerritories = (world: World): Entity[] => {
+  const { phase, selected } = world;
+  if (phase === "order")
+    return selected === undefined ? [] : orderableTerritories(world);
+  return selected === undefined
+    ? marchOrigins(world)
+    : vacantNeighbors(world, world.locations.get(selected)!);
+};

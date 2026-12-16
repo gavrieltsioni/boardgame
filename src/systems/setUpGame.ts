@@ -1,17 +1,25 @@
-import { STARTING_ORDERS, STARTING_PIECES } from "../config";
-import { pieceAt } from "../ecs/queries";
+import {
+  STARTING_ORDERS,
+  STARTING_PIECES,
+  STARTING_RESOURCES,
+} from "../config";
 import { createEntity, type World } from "../ecs/world";
-import { pick } from "../map/random";
+import { shuffle } from "../map/random";
 
 export const setUpPieces = (world: World) => {
-  for (const kind of STARTING_PIECES) {
-    const vacant = [...world.territories.keys()].filter(
-      (territory) => pieceAt(world, territory) === undefined,
-    );
+  const territories = shuffle([...world.territories.keys()]);
+  STARTING_PIECES.forEach((kind, index) => {
     const piece = createEntity(world);
     world.pieces.set(piece, kind);
-    world.locations.set(piece, pick(vacant));
-  }
+    world.locations.set(piece, territories[index]);
+  });
+};
+
+export const setUpResources = (world: World) => {
+  const territories = shuffle([...world.territories.keys()]);
+  STARTING_RESOURCES.forEach((kind, index) =>
+    world.resources.set(territories[index], kind),
+  );
 };
 
 export const setUpOrders = (world: World) => {

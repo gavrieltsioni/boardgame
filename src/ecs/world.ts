@@ -7,8 +7,11 @@ export type Phase = "order" | "action";
 export const PIECE_KINDS = ["footman", "knight"] as const;
 export type PieceKind = (typeof PIECE_KINDS)[number];
 
-export const ORDER_KINDS = ["march", "defend"] as const;
+export const ORDER_KINDS = ["march", "defend", "extract"] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
+
+export const RESOURCE_KINDS = ["castle", "gold"] as const;
+export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
 export interface World {
   nextEntity: Entity;
@@ -17,9 +20,13 @@ export interface World {
   colors: Map<Entity, number>;
   pieceSpots: Map<Entity, Point>;
   orderSpots: Map<Entity, Point>;
+  resourceSpots: Map<Entity, Point>;
   territories: TerritoryGraph;
   pieces: Map<Entity, PieceKind>;
   orders: Map<Entity, OrderKind>;
+  resources: Map<Entity, ResourceKind>;
+  stockpile: Record<ResourceKind, number>;
+  extractions: Entity[];
   locations: Map<Entity, Entity>;
   spentOrders: Set<Entity>;
   selected?: Entity;
@@ -32,9 +39,13 @@ export const createWorld = (): World => ({
   colors: new Map(),
   pieceSpots: new Map(),
   orderSpots: new Map(),
+  resourceSpots: new Map(),
   territories: new Map(),
   pieces: new Map(),
   orders: new Map(),
+  resources: new Map(),
+  stockpile: { castle: 0, gold: 0 },
+  extractions: [],
   locations: new Map(),
   spentOrders: new Set(),
 });

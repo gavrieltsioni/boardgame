@@ -1,7 +1,9 @@
 import { marchOrigins } from "../ecs/queries";
 import type { World } from "../ecs/world";
+import { extractResources } from "./extractResources";
 
-const startOrderPhase = (world: World) => {
+const finishActionPhase = (world: World) => {
+  extractResources(world);
   world.phase = "order";
   world.selected = undefined;
   world.spentOrders.clear();
@@ -9,12 +11,12 @@ const startOrderPhase = (world: World) => {
     world.locations.delete(order);
 };
 
-export const finishResolvedActions = (world: World) => {
-  if (marchOrigins(world).length === 0) startOrderPhase(world);
+export const finishResolvedMarches = (world: World) => {
+  if (marchOrigins(world).length === 0) finishActionPhase(world);
 };
 
 export const advancePhase = (world: World) => {
-  if (world.phase === "action") return startOrderPhase(world);
+  if (world.phase === "action") return finishActionPhase(world);
   world.phase = "action";
-  finishResolvedActions(world);
+  finishResolvedMarches(world);
 };

@@ -1,4 +1,8 @@
-import type { OrderKind, PieceKind } from "./ecs/world";
+import type {
+  OrderKind,
+  PieceKind,
+  ResourceKind,
+} from "./ecs/world";
 
 export const MAP = {
   width: 1280,
@@ -30,7 +34,9 @@ export const SELECTED_PIECE_SIZE = 52;
 export const PLACED_ORDER_SIZE = 34;
 export const SHELVED_ORDER_SIZE = 60;
 export const SPENT_ORDER_ALPHA = 0.35;
+export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
+export const EXTRACTION_DURATION = 1600;
 
 export const STARTING_PIECES: PieceKind[] = [
   "footman", "footman", "footman", "footman",
@@ -39,4 +45,11 @@ export const STARTING_PIECES: PieceKind[] = [
 
 export const STARTING_ORDERS: OrderKind[] = [
   "march", "march", "defend", "defend",
+  "extract", "extract",
+];
+
+export const STARTING_RESOURCES: ResourceKind[] = [
+  "castle", "castle", "castle", "castle",
+  "gold", "gold", "gold", "gold",
+  "gold", "gold", "gold", "gold",
 ];

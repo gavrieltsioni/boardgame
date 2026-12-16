@@ -1,4 +1,4 @@
-import { orderAt } from "../ecs/queries";
+import { orderableTerritories } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 
 export const placeOrder = (
@@ -8,6 +8,7 @@ export const placeOrder = (
 ) => {
   if (world.phase !== "order") return;
   if (territory === undefined) world.locations.delete(order);
-  else if (orderAt(world, territory) === undefined)
+  else if (orderableTerritories(world).includes(territory))
     world.locations.set(order, territory);
+  world.selected = undefined;
 };

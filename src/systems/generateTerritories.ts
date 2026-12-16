@@ -1,5 +1,5 @@
 import { createEntity, type World } from "../ecs/world";
-import { PIECE_SIZE } from "../config";
+import { PIECE_SIZE, RESOURCE_SIZE } from "../config";
 import { roomiestPoint, squareAround } from "../map/geometry";
 import { carveLandmass } from "../map/landmass";
 import {
@@ -40,9 +40,13 @@ export const generateTerritories = (world: World) => {
     world.outlines.set(entity, outline);
     const pieceSpot = roomiestPoint(outline);
     world.pieceSpots.set(entity, pieceSpot);
+    const pieceArea = squareAround(pieceSpot, PIECE_SIZE);
+    const resourceSpot = roomiestPoint(outline, pieceArea);
+    const resourceArea = squareAround(resourceSpot, RESOURCE_SIZE);
+    world.resourceSpots.set(entity, resourceSpot);
     world.orderSpots.set(
       entity,
-      roomiestPoint(outline, squareAround(pieceSpot, PIECE_SIZE)),
+      roomiestPoint(outline, pieceArea, resourceArea),
     );
   }
 };

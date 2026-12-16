@@ -2,6 +2,7 @@ import type {
   OrderKind,
   PieceKind,
   ResourceKind,
+  Team,
 } from "./ecs/world";
 
 export const MAP = {
@@ -25,6 +26,10 @@ export const BUTTON_COLOR = "#e9c46a";
 export const TEXT_COLOR = "#fffaf0";
 export const FONT = "Georgia, serif";
 
+export const TEAM_COLORS: Record<Team, number> = {
+  red: 0xe0584a,
+};
+
 export const PIECE_SIZE = 40;
 export const SELECTED_PIECE_SIZE = 52;
 export const PLACED_ORDER_SIZE = 34;
@@ -33,6 +38,8 @@ export const SPENT_ORDER_ALPHA = 0.35;
 export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
 export const EXTRACTION_DURATION = 1600;
+
+export const PLAYER_TEAM: Team = "red";
 
 export const STARTING_PIECES: PieceKind[] = [
   "footman", "footman", "footman", "footman",

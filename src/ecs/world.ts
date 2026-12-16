@@ -2,6 +2,7 @@ import type { Point } from "../map/geometry";
 
 export type Entity = number;
 export type TerritoryGraph = Map<Entity, Set<Entity>>;
+export type Team = "red";
 export type Phase = "order" | "action";
 
 export const PIECE_KINDS = ["footman", "knight"] as const;
@@ -22,6 +23,7 @@ export interface World {
   resourceSpots: Map<Entity, Point>;
   territories: TerritoryGraph;
   pieces: Map<Entity, PieceKind>;
+  teams: Map<Entity, Team>;
   orders: Map<Entity, OrderKind>;
   resources: Map<Entity, ResourceKind>;
   stockpile: Record<ResourceKind, number>;
@@ -40,6 +42,7 @@ export const createWorld = (): World => ({
   resourceSpots: new Map(),
   territories: new Map(),
   pieces: new Map(),
+  teams: new Map(),
   orders: new Map(),
   resources: new Map(),
   stockpile: { castle: 0, gold: 0 },

@@ -1,4 +1,5 @@
 import {
+  PLAYER_TEAM,
   STARTING_ORDERS,
   STARTING_PIECES,
   STARTING_RESOURCES,
@@ -11,6 +12,7 @@ export const setUpPieces = (world: World) => {
   STARTING_PIECES.forEach((kind, index) => {
     const piece = createEntity(world);
     world.pieces.set(piece, kind);
+    world.teams.set(piece, PLAYER_TEAM);
     world.locations.set(piece, territories[index]);
   });
 };

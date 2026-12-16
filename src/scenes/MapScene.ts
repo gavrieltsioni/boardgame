@@ -22,7 +22,7 @@ import { renderResources } from "../systems/renderResources";
 import { renderTerritories } from "../systems/renderTerritories";
 import {
   setUpOrders,
-  setUpPieces,
+  setUpTeams,
   setUpResources,
 } from "../systems/setUpGame";
 import { handleHover } from "./handleHover";
@@ -51,17 +51,18 @@ export class MapScene extends Scene {
 
   create() {
     generateTerritories(this.world);
-    setUpPieces(this.world);
+    setUpTeams(this.world);
     setUpResources(this.world);
     setUpOrders(this.world);
 
     this.cameras.main.setScroll(0, -BANNER_HEIGHT);
-    renderTerritories(this.world, this.add.graphics());
+    const land = this.add.graphics();
     const highlights = this.add.graphics();
     renderResources(this.world, this);
     const hud = createHud(this);
 
     const refresh = () => {
+      renderTerritories(this.world, land);
       renderHighlights(this.world, highlights);
       renderPieces(this.world, this, this.sprites);
       renderOrders(this.world, this, this.sprites);

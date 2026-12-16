@@ -38,6 +38,11 @@ export const TEAM_COLORS: Record<Team, number> = {
   blue: 0x5a8fe0,
 };
 
+export const CONTROLLED_COLORS: Record<Team, number> = {
+  red: 0xe79a82,
+  blue: 0x92a8dc,
+};
+
 export const PIECE_SIZE = 40;
 export const GRABBED_PIECE_SIZE = 50;
 export const GRABBED_PIECE_OFFSET = 12;
@@ -69,12 +74,7 @@ export const PIECE_STRENGTH: Record<PieceKind, Strength> = {
   knight: { attack: 3, defense: 3 },
 };
 
-export const STARTING_ARMIES: PieceKind[][] = [
-  ["footman", "footman", "footman"],
-  ["footman", "footman", "knight"],
-  ["knight", "knight"],
-  ["footman"],
-];
+export const STARTING_ARMY: PieceKind[] = ["footman", "footman"];
 
 export const STARTING_ORDERS: Order[] = [
   { kind: "march", bonus: 0 },

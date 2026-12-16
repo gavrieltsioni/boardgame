@@ -1,5 +1,5 @@
 import {
-  STARTING_ARMIES,
+  STARTING_ARMY,
   STARTING_HEROES,
   STARTING_ORDERS,
   STARTING_RESOURCES,
@@ -13,17 +13,16 @@ import {
 } from "../ecs/world";
 import { shuffle } from "../map/random";
 
-export const setUpPieces = (world: World) => {
+export const setUpTeams = (world: World) => {
   const territories = shuffle([...world.territories.keys()]);
-  const armies = TEAMS.flatMap((team) =>
-    STARTING_ARMIES.map((army) => ({ team, army })),
-  );
-  armies.forEach(({ team, army }, index) => {
-    for (const kind of army) {
+  TEAMS.forEach((team, index) => {
+    const home = territories[index];
+    world.teams.set(home, team);
+    for (const kind of STARTING_ARMY) {
       const piece = createEntity(world);
       world.pieces.set(piece, kind);
       world.teams.set(piece, team);
-      world.locations.set(piece, territories[index]);
+      world.locations.set(piece, home);
     }
   });
 };

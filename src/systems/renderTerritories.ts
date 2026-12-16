@@ -1,13 +1,23 @@
 import type { GameObjects } from "phaser";
-import { BORDER_COLOR, TERRITORY_COLOR } from "../config";
+import {
+  BORDER_COLOR,
+  CONTROLLED_COLORS,
+  TERRITORY_COLOR,
+} from "../config";
+import { controllingTeam } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { drawOutline } from "../graphics/drawOutline";
 
 export const renderTerritories = (
-  { outlines }: World,
+  world: World,
   graphics: GameObjects.Graphics,
 ) => {
-  graphics.lineStyle(2, BORDER_COLOR).fillStyle(TERRITORY_COLOR);
-  for (const outline of outlines.values())
+  graphics.clear().lineStyle(2, BORDER_COLOR);
+  for (const [territory, outline] of world.outlines) {
+    const team = controllingTeam(world, territory);
+    graphics.fillStyle(
+      team ? CONTROLLED_COLORS[team] : TERRITORY_COLOR,
+    );
     drawOutline(graphics, outline);
+  }
 };

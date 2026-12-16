@@ -12,6 +12,15 @@ const occupants = (
 export const unitsAt = (world: World, territory: Entity) =>
   occupants(world, world.pieces, territory);
 
+export const controllingTeam = (world: World, territory: Entity) => {
+  const { teams, marched } = world;
+  const holders = [territory, ...unitsAt(world, territory)];
+  return holders
+    .filter((holder) => !marched.has(holder))
+    .map((holder) => teams.get(holder))
+    .find((team) => team !== undefined);
+};
+
 export const ordersAt = (world: World, territory: Entity) =>
   occupants(world, world.orders, territory);
 

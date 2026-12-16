@@ -1,34 +1,54 @@
 import { HERO_CARD, PIECE_SIZE } from "../config";
+import { unitsAt } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
-import type { Point } from "../map/geometry";
+import { contains, type Point } from "../map/geometry";
 
-const clearance = (a: Point, b: Point) => {
-  const { placedWidth, pieceDistance } = HERO_CARD;
-  const reach = (placedWidth + PIECE_SIZE) / 2;
-  const beside = Math.abs(a.x - b.x) / reach;
-  const stacked = Math.abs(a.y - b.y) / pieceDistance;
-  return Math.max(beside, stacked);
+const BELOW = HERO_CARD.pieceDistance;
+const BESIDE = (HERO_CARD.placedWidth + PIECE_SIZE) / 2;
+const OVERLAP_PENALTY = 3;
+
+const clearance = (a: Point, b: Point) =>
+  Math.min(
+    Math.max(
+      Math.abs(a.x - b.x) / BESIDE,
+      Math.abs(a.y - b.y) / BELOW,
+    ),
+    1,
+  );
+
+const coverage = (outline: Point[], { x, y }: Point) => {
+  const samples = [-30, 0, 30].map((dy) => ({ x, y: y + dy }));
+  const inside = samples.filter((p) => contains(outline, p));
+  return inside.length / samples.length;
 };
 
-export const heroSpot = (
-  { spots, resources }: World,
-  territory: Entity,
-): Point => {
-  const { footman, knight, resource, order } = spots.get(territory)!;
-  const obstacles = resources.has(territory)
-    ? [footman, knight, resource]
-    : [footman, knight];
-  const crowding = (spot: Point) =>
-    Math.min(...obstacles.map((o) => clearance(spot, o)), 1);
-  const offset = HERO_CARD.pieceDistance;
-  return [footman, knight]
+const findObstacles = (world: World, territory: Entity) => {
+  const spots = world.spots.get(territory)!;
+  const units = unitsAt(world, territory).map(
+    (unit) => spots[world.pieces.get(unit)!],
+  );
+  return world.resources.has(territory)
+    ? [...units, spots.resource]
+    : units;
+};
+
+export const heroSpot = (world: World, territory: Entity): Point => {
+  const outline = world.outlines.get(territory)!;
+  const spots = Object.values(world.spots.get(territory)!);
+  const obstacles = findObstacles(world, territory);
+  const score = (spot: Point) =>
+    coverage(outline, spot) +
+    OVERLAP_PENALTY *
+      Math.min(...obstacles.map((o) => clearance(spot, o)), 1);
+  return spots
     .flatMap(({ x, y }) => [
-      { x, y: y - offset },
-      { x, y: y + offset },
+      { x, y },
+      { x, y: y - BELOW },
+      { x, y: y + BELOW },
+      { x: x - BESIDE, y },
+      { x: x + BESIDE, y },
     ])
-    .reduce(
-      (best, spot) =>
-        crowding(spot) > crowding(best) ? spot : best,
-      order,
+    .reduce((best, spot) =>
+      score(spot) > score(best) ? spot : best,
     );
 };

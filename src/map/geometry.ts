@@ -47,3 +47,12 @@ export const squareAround = ({ x, y }: Point, size: number) =>
     x: x + (dx * size) / 2,
     y: y + (dy * size) / 2,
   }));
+
+export const contains = (outline: Point[], { x, y }: Point) =>
+  outline.reduce((inside, a, i) => {
+    const b = outline.at(i - 1)!;
+    const crosses =
+      a.y > y !== b.y > y &&
+      x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x;
+    return crosses ? !inside : inside;
+  }, false);

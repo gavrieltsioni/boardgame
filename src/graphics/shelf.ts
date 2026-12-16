@@ -1,17 +1,25 @@
-import { MAP, SHELF_HEIGHT } from "../config";
+import {
+  HERO_CARD,
+  MAP,
+  SHELF_HEIGHT,
+  STARTING_ORDERS,
+} from "../config";
 
 const SLOT_WIDTH = 110;
+const HERO_SLOT_WIDTH = HERO_CARD.width + 16;
 
 export const SHELF_CENTER = MAP.height + SHELF_HEIGHT / 2;
 
-const slotX = (index: number) => 80 + index * SLOT_WIDTH;
-
 export const orderSlot = (index: number) => ({
-  x: slotX(index),
+  x: 80 + index * SLOT_WIDTH,
   y: SHELF_CENTER - 12,
 });
 
-export const heroSlot = (index: number) => ({
-  x: slotX(index),
-  y: SHELF_CENTER,
-});
+export const heroSlot = (index: number) => {
+  const orderCount = STARTING_ORDERS.length;
+  const { x } = orderSlot(orderCount);
+  return {
+    x: x + (index - orderCount) * HERO_SLOT_WIDTH,
+    y: SHELF_CENTER,
+  };
+};

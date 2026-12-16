@@ -93,6 +93,14 @@ export const STARTING_HEROES: Hero[] = [
       { kind: "defend", bonus: 1 },
     ],
   },
+  {
+    name: "Merlin",
+    portrait: "merlin",
+    orders: [
+      { kind: "defend", bonus: 2 },
+      { kind: "extract", bonus: 0 },
+    ],
+  },
 ];
 
 export const STARTING_RESOURCES: ResourceKind[] = [

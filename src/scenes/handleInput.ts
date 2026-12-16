@@ -1,8 +1,9 @@
-import { Geom, type Input, type Scene } from "phaser";
+import type { Input, Scene } from "phaser";
 import { marchOrigin } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import type { Sprite } from "../graphics/glideSprite";
 import type { Hud } from "../graphics/hud";
+import { contains } from "../map/geometry";
 import { advancePhase } from "../systems/advancePhase";
 import {
   cancelMarch,
@@ -21,10 +22,10 @@ export const handleInput = (
 ) => {
   const territoryAt = ({ worldX, worldY }: Pointer) =>
     [...world.outlines.keys()].find((territory) =>
-      new Geom.Polygon(world.outlines.get(territory)).contains(
-        worldX,
-        worldY,
-      ),
+      contains(world.outlines.get(territory)!, {
+        x: worldX,
+        y: worldY,
+      }),
     );
 
   hud.button.on("pointerup", () => {

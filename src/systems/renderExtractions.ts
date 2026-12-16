@@ -3,15 +3,16 @@ import { EXTRACTION_DURATION } from "../config";
 import type { World } from "../ecs/world";
 import { addText } from "../graphics/addText";
 
-const GAINS = { castle: "+1 Victory Point", gold: "+1 Gold" };
+const UNITS = { castle: "VP", gold: "Gold" };
 
 export const renderExtractions = (
-  { extractions, resources, resourceSpots }: World,
+  { extractions, resourceSpots }: World,
   scene: Scene,
 ) => {
-  for (const territory of extractions.splice(0)) {
+  for (const extraction of extractions.splice(0)) {
+    const { territory, resource, amount } = extraction;
     const { x, y } = resourceSpots.get(territory)!;
-    const gain = GAINS[resources.get(territory)!];
+    const gain = `+${amount} ${UNITS[resource]}`;
     const label = addText(scene, x, y - 20, gain, 22).setStroke(
       "#2f2a25",
       5,

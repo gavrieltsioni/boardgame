@@ -20,17 +20,17 @@ export const vacantNeighbors = (world: World, territory: Entity) =>
     (neighbor) => pieceAt(world, neighbor) === undefined,
   );
 
-export const grantsOrder = (
+export const grantedOrder = (
   { orders }: World,
-  order: Entity,
+  token: Entity,
   kind: OrderKind,
-) => orders.get(order)!.some((granted) => granted.kind === kind);
+) => orders.get(token)!.find((order) => order.kind === kind);
 
 const canMarchFrom = (world: World, territory: Entity) => {
   const order = orderAt(world, territory);
   return (
     order !== undefined &&
-    grantsOrder(world, order, "march") &&
+    grantedOrder(world, order, "march") !== undefined &&
     !world.spentOrders.has(order) &&
     pieceAt(world, territory) !== undefined &&
     vacantNeighbors(world, territory).length > 0

@@ -65,8 +65,8 @@ export const STARTING_ORDERS: Order[] = [
   { kind: "march", bonus: 1 },
   { kind: "defend", bonus: 1 },
   { kind: "defend", bonus: 1 },
-  { kind: "extract" },
-  { kind: "extract" },
+  { kind: "extract", bonus: 0 },
+  { kind: "extract", bonus: 1 },
 ];
 
 export const STARTING_HEROES: Hero[] = [

@@ -12,9 +12,10 @@ export type PieceKind = (typeof PIECE_KINDS)[number];
 export const ORDER_KINDS = ["march", "defend", "extract"] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
 
-export type Order =
-  | { kind: "march" | "defend"; bonus: number }
-  | { kind: "extract" };
+export interface Order {
+  kind: OrderKind;
+  bonus: number;
+}
 
 export interface Hero {
   name: string;
@@ -24,6 +25,12 @@ export interface Hero {
 
 export const RESOURCE_KINDS = ["castle", "gold"] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
+
+export interface Extraction {
+  territory: Entity;
+  resource: ResourceKind;
+  amount: number;
+}
 
 export const LOCAL_PLAYER: Entity = 0;
 
@@ -41,7 +48,7 @@ export interface World {
   heroes: Map<Entity, Hero>;
   resources: Map<Entity, ResourceKind>;
   stockpile: Record<ResourceKind, number>;
-  extractions: Entity[];
+  extractions: Extraction[];
   locations: Map<Entity, Entity>;
   spentOrders: Set<Entity>;
   selected?: Entity;

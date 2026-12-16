@@ -1,14 +1,15 @@
-import { grantsOrder } from "../ecs/queries";
+import { grantedOrder } from "../ecs/queries";
 import type { World } from "../ecs/world";
 
 export const extractResources = (world: World) => {
-  for (const order of world.orders.keys()) {
-    const territory = world.locations.get(order);
-    if (!grantsOrder(world, order, "extract")) continue;
-    if (territory === undefined) continue;
+  for (const token of world.orders.keys()) {
+    const extract = grantedOrder(world, token, "extract");
+    const territory = world.locations.get(token);
+    if (!extract || territory === undefined) continue;
     const resource = world.resources.get(territory);
     if (!resource) continue;
-    world.stockpile[resource]++;
-    world.extractions.push(territory);
+    const amount = 1 + extract.bonus;
+    world.stockpile[resource] += amount;
+    world.extractions.push({ territory, resource, amount });
   }
 };

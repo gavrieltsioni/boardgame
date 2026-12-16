@@ -28,7 +28,7 @@ export const AI_WEIGHTS = {
   territory: 3,
   kill: 4,
   rescue: 5,
-  approach: 1,
+  approach: 2.5,
   danger: 0.5,
 };
 
@@ -135,10 +135,11 @@ export const STARTING_HEROES: Hero[] = [
   },
 ];
 
-export const STARTING_RESOURCES: ResourceKind[] = [
-  "castle", "castle", "castle", "castle",
+export const CASTLES_PER_TEAM = 2;
+export const CASTLE_DISTANCE = 2;
+
+export const NEUTRAL_RESOURCES: ResourceKind[] = [
   "influence", "influence", "influence",
   "influence", "influence",
-  "gold", "gold", "gold", "gold",
   "gold", "gold", "gold", "gold",
 ];

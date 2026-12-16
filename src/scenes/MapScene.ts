@@ -14,7 +14,6 @@ import {
 } from "../ecs/world";
 import type { Sprites } from "../graphics/glideSprite";
 import { createHud } from "../graphics/hud";
-import { generateTerritories } from "../systems/generateTerritories";
 import { playComputerStep } from "../systems/playComputerStep";
 import { renderAnnouncements } from "../systems/renderAnnouncements";
 import { renderHighlights } from "../systems/renderHighlights";
@@ -23,11 +22,7 @@ import { renderOrders } from "../systems/renderOrders";
 import { renderPieces } from "../systems/renderPieces";
 import { renderResources } from "../systems/renderResources";
 import { renderTerritories } from "../systems/renderTerritories";
-import {
-  setUpOrders,
-  setUpTeams,
-  setUpResources,
-} from "../systems/setUpGame";
+import { setUpGame } from "../systems/setUpGame";
 import { handleHover } from "./handleHover";
 import { handleInput } from "./handleInput";
 
@@ -53,10 +48,7 @@ export class MapScene extends Scene {
   }
 
   create() {
-    generateTerritories(this.world);
-    setUpTeams(this.world);
-    setUpResources(this.world);
-    setUpOrders(this.world);
+    setUpGame(this.world);
 
     this.cameras.main.setScroll(0, -BANNER_HEIGHT);
     const land = this.add.graphics();

@@ -26,6 +26,9 @@ const hasEnclaves = (borders: Map<number, Border[]>) =>
   );
 
 export const generateTerritories = (world: World) => {
+  world.territories.clear();
+  world.outlines.clear();
+  world.spots.clear();
   let map = createTerritoryMap();
   while (hasEnclaves(map.borders)) map = createTerritoryMap();
   const entities = new Map(

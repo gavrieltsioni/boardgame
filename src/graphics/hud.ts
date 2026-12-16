@@ -13,11 +13,14 @@ import { addNumber, addText } from "./addText";
 import { capitalize } from "./capitalize";
 import { SHELF_CENTER, orderSlot } from "./shelf";
 
+type BidPart = "title" | "lower" | "amount" | "raise";
+
 export interface Hud {
   badge: { disc: GameObjects.Arc; name: GameObjects.Text };
   phases: Record<Phase, GameObjects.Text>;
   stockpile: Record<ResourceKind, GameObjects.Text>;
   dominance: GameObjects.Arc[];
+  bid: Record<BidPart, GameObjects.Text>;
   hint: GameObjects.Text;
   primary: GameObjects.Text;
   secondary: GameObjects.Text;
@@ -27,6 +30,8 @@ const CENTER = MAP.width / 2;
 const BANNER_CENTER = -BANNER_HEIGHT / 2;
 const PHASE_Y = BANNER_CENTER - 10;
 const PHASE_OFFSET = 90;
+const BID_X = 1030;
+const BID_TITLE = "Dominance Bid";
 
 const addPanel = (scene: Scene, y: number, height: number) =>
   scene.add.rectangle(CENTER, y, MAP.width, height, PANEL_COLOR);
@@ -69,13 +74,27 @@ const addShelfLabels = (scene: Scene) =>
     addText(scene, x, SHELF_CENTER + 38, capitalize(kind), 16);
   });
 
-const addButton = (scene: Scene) =>
-  addText(scene, 0, SHELF_CENTER, "", 20)
+const addButton = (scene: Scene, label = "") =>
+  addText(scene, 0, SHELF_CENTER, label, 20)
     .setOrigin(1, 0.5)
     .setColor("#2f2a25")
     .setBackgroundColor(BUTTON_COLOR)
     .setPadding(20, 14)
     .setInteractive({ useHandCursor: true });
+
+const addBid = (scene: Scene) => {
+  const addStep = (label: string, offset: number) =>
+    addButton(scene, label)
+      .setOrigin(0.5)
+      .setPadding(14, 8)
+      .setPosition(BID_X + offset, SHELF_CENTER + 14);
+  return {
+    title: addText(scene, BID_X, SHELF_CENTER - 30, BID_TITLE, 18),
+    lower: addStep("−", -56),
+    amount: addText(scene, BID_X, SHELF_CENTER + 14, "", 26),
+    raise: addStep("+", 56),
+  };
+};
 
 export const createHud = (scene: Scene): Hud => {
   addPanel(scene, BANNER_CENTER, BANNER_HEIGHT);
@@ -98,6 +117,7 @@ export const createHud = (scene: Scene): Hud => {
       gold: addCounter(scene, MAP.width - 130, "gold"),
     },
     dominance: addDominance(scene),
+    bid: addBid(scene),
     hint: addText(scene, CENTER, BANNER_CENTER + 20, "", 16),
     primary: addButton(scene).setX(MAP.width - 40),
     secondary: addButton(scene),

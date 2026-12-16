@@ -1,3 +1,4 @@
+import { STARTING_GOLD } from "../config";
 import type { Point } from "../map/geometry";
 
 export type Entity = number;
@@ -50,6 +51,7 @@ export interface World {
   phase: Phase;
   activeTeam: Team;
   dominance: Team[];
+  bids?: Record<Team, number>;
   outlines: Map<Entity, Point[]>;
   spots: Map<Entity, TerritorySpots>;
   territories: TerritoryGraph;
@@ -67,10 +69,10 @@ export interface World {
   marched: Set<Entity>;
 }
 
-const emptyStockpile = (): Stockpile => ({
+const startingStockpile = (): Stockpile => ({
   castle: 0,
   influence: 0,
-  gold: 0,
+  gold: STARTING_GOLD,
 });
 
 export const createWorld = (): World => ({
@@ -78,6 +80,7 @@ export const createWorld = (): World => ({
   phase: "order",
   activeTeam: "red",
   dominance: [...TEAMS],
+  bids: { red: 0, blue: 0 },
   outlines: new Map(),
   spots: new Map(),
   territories: new Map(),
@@ -87,8 +90,8 @@ export const createWorld = (): World => ({
   heroes: new Map(),
   resources: new Map(),
   stockpiles: {
-    red: emptyStockpile(),
-    blue: emptyStockpile(),
+    red: startingStockpile(),
+    blue: startingStockpile(),
   },
   announcements: [],
   locations: new Map(),

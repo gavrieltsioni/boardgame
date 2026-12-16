@@ -45,7 +45,9 @@ const marchHint = (world: World) => {
 const describe = (world: World) => {
   if (world.phase === "order")
     return {
-      hint: "Drag orders onto territories with your units",
+      hint: world.bids
+        ? "Place orders and bid gold to act first"
+        : "Drag orders onto territories with your units",
       primary: "Done Placing Orders",
       secondary: hasPlacedOrders(world) ? "Recall All Orders" : "",
     };
@@ -60,6 +62,18 @@ const describe = (world: World) => {
     primary: "Commit",
     secondary: "Cancel",
   };
+};
+
+const renderBid = (world: World, { bid }: Hud) => {
+  const { bids, activeTeam, stockpiles } = world;
+  for (const part of Object.values(bid))
+    part.setVisible(bids !== undefined);
+  if (!bids) return;
+  const amount = bids[activeTeam];
+  const { gold } = stockpiles[activeTeam];
+  bid.amount.setText(`${amount}`);
+  bid.lower.setAlpha(amount > 0 ? 1 : 0.4);
+  bid.raise.setAlpha(amount < gold ? 1 : 0.4);
 };
 
 export const renderHud = (world: World, hud: Hud) => {
@@ -78,6 +92,7 @@ export const renderHud = (world: World, hud: Hud) => {
   world.dominance.forEach((team, rank) =>
     hud.dominance[rank].setFillStyle(TEAM_COLORS[team]),
   );
+  renderBid(world, hud);
   hud.hint.setText(hint);
   hud.primary.setText(primary).setAlpha(unmoved ? 0.4 : 1);
   hud.secondary

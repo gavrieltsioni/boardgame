@@ -1,5 +1,6 @@
 import { resolvableMarches } from "../ecs/queries";
 import { TEAMS, type World } from "../ecs/world";
+import { resolveBids } from "./bidDominance";
 import { extractResources } from "./extractResources";
 import { refreshRound } from "./refreshRound";
 
@@ -7,8 +8,10 @@ const turnOrder = ({ phase, dominance }: World) =>
   phase === "order" ? TEAMS : dominance;
 
 const startNextPhase = (world: World) => {
-  if (world.phase === "order") world.phase = "action";
-  else {
+  if (world.phase === "order") {
+    resolveBids(world);
+    world.phase = "action";
+  } else {
     extractResources(world);
     refreshRound(world);
     world.phase = "order";

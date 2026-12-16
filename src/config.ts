@@ -76,6 +76,8 @@ export const PIECE_STRENGTH: Record<PieceKind, Strength> = {
 
 export const STARTING_ARMY: PieceKind[] = ["footman", "footman"];
 
+export const STARTING_GOLD = 5;
+
 export const STARTING_ORDERS: Order[] = [
   { kind: "march", bonus: 0 },
   { kind: "march", bonus: 1 },

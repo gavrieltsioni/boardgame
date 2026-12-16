@@ -1,9 +1,10 @@
-import type { Input, Scene } from "phaser";
+import type { GameObjects, Input, Scene } from "phaser";
 import { marchOrigin } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import type { Sprite } from "../graphics/glideSprite";
 import type { Hud } from "../graphics/hud";
 import { contains } from "../map/geometry";
+import { changeBid } from "../systems/bidDominance";
 import { endTurn } from "../systems/endTurn";
 import {
   cancelMarch,
@@ -40,6 +41,14 @@ export const handleInput = (
     else cancelMarch(world);
     refresh();
   });
+
+  const bidWith = (button: GameObjects.Text, change: number) =>
+    button.on("pointerup", () => {
+      changeBid(world, change);
+      refresh();
+    });
+  bidWith(hud.bid.lower, -1);
+  bidWith(hud.bid.raise, 1);
 
   input.on("pointerdown", (pointer: Pointer, over: Sprite[]) => {
     clickBoard(world, {

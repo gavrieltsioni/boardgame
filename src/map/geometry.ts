@@ -11,9 +11,19 @@ export const lerp = (a: Point, b: Point, t: number): Point => ({
 export const distance = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.y - b.y);
 
-export const midpoint = (a: Point, b: Point) => lerp(a, b, 0.5);
-
 export const average = (points: Point[]): Point => ({
   x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
   y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
 });
+
+export const smooth = (path: Point[], passes: number): Point[] => {
+  if (passes === 0) return path;
+  const rounded = path
+    .slice(1)
+    .flatMap((point, i) => [
+      lerp(path[i], point, 0.25),
+      lerp(path[i], point, 0.75),
+    ])
+    .slice(1, -1);
+  return smooth([path[0], ...rounded, path.at(-1)!], passes - 1);
+};

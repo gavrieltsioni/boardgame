@@ -1,15 +1,14 @@
 import { MAP } from "../config";
 import type { Point } from "./geometry";
 import { between } from "./random";
-import type { Cell } from "./voronoi";
-
-type Cells = Map<number, Cell>;
+import type { Cells } from "./voronoi";
 
 const createCoastline = () => {
   const waves = [
     { frequency: 2, height: 0.12 },
     { frequency: 3, height: 0.1 },
     { frequency: 5, height: 0.08 },
+    { frequency: 11, height: 0.05 },
   ].map((wave) => ({ ...wave, phase: between(0, Math.PI * 2) }));
   return (angle: number) =>
     waves.reduce(

@@ -15,8 +15,10 @@ export interface Cell {
   edges: Edge[];
 }
 
+export type Cells = Map<number, Cell>;
+
 export interface Diagram {
-  cells: Map<number, Cell>;
+  cells: Cells;
   corners: Point[];
 }
 
@@ -38,7 +40,7 @@ const relax = (sites: Point[]): Point[] => {
 };
 
 const scatterSites = (): Point[] => {
-  let sites = Array.from({ length: MAP.sites }, () => ({
+  let sites = Array.from({ length: MAP.cells }, () => ({
     x: between(0, MAP.width),
     y: between(0, MAP.height),
   }));

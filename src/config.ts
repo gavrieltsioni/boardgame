@@ -1,9 +1,10 @@
 export const MAP = {
   width: 1280,
   height: 720,
-  sites: 110,
-  relaxations: 2,
-  borderDetail: 4,
+  cells: 700,
+  relaxations: 1,
+  territories: 45,
+  borderSmoothing: 3,
 };
 
 export const OCEAN_COLOR = 0xa9cbd6;

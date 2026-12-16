@@ -13,6 +13,8 @@ export const MAP = {
   cells: 700,
   relaxations: 1,
   territories: 45,
+  bays: 6,
+  lakes: 3,
   borderSmoothing: 3,
 };
 

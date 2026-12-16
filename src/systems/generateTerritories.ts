@@ -1,4 +1,5 @@
 import { createEntity, type World } from "../ecs/world";
+import { floodRegions } from "../map/flooding";
 import { carveLandmass } from "../map/landmass";
 import {
   findBorders,
@@ -14,7 +15,8 @@ import { createDiagram } from "../map/voronoi";
 const createTerritoryMap = () => {
   const { cells, corners } = createDiagram();
   const land = carveLandmass(cells);
-  const borders = findBorders(land, growRegions(land));
+  const regions = floodRegions(land, growRegions(land));
+  const borders = findBorders(land, regions);
   return { borders, corners };
 };
 

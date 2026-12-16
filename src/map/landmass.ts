@@ -27,7 +27,7 @@ const createLandTest = () => {
   };
 };
 
-const connectedTo = (start: number, cells: Cells) => {
+export const connectedTo = (start: number, cells: Cells) => {
   const reached = new Set([start]);
   for (const id of reached)
     for (const { neighbor } of cells.get(id)!.edges)

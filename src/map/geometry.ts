@@ -1,3 +1,5 @@
+import polylabel from "polylabel";
+
 export interface Point {
   x: number;
   y: number;
@@ -26,4 +28,9 @@ export const smooth = (path: Point[], passes: number): Point[] => {
     ])
     .slice(1, -1);
   return smooth([path[0], ...rounded, path.at(-1)!], passes - 1);
+};
+
+export const innermostPoint = (outline: Point[]): Point => {
+  const [x, y] = polylabel([outline.map((p) => [p.x, p.y])]);
+  return { x, y };
 };

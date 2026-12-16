@@ -1,4 +1,5 @@
-import type { World } from "../ecs/world";
+import { createEntity, type World } from "../ecs/world";
+import { innermostPoint } from "../map/geometry";
 import { carveLandmass } from "../map/landmass";
 import {
   findBorders,
@@ -25,14 +26,17 @@ const hasEnclaves = (borders: Map<number, Border[]>) =>
 export const generateTerritories = (world: World) => {
   let map = createTerritoryMap();
   while (hasEnclaves(map.borders)) map = createTerritoryMap();
-  for (const [entity, border] of map.borders) {
+  const entities = new Map(
+    [...map.borders.keys()].map((r) => [r, createEntity(world)]),
+  );
+  for (const [region, border] of map.borders) {
+    const entity = entities.get(region)!;
+    const outline = smoothOutline(traceLoop(border), map.corners);
     const neighbors = border
-      .map(({ beyond }) => beyond)
-      .filter((beyond) => beyond !== OCEAN);
+      .filter(({ beyond }) => beyond !== OCEAN)
+      .map(({ beyond }) => entities.get(beyond)!);
     world.territories.set(entity, new Set(neighbors));
-    world.outlines.set(
-      entity,
-      smoothOutline(traceLoop(border), map.corners),
-    );
+    world.outlines.set(entity, outline);
+    world.centers.set(entity, innermostPoint(outline));
   }
 };

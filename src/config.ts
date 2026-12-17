@@ -142,7 +142,8 @@ export const CONDEMNED = {
 };
 export const INVADER_DISTANCE = 46;
 export const PLACED_ORDER_SIZE = 34;
-export const PLACED_ORDER_SPACING = 40;
+export const PLACED_HERO_SIZE = 44;
+export const PLACED_ORDER_SPACING = 44;
 export const ORDER_SWELL = { scale: 1.2, duration: 600, glow: 1.6 };
 export const SHELVED_ORDER_SIZE = 60;
 export const SPENT_ORDER_ALPHA = 0.35;

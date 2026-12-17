@@ -19,6 +19,7 @@ import {
 } from "../ecs/queries";
 import { siegeableOrder } from "../ecs/sieges";
 import {
+  ORDER_KINDS,
   perTeam,
   type Entity,
   type OrderKind,
@@ -26,9 +27,9 @@ import {
 } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {
-  actionTokens,
   arrangeCard,
   createHeroCard,
+  dressCard,
 } from "../graphics/heroCard";
 import { orderPlacement } from "../graphics/orderPlacement";
 import { createOrderToken, dressOrder } from "../graphics/orderToken";
@@ -90,16 +91,17 @@ export const renderOrders = (
       look.create,
       placement,
     );
-    if (hero) arrangeCard(sprite, isPlaced);
-    for (const token of hero ? actionTokens(sprite) : [sprite]) {
-      const kind = token.name as OrderKind;
-      dressOrder(scene, token, {
-        isReady: glows(order, kind),
-        isSpent: world.spentOrders.has(
-          grantedOrder(world, order, kind)!,
-        ),
+    const isGlowing = ORDER_KINDS.some((kind) => glows(order, kind));
+    const isSpent = (kind: OrderKind) =>
+      world.spentOrders.has(grantedOrder(world, order, kind)!);
+    if (hero) {
+      arrangeCard(sprite, isPlaced);
+      dressCard(scene, sprite, isGlowing, isSpent);
+    } else
+      dressOrder(scene, sprite, {
+        isReady: isGlowing,
+        isSpent: isSpent(granted[0].kind),
       });
-    }
     sprite
       .setVisible(isViewed || isPlaced || hero !== undefined)
       .setInteractive({ useHandCursor: true });

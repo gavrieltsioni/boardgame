@@ -1,21 +1,23 @@
 import type { GameObjects, Scene } from "phaser";
 import { HERO_CARD } from "../config";
-import type { Hero, OrderKind } from "../ecs/world";
+import {
+  ORDER_KINDS,
+  type Hero,
+  type OrderKind,
+} from "../ecs/world";
 import { addText } from "./addText";
-import { createOrderToken, createToken } from "./orderToken";
+import {
+  createOrderToken,
+  createToken,
+  dressOrder,
+} from "./orderToken";
 
 const BOX = "box";
-const FACE = "face";
+const PORTRAIT = "portrait";
 const TITLE = "title";
 const ICONS = "icons";
 const SHELVED_LAYOUT = { face: -30, icons: 41 };
 const PLACED_LAYOUT = { face: 0, icons: 34 };
-const ACTION_KINDS: OrderKind[] = [
-  "march",
-  "muster",
-  "extract",
-  "siege",
-];
 
 export const createHeroCard = (
   scene: Scene,
@@ -27,10 +29,11 @@ export const createHeroCard = (
     .rectangle(0, 0, width, height, HERO_CARD.color)
     .setStrokeStyle(4, HERO_CARD.borderColor)
     .setName(BOX);
-  const face = scene.add
-    .image(0, SHELVED_LAYOUT.face, portrait)
-    .setDisplaySize(portraitSize, portraitSize)
-    .setName(FACE);
+  const face = createToken(scene, portrait);
+  face
+    .setY(SHELVED_LAYOUT.face)
+    .setScale(portraitSize / face.width)
+    .setName(PORTRAIT);
   const title = addText(scene, 0, 13, name, 18)
     .setColor("#2f2a25")
     .setStroke("#f6ecd2", 4)
@@ -56,8 +59,8 @@ export const createHeroCard = (
     .setSize(width, height);
 };
 
-const iconRow = (card: GameObjects.Container) =>
-  card.getByName<GameObjects.Container>(ICONS);
+const part = (card: GameObjects.Container, name: string) =>
+  card.getByName<GameObjects.Container>(name);
 
 export const arrangeCard = (
   card: GameObjects.Container,
@@ -66,11 +69,26 @@ export const arrangeCard = (
   const layout = isPlaced ? PLACED_LAYOUT : SHELVED_LAYOUT;
   card.getByName<GameObjects.Rectangle>(BOX).setVisible(!isPlaced);
   card.getByName<GameObjects.Text>(TITLE).setVisible(!isPlaced);
-  card.getByName<GameObjects.Image>(FACE).setY(layout.face);
-  iconRow(card).setY(layout.icons);
+  part(card, PORTRAIT).setY(layout.face);
+  part(card, ICONS).setY(layout.icons);
 };
 
-export const actionTokens = (card: GameObjects.Container) =>
-  ACTION_KINDS.map((kind) =>
-    iconRow(card).getByName<GameObjects.Container>(kind),
-  ).filter((token) => token !== null);
+export const dressCard = (
+  scene: Scene,
+  card: GameObjects.Container,
+  isReady: boolean,
+  isSpent: (kind: OrderKind) => boolean,
+) => {
+  dressOrder(scene, part(card, PORTRAIT), {
+    isReady,
+    isSpent: false,
+  });
+  for (const kind of ORDER_KINDS) {
+    const icon = part(part(card, ICONS), kind);
+    if (icon)
+      dressOrder(scene, icon, {
+        isReady: false,
+        isSpent: isSpent(kind),
+      });
+  }
+};

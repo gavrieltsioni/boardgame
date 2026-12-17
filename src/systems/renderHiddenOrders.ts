@@ -3,6 +3,7 @@ import {
   BANNER,
   MAP,
   ORDER_FLIGHT,
+  PLACED_HERO_SIZE,
   PLACED_ORDER_SIZE,
 } from "../config";
 import { isSecret, viewingTeam } from "../ecs/queries";
@@ -33,6 +34,7 @@ export const renderHiddenOrders = (
     if (territory !== undefined && isSecret(world, token, viewer)) {
       if (backs.has(token)) continue;
       const isHero = heroes.has(token);
+      const size = isHero ? PLACED_HERO_SIZE : PLACED_ORDER_SIZE;
       const face = isHero ? "hero-back" : "order-back";
       const placement = orderPlacement(world, token, territory);
       const create = () => createToken(scene, face);
@@ -41,7 +43,7 @@ export const renderHiddenOrders = (
         backs,
         token,
         create,
-        { ...placement, size: PLACED_ORDER_SIZE },
+        { ...placement, size },
         ENTRANCE,
       )
         .setInteractive()

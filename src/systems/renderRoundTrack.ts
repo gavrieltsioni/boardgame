@@ -1,14 +1,16 @@
 import type { Scene } from "phaser";
 import { MOVE_DURATION, ROUND_TRACK } from "../config";
 import { HERO_ROUNDS } from "../heroes";
+import { markedRound } from "../ecs/heroes";
 import type { World } from "../ecs/world";
 import { roundY, type RoundTrack } from "../graphics/roundTrack";
 
 export const renderRoundTrack = (
-  { round }: World,
+  world: World,
   scene: Scene,
   { marker, nodes }: RoundTrack,
 ) => {
+  const round = markedRound(world);
   const first = Math.max(1, round - ROUND_TRACK.count + 1);
   nodes.forEach(({ number, label }, index) => {
     const shown = first + index;

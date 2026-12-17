@@ -4,10 +4,10 @@ import {
   HIGHLIGHT_COLOR,
   MAP,
   PANEL_COLOR,
-  TEAM_COLORS,
 } from "../config";
 import type { Announcement } from "../ecs/world";
 import { addText } from "./addText";
+import { styleTeamText } from "./styleTeamText";
 
 const { height, fontSize, iconSize, landingSize } = BANNER;
 const X = MAP.width / 2;
@@ -19,10 +19,7 @@ export type Banner = ReturnType<typeof createBanner>;
 export const createBanner = (scene: Scene) => {
   const strip = scene.add
     .rectangle(X, Y, MAP.width, height, PANEL_COLOR, 0.9);
-  const title = addText(scene, X, Y, "", fontSize).setStroke(
-    `#${HIGHLIGHT_COLOR.toString(16)}`,
-    8,
-  );
+  const title = addText(scene, X, Y, "", fontSize);
   const icon = scene.add.image(X, Y, "gold");
   for (const part of [strip, title, icon])
     part.setDepth(1).setAlpha(0);
@@ -41,9 +38,8 @@ const fillBanner = (
   { title, icon }: Banner,
   { text, team, icon: image, tint }: Announcement,
 ) => {
-  title
+  styleTeamText(title, team, 8)
     .setText(text)
-    .setColor(`#${TEAM_COLORS[team].toString(16)}`)
     .setX(image ? X + iconSize / 2 : X);
   icon
     .setTexture(image ?? "gold")

@@ -108,7 +108,7 @@ export const TEAM_COLORS: Record<Team, number> = {
   green: 0x5fa84f,
   purple: 0xa05fc4,
   orange: 0xe87a1d,
-  yellow: 0xfff02e,
+  white: 0xfaf8f4,
 };
 
 export const ROUTED_COLORS: Record<Team, number> = {
@@ -117,7 +117,7 @@ export const ROUTED_COLORS: Record<Team, number> = {
   green: 0x73906c,
   purple: 0x8d739b,
   orange: 0xaa7e58,
-  yellow: 0xb3ad5f,
+  white: 0xb5b3ae,
 };
 
 export const CONTROLLED_COLORS: Record<Team, number> = {
@@ -126,7 +126,7 @@ export const CONTROLLED_COLORS: Record<Team, number> = {
   green: 0xa3c47a,
   purple: 0xc79ad6,
   orange: 0xf0a04b,
-  yellow: 0xf8f39a,
+  white: 0xefece4,
 };
 
 export const PIECE_SIZE = 40;

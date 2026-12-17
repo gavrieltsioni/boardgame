@@ -15,6 +15,7 @@ import {
 import type { World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
 import type { Hud } from "../graphics/hud";
+import { styleTeamText } from "../graphics/styleTeamText";
 import { describeTurn, turnTitle } from "./describeTurn";
 
 const PHASE_LABELS = {
@@ -43,10 +44,9 @@ const renderVictory = (world: World, { victory }: Hud) => {
   const winner = winningTeam(world);
   victory.setVisible(winner !== undefined);
   if (winner)
-    victory
-      .setText(`${capitalize(winner)} Team Wins!`)
-      .setColor(`#${TEAM_COLORS[winner].toString(16)}`)
-      .setStroke("#fffaf0", 14);
+    styleTeamText(victory, winner, 14).setText(
+      `${capitalize(winner)} Team Wins!`,
+    );
 };
 
 export const renderHud = (world: World, hud: Hud) => {

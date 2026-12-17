@@ -1,5 +1,5 @@
 import type { Scene } from "phaser";
-import { HERO_CARD, HERO_PICKER } from "../config";
+import { HERO_PICKER } from "../config";
 import { HEROES } from "../heroes";
 import type { Hero } from "../ecs/world";
 import { addPopup } from "./addPopup";
@@ -17,7 +17,7 @@ export const createHeroPicker = (
       .setData("hero", hero)
       .setInteractive({ useHandCursor: true })
       .on("pointerup", () => choose(hero));
-    return { hero, card: card.setY(HERO_CARD.height * 0.2) };
+    return { hero, card };
   });
   const picker = addPopup(
     scene,

@@ -52,4 +52,34 @@ export const HEROES: Hero[] = [
       { kind: "extract", bonus: 0 },
     ],
   },
+  {
+    name: "Sir Bedivere",
+    portrait: "sir-bedivere",
+    orders: [
+      { kind: "support", bonus: 2 },
+    ],
+  },
+  {
+    name: "Green Knight",
+    portrait: "green-knight",
+    orders: [
+      { kind: "defend", bonus: 3 },
+    ],
+  },
+  {
+    name: "Sir Gawain",
+    portrait: "sir-gawain",
+    orders: [
+      { kind: "march", bonus: 1 },
+      { kind: "support", bonus: 1 },
+    ],
+  },
+  {
+    name: "Mordred",
+    portrait: "mordred",
+    orders: [
+      { kind: "march", bonus: 3 },
+      { kind: "support", bonus: -2 },
+    ],
+  },
 ];

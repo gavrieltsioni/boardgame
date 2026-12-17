@@ -69,7 +69,10 @@ export const supportFrom = (
   const support = grantedOrder(world, token, "support");
   const supporters = supportersAt(world, token, territory);
   return support && supporters.length > 0
-    ? totalStrength(world, supporters, stat) + support.bonus
+    ? Math.max(
+        0,
+        totalStrength(world, supporters, stat) + support.bonus,
+      )
     : 0;
 };
 

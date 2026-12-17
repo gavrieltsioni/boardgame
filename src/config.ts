@@ -71,8 +71,9 @@ export const ROUND_TRACK = {
   radius: 18,
 };
 export const HERO_PICKER = {
-  width: 1204,
-  height: 310,
+  width: 1008,
+  height: 534,
+  columns: 5,
   gap: 28,
   scale: 1.4,
 };

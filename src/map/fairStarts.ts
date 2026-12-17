@@ -60,24 +60,23 @@ export const findFairStarts = (world: World, teams: number) => {
       )
       .slice(0, CASTLES_PER_TEAM);
 
-  const settle = (homes: Entity[], gap: number) => {
-    const starts = homes.map((home) => ({
-      home,
-      castles: claimCastles(home, homes),
-    }));
-    if (starts.some((s) => s.castles.length < CASTLES_PER_TEAM))
-      return;
-    widestGap = gap;
-    best = starts;
-  };
-
   const extend = (
     homes: Entity[],
     candidates: Entity[],
     gap: number,
   ) => {
     if (gap <= widestGap) return;
-    if (homes.length === teams) return settle(homes, gap);
+    const starts = homes.map((home) => ({
+      home,
+      castles: claimCastles(home, homes),
+    }));
+    if (starts.some((s) => s.castles.length < CASTLES_PER_TEAM))
+      return;
+    if (homes.length === teams) {
+      widestGap = gap;
+      best = starts;
+      return;
+    }
     candidates.forEach((home, index) =>
       extend(
         [...homes, home],

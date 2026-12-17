@@ -43,13 +43,13 @@ export const AI_WEIGHTS = {
 export const MAP = {
   width: 1600,
   height: 720,
-  landReach: 0.92,
-  landSquareness: 4,
+  landReach: 1,
+  landSquareness: 6,
   cells: 700,
   relaxations: 1,
-  territories: 58,
-  bays: 6,
-  lakes: 3,
+  territories: 48,
+  bays: 3,
+  lakes: 2,
   borderSmoothing: 3,
 };
 

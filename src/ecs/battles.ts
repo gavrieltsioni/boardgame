@@ -3,6 +3,7 @@ import {
   alliesAt,
   enemiesAt,
   grantedOrder,
+  hasAlliesAt,
   marchOrigin,
   ordersAt,
 } from "./queries";
@@ -28,7 +29,11 @@ export const totalStrength = (
 
 const defenseBonus = (world: World, territory: Entity) =>
   ordersAt(world, territory)
-    .filter((token) => world.teams.get(token) !== world.activeTeam)
+    .filter(
+      (token) =>
+        world.teams.get(token) !== world.activeTeam &&
+        hasAlliesAt(world, token, territory),
+    )
     .flatMap((token) => world.orders.get(token)!)
     .filter(({ kind }) => kind === "defend" || kind === "muster")
     .reduce((sum, { bonus }) => sum + bonus, 0);

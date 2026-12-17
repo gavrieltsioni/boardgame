@@ -1,6 +1,11 @@
 import { AI_WEIGHTS, PIECE_STRENGTH } from "../config";
 import { totalStrength } from "../ecs/battles";
-import { alliesAt, canAfford, grantedOrder } from "../ecs/queries";
+import {
+  alliesAt,
+  canAfford,
+  grantedOrder,
+  isSecured,
+} from "../ecs/queries";
 import { PIECE_KINDS, type Entity, type World } from "../ecs/world";
 import { threatTo } from "./assess";
 
@@ -18,11 +23,14 @@ export const musterScore = (
 ) => {
   const muster = grantedOrder(world, token, "muster");
   const recruit = bestRecruit(world);
-  if (!muster || !recruit) return 0;
+  if (!muster || !recruit || !isSecured(world, token, territory))
+    return 0;
   const allies = alliesAt(world, territory);
   const defense =
     totalStrength(world, allies, "defense") + muster.bonus;
-  return threatTo(world, territory) > defense
+  const isAtRisk =
+    allies.length > 0 && threatTo(world, territory) > defense;
+  return isAtRisk
     ? 0
     : AI_WEIGHTS.muster + PIECE_STRENGTH[recruit].attack;
 };

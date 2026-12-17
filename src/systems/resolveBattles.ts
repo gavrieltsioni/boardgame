@@ -1,6 +1,6 @@
 import { capitalize } from "../graphics/capitalize";
 import { attackerWins, pendingBattles } from "../ecs/battles";
-import { hasAlliesAt, ordersAt } from "../ecs/queries";
+import { canCommand, ordersAt } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 
 const destroyUnit = (world: World, unit: Entity) => {
@@ -11,7 +11,7 @@ const destroyUnit = (world: World, unit: Entity) => {
 
 const removeOrphanedOrders = (world: World, territory: Entity) => {
   for (const token of ordersAt(world, territory))
-    if (!hasAlliesAt(world, token, territory))
+    if (!canCommand(world, token, territory))
       world.locations.delete(token);
 };
 

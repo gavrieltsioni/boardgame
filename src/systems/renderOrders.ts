@@ -7,7 +7,11 @@ import {
   SIDEBAR,
   SPENT_ORDER_ALPHA,
 } from "../config";
-import { resolvableOrders, rivalTeams } from "../ecs/queries";
+import {
+  ordersAt,
+  resolvableOrders,
+  rivalTeams,
+} from "../ecs/queries";
 import { perTeam, type Entity, type World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {
@@ -19,6 +23,7 @@ import { heroSpot } from "../graphics/heroSpot";
 import { createOrderToken } from "../graphics/orderToken";
 import { heroSlot, orderSlot } from "../graphics/shelf";
 import { rivalHeroSlot } from "../graphics/sidebar";
+import type { Point } from "../map/geometry";
 
 export const renderOrders = (
   world: World,
@@ -29,6 +34,14 @@ export const renderOrders = (
     world;
   const orderSpot = (at: Entity) =>
     spots.get(at)![resources.has(at) ? "order" : "resource"];
+  const besideOthers = (
+    order: Entity,
+    at: Entity,
+    { x, y }: Point,
+  ) => {
+    const index = ordersAt(world, at).indexOf(order);
+    return { x: x + index * PLACED_ORDER_SIZE, y };
+  };
   const rivals = rivalTeams(world);
   const ready =
     world.activeOrder === undefined ? resolvableOrders(world) : [];
@@ -62,13 +75,12 @@ export const renderOrders = (
     const isPlaced = territory !== undefined;
     const emphasis =
       ready.includes(order) && !hero ? READY_ORDER_SCALE : 1;
-    const placement =
-      territory === undefined
-        ? { ...look.slot, size: look.shelvedSize }
-        : {
-            ...look.spot(territory),
-            size: look.placedSize * emphasis,
-          };
+    const placement = isPlaced
+      ? {
+          ...besideOthers(order, territory, look.spot(territory)),
+          size: look.placedSize * emphasis,
+        }
+      : { ...look.slot, size: look.shelvedSize };
     const sprite = glideSprite(scene, sprites, order, look.create, {
       ...placement,
       alpha: isSpent && !hero ? SPENT_ORDER_ALPHA : 1,

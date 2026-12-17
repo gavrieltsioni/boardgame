@@ -58,7 +58,7 @@ export const describeTurn = (world: World) => {
     return {
       hint: world.bids
         ? "Place orders and bid gold to act first"
-        : "Drag orders onto territories with your units",
+        : "Drag orders onto your units or your home territory",
       primary: "Done Placing Orders",
       secondary: hasPlacedOrders(world) ? "Recall All Orders" : "",
     };

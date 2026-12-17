@@ -83,6 +83,24 @@ export const hasAlliesAt = (
     (unit) => world.teams.get(unit) === world.teams.get(entity),
   );
 
+export const canCommand = (
+  world: World,
+  token: Entity,
+  territory: Entity,
+) =>
+  world.teams.get(territory) === world.teams.get(token) ||
+  hasAlliesAt(world, token, territory);
+
+export const isSecured = (
+  world: World,
+  token: Entity,
+  territory: Entity,
+) =>
+  canCommand(world, token, territory) &&
+  unitsAt(world, territory).every(
+    (unit) => world.teams.get(unit) === world.teams.get(token),
+  );
+
 export const grantedOrder = (
   { orders }: World,
   token: Entity,
@@ -98,8 +116,10 @@ export const orderableTerritories = (
 ): Entity[] =>
   [...world.territories.keys()].filter(
     (territory) =>
-      ordersAt(world, territory).length === 0 &&
-      hasAlliesAt(world, token, territory),
+      canCommand(world, token, territory) &&
+      !ordersAt(world, territory).some(
+        (order) => world.teams.get(order) === world.teams.get(token),
+      ),
   );
 
 export const canAfford = (world: World, kind: PieceKind) =>
@@ -113,9 +133,10 @@ const isResolvable = (world: World, token: Entity) => {
     territory !== undefined &&
     !spentOrders.has(token) &&
     grantedOrder(world, token, phase) !== undefined &&
-    hasAlliesAt(world, token, territory) &&
-    (phase === "march" ||
-      PIECE_KINDS.some((kind) => canAfford(world, kind)))
+    (phase === "march"
+      ? hasAlliesAt(world, token, territory)
+      : isSecured(world, token, territory) &&
+        PIECE_KINDS.some((kind) => canAfford(world, kind)))
   );
 };
 

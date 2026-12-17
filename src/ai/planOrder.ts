@@ -5,6 +5,7 @@ import {
   alliesAt,
   extractableAt,
   grantedOrder,
+  isSecured,
   orderableTerritories,
 } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
@@ -18,7 +19,9 @@ const extractScore = (
   territory: Entity,
 ) => {
   const extract = grantedOrder(world, token, "extract");
-  return extract && extractableAt(world, territory)
+  return extract &&
+    isSecured(world, token, territory) &&
+    extractableAt(world, territory)
     ? resourceValue(world, territory) * (1 + extract.bonus)
     : 0;
 };

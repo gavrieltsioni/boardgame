@@ -1,7 +1,7 @@
 import {
   extractableAt,
   grantedOrder,
-  hasAlliesAt,
+  isSecured,
 } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
@@ -11,7 +11,7 @@ export const extractResources = (world: World) => {
     const extract = grantedOrder(world, token, "extract");
     const territory = world.locations.get(token);
     if (!extract || territory === undefined) continue;
-    if (!hasAlliesAt(world, token, territory)) continue;
+    if (!isSecured(world, token, territory)) continue;
     const resource = extractableAt(world, territory);
     if (!resource) continue;
     const amount = 1 + extract.bonus;

@@ -28,6 +28,7 @@ export interface Hud {
   dominance: GameObjects.Arc[];
   bid: Record<BidPart, GameObjects.Text>;
   hint: GameObjects.Text;
+  roster: GameObjects.Text;
   primary: GameObjects.Text;
   secondary: GameObjects.Text;
 }
@@ -37,6 +38,7 @@ const BANNER_CENTER = -BANNER_HEIGHT / 2;
 const PHASE_Y = BANNER_CENTER - 10;
 const PHASE_OFFSET = 140;
 const BID_X = 1030;
+const ROSTER_X = 1108;
 
 const addPanel = (scene: Scene, y: number, height: number) =>
   scene.add.rectangle(CENTER, y, MAP.width, height, PANEL_COLOR);
@@ -130,6 +132,10 @@ export const createHud = (scene: Scene): Hud => {
     dominance: addDominance(scene),
     bid: addBid(scene),
     hint: addText(scene, CENTER, BANNER_CENTER + 20, "", 16),
+    roster: addButton(scene, ROSTER_X, BANNER_CENTER).setPadding(
+      14,
+      8,
+    ),
     primary: addButton(scene, MAP.width - 40, SHELF_CENTER)
       .setOrigin(1, 0.5),
     secondary: addButton(scene, 0, SHELF_CENTER).setOrigin(1, 0.5),

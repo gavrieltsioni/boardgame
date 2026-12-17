@@ -83,6 +83,7 @@ export interface World {
   phase: Phase;
   activeTeam: Team;
   announcedTurn?: string;
+  isRosterOpen: boolean;
   controllers: Record<Team, Controller>;
   dominance: Team[];
   bids: Record<Team, number>;
@@ -118,6 +119,7 @@ export const createWorld = (): World => ({
   nextEntity: 0,
   round: 1,
   phase: "order",
+  isRosterOpen: false,
   activeTeam: TEAMS[0],
   controllers: perTeam((team) =>
     team === PLAYER_TEAM ? "human" : RIVAL_CONTROLLERS[GAME_MODE],

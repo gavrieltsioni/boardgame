@@ -4,11 +4,13 @@ import { isStanding } from "./control";
 import { isPlanning } from "./queries";
 import { TEAMS, type Phase, type Team, type World } from "./world";
 
-const heroChoices = ({ round, heroes }: World) => {
-  if (!HERO_ROUNDS.includes(round - 1)) return [];
+export const heroRoster = ({ heroes }: World) => {
   const recruited = [...heroes.values()];
   return HEROES.filter((hero) => !recruited.includes(hero));
 };
+
+const heroChoices = (world: World) =>
+  HERO_ROUNDS.includes(world.round - 1) ? heroRoster(world) : [];
 
 export const availableHeroes = (world: World) =>
   world.phase === "refresh" ? heroChoices(world) : [];

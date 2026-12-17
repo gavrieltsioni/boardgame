@@ -1,7 +1,7 @@
 import { HERO_CARD, HERO_PICKER } from "../config";
-import { availableHeroes } from "../ecs/heroes";
+import { availableHeroes, heroRoster } from "../ecs/heroes";
 import { activeController } from "../ecs/queries";
-import type { World } from "../ecs/world";
+import type { Hero, World } from "../ecs/world";
 import { resizePopup } from "../graphics/addPopup";
 import type { HeroPicker } from "../graphics/heroPicker";
 
@@ -20,21 +20,28 @@ const cardSpot = (index: number, count: number) => {
   };
 };
 
-export const renderHeroPicker = (
-  world: World,
+const renderHeroes = (
+  heroes: Hero[],
   { picker, cards }: HeroPicker,
 ) => {
-  const available =
-    activeController(world) === "human" ? availableHeroes(world) : [];
-  const rows = Math.ceil(available.length / columns);
+  const rows = Math.ceil(heroes.length / columns);
   picker.setVisible(rows > 0);
   resizePopup(picker, {
     width,
     height: heading + rows * ROW_PITCH + gap / 2,
   });
   for (const { hero, card } of cards) {
-    const index = available.indexOf(hero);
-    const { x, y } = cardSpot(index, available.length);
+    const index = heroes.indexOf(hero);
+    const { x, y } = cardSpot(index, heroes.length);
     card.setVisible(index >= 0).setPosition(x, y);
   }
 };
+
+export const renderHeroPicker = (world: World, picker: HeroPicker) =>
+  renderHeroes(
+    activeController(world) === "human" ? availableHeroes(world) : [],
+    picker,
+  );
+
+export const renderHeroRoster = (world: World, roster: HeroPicker) =>
+  renderHeroes(world.isRosterOpen ? heroRoster(world) : [], roster);

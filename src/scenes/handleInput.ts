@@ -15,12 +15,14 @@ import { placeOrder } from "../systems/placeOrder";
 import { recallOrders } from "../systems/recallOrders";
 
 type Pointer = Input.Pointer;
+type GameObject = GameObjects.GameObject;
 
 export const handleInput = (
   { input, tweens, children }: Scene,
   world: World,
   hud: Hud,
   act: (change: () => void) => void,
+  toggleRoster: () => void,
 ) => {
   const territoryAt = ({ worldX, worldY }: Pointer) =>
     [...world.outlines.keys()].find((territory) =>
@@ -51,15 +53,17 @@ export const handleInput = (
   bidWith(hud.bid.lower, -1);
   bidWith(hud.bid.raise, 1);
 
-  input.on("pointerdown", (pointer: Pointer, over: Sprite[]) =>
+  input.on("pointerdown", (pointer: Pointer, over: GameObject[]) => {
+    const isRosterPressed = over.includes(hud.roster);
+    if (isRosterPressed || world.isRosterOpen) return toggleRoster();
     act(() =>
       clickBoard(world, {
         target: over[0]?.getData("entity"),
         territory: territoryAt(pointer),
         single: pointer.event.shiftKey,
       }),
-    ),
-  );
+    );
+  });
 
   input.on("dragstart", (_: Pointer, sprite: Sprite) =>
     act(() => {

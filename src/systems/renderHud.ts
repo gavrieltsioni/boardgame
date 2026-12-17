@@ -4,7 +4,7 @@ import {
   VICTORY_POINTS_TO_WIN,
 } from "../config";
 import { marchOrigin } from "../ecs/actions";
-import { teamPhase } from "../ecs/heroes";
+import { heroRoster, teamPhase } from "../ecs/heroes";
 import { victoryPoints, winningTeam } from "../ecs/control";
 import {
   activeController,
@@ -97,6 +97,7 @@ export const renderHud = (world: World, hud: Hud) => {
   renderBid(world, hud);
   renderVictory(world, hud);
   hud.hint.setText(hint);
+  hud.roster.setText(`Heroes: ${heroRoster(world).length}`);
   hud.primary
     .setText(primary)
     .setVisible(primary !== "")

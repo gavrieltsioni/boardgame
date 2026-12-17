@@ -27,7 +27,10 @@ import { playAnnouncements } from "../systems/playAnnouncements";
 import { playComputerStep } from "../systems/playComputerStep";
 import { recruitHero } from "../systems/recruitHero";
 import { renderBidResults } from "../systems/renderBidResults";
-import { renderHeroPicker } from "../systems/renderHeroPicker";
+import {
+  renderHeroPicker,
+  renderHeroRoster,
+} from "../systems/renderHeroPicker";
 import { renderHiddenOrders } from "../systems/renderHiddenOrders";
 import { renderHighlights } from "../systems/renderHighlights";
 import { renderHud } from "../systems/renderHud";
@@ -90,9 +93,16 @@ export class MapScene extends Scene {
     const menu = createMusterMenu(this, (kind) =>
       act(() => musterUnit(this.world, kind)),
     );
-    const picker = createHeroPicker(this, (hero) =>
-      act(() => recruitHero(this.world, hero)),
+    const picker = createHeroPicker(
+      this,
+      "Recruit a Hero",
+      (hero) => act(() => recruitHero(this.world, hero)),
     );
+    const roster = createHeroPicker(this, "Heroes Roster");
+    const toggleRoster = () => {
+      this.world.isRosterOpen = !this.world.isRosterOpen;
+      renderHeroRoster(this.world, roster);
+    };
     const results = createBidResults(this, () =>
       act(() => endTurn(this.world)),
     );
@@ -125,6 +135,7 @@ export class MapScene extends Scene {
       renderMusterMenu(this.world, menu, this.sprites);
       renderBidResults(this.world, results);
       renderHeroPicker(this.world, picker);
+      renderHeroRoster(this.world, roster);
       renderRoundTrack(this.world, this, track);
       renderHud(this.world, hud);
       this.children.queueDepthSort();
@@ -139,7 +150,7 @@ export class MapScene extends Scene {
         hud,
       ).then(takeTurn);
     };
-    handleInput(this, this.world, hud, act);
+    handleInput(this, this.world, hud, act, toggleRoster);
     handleHover(this, this.world);
     refresh();
   }

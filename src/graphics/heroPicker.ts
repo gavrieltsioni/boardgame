@@ -9,20 +9,21 @@ export type HeroPicker = ReturnType<typeof createHeroPicker>;
 
 export const createHeroPicker = (
   scene: Scene,
-  choose: (hero: Hero) => void,
+  title: string,
+  choose?: (hero: Hero) => void,
 ) => {
   const cards = HEROES.map((hero) => {
     const card = createHeroCard(scene, hero)
       .setScale(HERO_PICKER.scale)
       .setData("hero", hero)
-      .setInteractive({ useHandCursor: true })
-      .on("pointerup", () => choose(hero));
+      .setInteractive({ useHandCursor: choose !== undefined })
+      .on("pointerup", () => choose?.(hero));
     return { hero, card };
   });
   const picker = addPopup(
     scene,
     { width: HERO_PICKER.width, height: 0 },
-    "Recruit a Hero",
+    title,
     cards.map(({ card }) => card),
   );
   return { picker, cards };

@@ -13,7 +13,7 @@ const GLOW = "glow";
 
 export const createOrderToken = (
   scene: Scene,
-  { kind, bonus, discount }: Order,
+  { kind, bonus }: Order,
 ) => {
   const size = SHELVED_ORDER_SIZE;
   const glowSize = size * ORDER_SWELL.glow;
@@ -23,7 +23,7 @@ export const createOrderToken = (
     .setName(GLOW);
   const icon = scene.add.image(0, 0, kind).setDisplaySize(size, size);
   const label = addNumber(scene, 0, 25, 28).setText(
-    formatBonus(discount ?? bonus),
+    formatBonus(bonus),
   );
   const face = scene.add
     .container(0, 0, [glow.setVisible(false), icon, label])

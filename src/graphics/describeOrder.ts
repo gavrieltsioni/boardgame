@@ -10,13 +10,17 @@ export interface Description {
 const signed = (bonus: number, stat: string) =>
   bonus === 0 ? "" : `, ${formatBonus(bonus)} ${stat}`;
 
+const surcharge = (bonus: number) => {
+  const change = bonus > 0 ? "less" : "more";
+  return bonus === 0
+    ? ""
+    : ` for ${Math.abs(bonus)} ${change} gold`;
+};
+
 const EFFECTS: Record<OrderKind, (order: Order) => string> = {
   march: ({ bonus }) => `Move to neighbors${signed(bonus, "attack")}`,
   defend: ({ bonus }) => `${formatBonus(bonus)} defense here`,
-  muster: ({ bonus, discount }) =>
-    "Buy 1 unit at a castle" +
-    (discount ? ` for ${discount} less gold` : "") +
-    signed(bonus, "defense"),
+  muster: ({ bonus }) => `Buy 1 unit at a castle${surcharge(bonus)}`,
   extract: ({ bonus }) => `Collect ${1 + bonus} gold here`,
   support: ({ bonus }) =>
     "Units here add their strength to neighboring battles" +
@@ -24,9 +28,9 @@ const EFFECTS: Record<OrderKind, (order: Order) => string> = {
 };
 
 const describeOrder = (order: Order): Description => {
-  const { kind, bonus, discount } = order;
+  const { kind, bonus } = order;
   return {
-    title: `${capitalize(kind)} (${formatBonus(discount ?? bonus)})`,
+    title: `${capitalize(kind)} (${formatBonus(bonus)})`,
     body: EFFECTS[kind](order),
   };
 };

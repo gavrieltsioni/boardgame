@@ -36,7 +36,7 @@ const defenseBonus = (world: World, territory: Entity) =>
         hasAlliesAt(world, token, territory),
     )
     .flatMap((token) => world.orders.get(token)!)
-    .filter(({ kind }) => kind === "defend" || kind === "muster")
+    .filter(({ kind }) => kind === "defend")
     .reduce((sum, { bonus }) => sum + bonus, 0);
 
 export const supportFrom = (

@@ -23,7 +23,7 @@ export const HEROES: Hero[] = [
     name: "Sir Kay",
     portrait: "sir-kay",
     orders: [
-      { kind: "muster", bonus: 0, discount: 1 },
+      { kind: "muster", bonus: 1 },
       { kind: "defend", bonus: -1 },
     ],
   },

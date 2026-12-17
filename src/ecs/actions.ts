@@ -23,7 +23,7 @@ export const recruitCost = (
   kind: PieceKind,
 ) => {
   const muster = grantedOrder(world, token, "muster");
-  return Math.max(0, PIECE_COST[kind] - (muster?.discount ?? 0));
+  return Math.max(0, PIECE_COST[kind] - (muster?.bonus ?? 0));
 };
 
 export const canAfford = (

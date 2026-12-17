@@ -1,4 +1,8 @@
-import { TEAM_COLORS, VICTORY_POINTS_TO_WIN } from "../config";
+import {
+  PANEL_COLOR,
+  TEAM_COLORS,
+  VICTORY_POINTS_TO_WIN,
+} from "../config";
 import { marchOrigin } from "../ecs/actions";
 import { teamPhase } from "../ecs/heroes";
 import {
@@ -20,6 +24,9 @@ const PHASE_LABELS = {
   extract: "action",
   refresh: "refresh",
 };
+
+const isDominanceSettled = ({ round, phase }: World) =>
+  round > 1 || phase !== "order";
 
 const renderBid = (world: World, { bid }: Hud) => {
   const { phase, activeTeam, bids, gold } = world;
@@ -69,7 +76,9 @@ export const renderHud = (world: World, hud: Hud) => {
     name.setText(`${capitalize(team)} Team`);
   });
   world.dominance.forEach((team, rank) =>
-    hud.dominance[rank].setFillStyle(TEAM_COLORS[team]),
+    hud.dominance[rank].setFillStyle(
+      isDominanceSettled(world) ? TEAM_COLORS[team] : PANEL_COLOR,
+    ),
   );
   renderBid(world, hud);
   renderVictory(world, hud);

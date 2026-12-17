@@ -1,15 +1,18 @@
 BIN := node_modules/.bin
 
-.PHONY: dev build preview typecheck clean
+.PHONY: dev build preview deploy typecheck clean
 
 dev: node_modules
 	$(BIN)/vite --open
 
 build: typecheck
-	$(BIN)/vite build
+	$(BIN)/vite build --base=./
 
 preview: build
 	$(BIN)/vite preview --open
+
+deploy: build
+	git push origin master
 
 typecheck: node_modules
 	$(BIN)/tsc

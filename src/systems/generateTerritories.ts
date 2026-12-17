@@ -10,7 +10,6 @@ import {
   type Border,
 } from "../map/outlines";
 import { growRegions } from "../map/regions";
-import { findSpots } from "../map/spots";
 import { createDiagram } from "../map/voronoi";
 
 const createTerritoryMap = () => {
@@ -29,7 +28,6 @@ const hasEnclaves = (borders: Map<number, Border[]>) =>
 export const generateTerritories = (world: World) => {
   world.territories.clear();
   world.outlines.clear();
-  world.spots.clear();
   let map = createTerritoryMap();
   while (hasEnclaves(map.borders)) map = createTerritoryMap();
   const entities = new Map(
@@ -43,7 +41,6 @@ export const generateTerritories = (world: World) => {
       .map(({ beyond }) => entities.get(beyond)!);
     world.territories.set(entity, new Set(neighbors));
     world.outlines.set(entity, outline);
-    world.spots.set(entity, findSpots(outline));
   }
   world.coast = new Set(
     [...findCoast(map.borders, map.corners)].map(

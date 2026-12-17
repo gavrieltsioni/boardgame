@@ -6,7 +6,7 @@ import {
 import { TEAMS, type Team, type World } from "../ecs/world";
 import { findFairStarts, type Start } from "../map/fairStarts";
 import { between, shuffle } from "../map/random";
-import { findHomeSpots } from "../map/spots";
+import { findSpots } from "../map/spots";
 import { createOrderToken } from "./createOrderToken";
 import { createUnit } from "./createUnit";
 import { generateTerritories } from "./generateTerritories";
@@ -22,11 +22,19 @@ const setUpTeam = (
   { home, castles }: Start,
 ) => {
   world.teams.set(home, team);
-  world.spots.set(home, findHomeSpots(world.outlines.get(home)!));
   world.goldDeposits.set(home, 1);
   for (const castle of castles) world.castles.add(castle);
   for (const kind of STARTING_ARMY)
     createUnit(world, team, kind, home);
+};
+
+const setUpSpots = (world: World, starts: Start[]) => {
+  const homes = new Set(starts.map(({ home }) => home));
+  for (const [territory, outline] of world.outlines)
+    world.spots.set(
+      territory,
+      findSpots(outline, homes.has(territory)),
+    );
 };
 
 const setUpNeutralGold = (world: World) => {
@@ -51,6 +59,7 @@ const setUpOrders = (world: World, team: Team) => {
 
 export const setUpGame = (world: World) => {
   const starts = setUpBoard(world);
+  setUpSpots(world, starts);
   TEAMS.forEach((team, index) => {
     setUpTeam(world, team, starts[index]);
     setUpOrders(world, team);

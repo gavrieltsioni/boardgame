@@ -1,5 +1,3 @@
-import polylabel from "polylabel";
-
 export interface Point {
   x: number;
   y: number;
@@ -30,23 +28,31 @@ export const smooth = (path: Point[], passes: number): Point[] => {
   return smooth([path[0], ...rounded, path.at(-1)!], passes - 1);
 };
 
-export const roomiestPoint = (...rings: Point[][]): Point => {
-  const [x, y] = polylabel(
-    rings.map((ring) => ring.map((p) => [p.x, p.y])),
-  );
-  return { x, y };
+const distanceToSegment = (point: Point, a: Point, b: Point) => {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const along = (point.x - a.x) * dx + (point.y - a.y) * dy;
+  const t = along / (dx * dx + dy * dy || 1);
+  return distance(point, lerp(a, b, Math.min(Math.max(t, 0), 1)));
 };
 
-export const squareAround = ({ x, y }: Point, size: number) =>
-  [
-    [-1, -1],
-    [1, -1],
-    [1, 1],
-    [-1, 1],
-  ].map(([dx, dy]) => ({
-    x: x + (dx * size) / 2,
-    y: y + (dy * size) / 2,
+export const distanceToEdge = (outline: Point[], point: Point) =>
+  Math.min(
+    ...outline.map((a, i) =>
+      distanceToSegment(point, a, outline.at(i - 1)!),
+    ),
+  );
+
+export const gridOver = (outline: Point[], step: number) => {
+  const xs = outline.map(({ x }) => x);
+  const ys = outline.map(({ y }) => y);
+  const [left, top] = [Math.min(...xs), Math.min(...ys)];
+  const columns = Math.ceil((Math.max(...xs) - left) / step);
+  const rows = Math.ceil((Math.max(...ys) - top) / step);
+  return Array.from({ length: columns * rows }, (_, index) => ({
+    x: left + (index % columns) * step,
+    y: top + Math.floor(index / columns) * step,
   }));
+};
 
 export const contains = (outline: Point[], { x, y }: Point) =>
   outline.reduce((inside, a, i) => {

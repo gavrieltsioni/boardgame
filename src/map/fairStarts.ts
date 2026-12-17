@@ -6,7 +6,7 @@ import {
 } from "../config";
 import type { Entity, World } from "../ecs/world";
 import { distancesFrom } from "./distances";
-import { distance } from "./geometry";
+import { average, distance } from "./geometry";
 import { shuffle } from "./random";
 import { measureRoutes } from "./routes";
 
@@ -26,13 +26,19 @@ const measureMarches = ({ territories }: World) => {
 };
 
 const measureSeparation = (
-  { spots }: World,
+  { outlines }: World,
   marches: (a: Entity, b: Entity) => number,
 ) => {
   const size = MAP.width + MAP.height;
+  const centers = new Map(
+    [...outlines].map(([territory, outline]) => [
+      territory,
+      average(outline),
+    ]),
+  );
   return (a: Entity, b: Entity) =>
     marches(a, b) +
-    distance(spots.get(a)!.footman, spots.get(b)!.footman) / size;
+    distance(centers.get(a)!, centers.get(b)!) / size;
 };
 
 export const findFairStarts = (world: World, teams: number) => {

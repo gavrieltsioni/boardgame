@@ -4,12 +4,10 @@
   "type": "module",
   "dependencies": {
     "d3-delaunay": "^6.0.6",
-    "phaser": "^4.3.0",
-    "polylabel": "^2.1.0"
+    "phaser": "^4.3.0"
   },
   "devDependencies": {
     "@types/d3-delaunay": "^6.0.4",
-    "@types/polylabel": "^2.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"
   }

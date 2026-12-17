@@ -49,8 +49,8 @@ export const BANNER_HEIGHT = 72;
 export const SHELF_HEIGHT = 152;
 export const SIDEBAR = {
   width: 240,
-  cardWidth: 70,
-  cardGap: 6,
+  cardWidth: 54,
+  cardGap: 4,
   top: 0,
   sectionHeight: 200,
   absentAlpha: 0.3,

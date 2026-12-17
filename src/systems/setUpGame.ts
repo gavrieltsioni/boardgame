@@ -6,6 +6,7 @@ import {
 import { TEAMS, type Team, type World } from "../ecs/world";
 import { findFairStarts, type Start } from "../map/fairStarts";
 import { shuffle } from "../map/random";
+import { haveTwoRoutes } from "../map/routes";
 import { findHomeSpots } from "../map/spots";
 import { createOrderToken } from "./createOrderToken";
 import { createUnit } from "./createUnit";
@@ -13,9 +14,11 @@ import { generateTerritories } from "./generateTerritories";
 
 const setUpBoard = (world: World): Start[] => {
   generateTerritories(world);
-  return (
-    findFairStarts(world, TEAMS.length) ?? setUpBoard(world)
-  );
+  const starts = findFairStarts(world, TEAMS.length);
+  const homes = starts?.map(({ home }) => home);
+  return starts && homes && haveTwoRoutes(world.territories, homes)
+    ? starts
+    : setUpBoard(world);
 };
 
 const setUpTeam = (

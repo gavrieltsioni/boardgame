@@ -8,14 +8,15 @@ export const renderBidResults = (
   world: World,
   { popup, rows }: BidResults,
 ) => {
-  const { phase, dominance, bids } = world;
+  const { phase, dominance, bids, dominancePot } = world;
   popup.setVisible(
     phase === "reveal" && activeController(world) === "human",
   );
   dominance.forEach((team, rank) => {
-    const { disc, name, bid } = rows[rank];
+    const { disc, name, bid, total } = rows[rank];
     disc.setFillStyle(TEAM_COLORS[team]);
     name.setText(`${capitalize(team)} Team`);
-    bid.setText(`${bids[team]}`);
+    bid.setText(`+${bids[team]}`);
+    total.setText(`${dominancePot[team]}`);
   });
 };

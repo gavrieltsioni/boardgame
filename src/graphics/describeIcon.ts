@@ -18,7 +18,8 @@ export const ICONS = {
   },
   dominance: {
     title: "Dominance",
-    body: "Teams take turns in this order, bid gold to move up",
+    body: "Teams take turns in this order, " +
+      "ranked by all the gold each has ever put in the pot",
   },
 } satisfies Record<string, Description>;
 

@@ -10,13 +10,16 @@ export const changeBid = (world: World, change: number) => {
 };
 
 export const resolveBids = (world: World) => {
-  const { bids, gold } = world;
+  const { bids, gold, dominancePot } = world;
+  for (const team of TEAMS) {
+    gold[team] -= bids[team];
+    dominancePot[team] += bids[team];
+  }
   world.dominance = shuffle([...TEAMS]).sort(
     (a, b) =>
-      bids[b] - bids[a] ||
+      dominancePot[b] - dominancePot[a] ||
       victoryPoints(world, b) - victoryPoints(world, a),
   );
-  for (const team of TEAMS) gold[team] -= bids[team];
 };
 
 export const clearBids = (world: World) => {

@@ -87,6 +87,7 @@ export interface World {
   controllers: Record<Team, Controller>;
   dominance: Team[];
   bids: Record<Team, number>;
+  dominancePot: Record<Team, number>;
   outlines: Map<Entity, Point[]>;
   spots: Map<Entity, TerritorySpots>;
   territories: TerritoryGraph;
@@ -122,6 +123,7 @@ export const createWorld = (): World => ({
   ),
   dominance: [...TEAMS],
   bids: perTeam(() => 0),
+  dominancePot: perTeam(() => 0),
   outlines: new Map(),
   spots: new Map(),
   territories: new Map(),

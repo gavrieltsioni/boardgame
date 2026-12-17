@@ -87,7 +87,7 @@ export const describeTurn = (world: World) => {
     return waiting(waitingHints[controller]);
   if (world.phase === "order")
     return {
-      hint: "Drag orders onto your units or home, bid to act first",
+      hint: "Drag orders onto your units or home, pay to act first",
       primary: "Done Placing Orders",
       secondary: hasPlacedOrders(world) ? "Recall All Orders" : "",
     };

@@ -30,12 +30,13 @@ const isDominanceSettled = ({ round, phase }: World) =>
   round > 1 || phase !== "order";
 
 const renderBid = (world: World, { bid }: Hud) => {
-  const { phase, activeTeam, bids, gold } = world;
+  const { phase, activeTeam, bids, gold, dominancePot } = world;
   const isBidding =
     phase === "order" && activeController(world) === "human";
   for (const part of Object.values(bid)) part.setVisible(isBidding);
   const amount = bids[activeTeam];
-  bid.amount.setText(`${amount}`);
+  bid.title.setText(`Dominance Pot: ${dominancePot[activeTeam]}`);
+  bid.amount.setText(`+${amount}`);
   bid.lower.setAlpha(amount > 0 ? 1 : 0.4);
   bid.raise.setAlpha(amount < gold[activeTeam] ? 1 : 0.4);
 };

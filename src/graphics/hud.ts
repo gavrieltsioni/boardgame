@@ -37,7 +37,6 @@ const BANNER_CENTER = -BANNER_HEIGHT / 2;
 const PHASE_Y = BANNER_CENTER - 10;
 const PHASE_OFFSET = 140;
 const BID_X = 1030;
-const BID_TITLE = "Dominance Bid";
 
 const addPanel = (scene: Scene, y: number, height: number) =>
   scene.add.rectangle(CENTER, y, MAP.width, height, PANEL_COLOR);
@@ -94,7 +93,7 @@ const addBid = (scene: Scene) => {
       label,
     ).setPadding(14, 8);
   return {
-    title: addText(scene, BID_X, SHELF_CENTER - 30, BID_TITLE, 18),
+    title: addText(scene, BID_X, SHELF_CENTER - 30, "", 18),
     lower: addStep("−", -56),
     amount: addText(scene, BID_X, SHELF_CENTER + 14, "", 26),
     raise: addStep("+", 56),

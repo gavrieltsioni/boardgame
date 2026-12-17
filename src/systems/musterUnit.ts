@@ -10,7 +10,8 @@ export const musterUnit = (world: World, kind: PieceKind) => {
   const territory = musterSite(world);
   if (territory === undefined || !canAfford(world, kind)) return;
   gold[activeTeam] -= PIECE_COST[kind];
-  createUnit(world, activeTeam, kind, territory);
+  const unit = createUnit(world, activeTeam, kind, territory);
+  world.routed.add(unit);
   const text = `+1 ${capitalize(kind)}`;
   world.announcements.push({ territory, text });
   world.spentOrders.add(activeOrder!);

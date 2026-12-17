@@ -2,7 +2,6 @@ import {
   attackerWins,
   pendingBattles,
   totalStrength,
-  UNDEFENDED,
   type Battle,
 } from "../ecs/battles";
 import { marchOrigin, musterSite } from "../ecs/actions";
@@ -26,8 +25,6 @@ const attackHint = (world: World) => {
 const battleHint = (battle: Battle) => {
   const { attack, defense } = battle;
   const outcome = attackerWins(battle) ? "you win" : "you lose";
-  if (defense === UNDEFENDED)
-    return "Routed units cannot defend: you win";
   return `${attack} attack vs ${defense} defense: ${outcome}`;
 };
 
@@ -68,14 +65,6 @@ export const describeTurn = (world: World) => {
     return waiting(
       "Choose a hero to join you for the rest of the game",
     );
-  if (world.phase === "muster")
-    return {
-      hint: musterSite(world) !== undefined
-        ? "Choose a unit, or click elsewhere to cancel"
-        : "Click a Muster order to buy a unit",
-      primary: "End Turn",
-      secondary: "",
-    };
   const loser = retreatingTeam(world);
   if (loser)
     return waiting(
@@ -83,7 +72,9 @@ export const describeTurn = (world: World) => {
     );
   if (marchOrigin(world) === undefined)
     return {
-      hint: "Click a March order to resolve it",
+      hint: musterSite(world) !== undefined
+        ? "Choose a unit, or click elsewhere to cancel"
+        : "Click a March or Muster order to resolve it",
       primary: "End Turn",
       secondary: "",
     };

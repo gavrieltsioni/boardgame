@@ -16,4 +16,5 @@ export const createUnit = (
   world.pieces.set(unit, kind);
   world.teams.set(unit, team);
   world.locations.set(unit, territory);
+  return unit;
 };

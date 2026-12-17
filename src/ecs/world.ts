@@ -12,12 +12,7 @@ export const TEAMS = ["red", "blue", "green", "purple"] as const;
 export type Team = (typeof TEAMS)[number];
 export type GameMode = "passAndPlay" | "ai" | "online";
 export type Controller = "human" | "computer" | "remote";
-export type Phase =
-  | "refresh"
-  | "order"
-  | "reveal"
-  | "march"
-  | "muster";
+export type Phase = "refresh" | "order" | "reveal" | "action";
 
 export const PIECE_KINDS = ["footman", "knight"] as const;
 export type PieceKind = (typeof PIECE_KINDS)[number];

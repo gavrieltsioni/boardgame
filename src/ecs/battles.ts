@@ -38,15 +38,9 @@ const defenseBonus = (world: World, territory: Entity) =>
     .filter(({ kind }) => kind === "defend" || kind === "muster")
     .reduce((sum, { bonus }) => sum + bonus, 0);
 
-export const UNDEFENDED = -Infinity;
-
-export const defenseOf = (world: World, territory: Entity) => {
-  const enemies = enemiesAt(world, territory);
-  return enemies.every((unit) => world.routed.has(unit))
-    ? UNDEFENDED
-    : totalStrength(world, enemies, "defense") +
-        defenseBonus(world, territory);
-};
+export const defenseOf = (world: World, territory: Entity) =>
+  totalStrength(world, enemiesAt(world, territory), "defense") +
+  defenseBonus(world, territory);
 
 export const pendingBattles = (world: World): Battle[] => {
   const { activeOrder, marched } = world;

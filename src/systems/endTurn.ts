@@ -18,8 +18,7 @@ const startNextPhase = (world: World) => {
   if (world.phase === "order") {
     resolveBids(world);
     world.phase = "reveal";
-  } else if (world.phase === "reveal") world.phase = "march";
-  else if (world.phase === "march") world.phase = "muster";
+  } else if (world.phase === "reveal") world.phase = "action";
   else finishRound(world);
   world.activeTeam = world.dominance[0];
 };

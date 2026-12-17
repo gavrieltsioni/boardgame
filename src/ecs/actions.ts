@@ -10,6 +10,7 @@ import { retreatOptions } from "./retreats";
 import {
   PIECE_KINDS,
   type Entity,
+  type OrderKind,
   type PieceKind,
   type World,
 } from "./world";
@@ -17,19 +18,25 @@ import {
 export const canAfford = (world: World, kind: PieceKind) =>
   world.gold[world.activeTeam] >= PIECE_COST[kind];
 
+const canMarch = (world: World, token: Entity, territory: Entity) =>
+  grantedOrder(world, token, "march") !== undefined &&
+  readyAlliesAt(world, territory).length > 0;
+
+const canMuster = (world: World, token: Entity, territory: Entity) =>
+  grantedOrder(world, token, "muster") !== undefined &&
+  isSecured(world, token, territory) &&
+  PIECE_KINDS.some((kind) => canAfford(world, kind));
+
 const isResolvable = (world: World, token: Entity) => {
   const { phase, locations, spentOrders, retreats } = world;
   const territory = locations.get(token);
   return (
+    phase === "action" &&
     retreats.length === 0 &&
-    (phase === "march" || phase === "muster") &&
     territory !== undefined &&
     !spentOrders.has(token) &&
-    grantedOrder(world, token, phase) !== undefined &&
-    (phase === "march"
-      ? readyAlliesAt(world, territory).length > 0
-      : isSecured(world, token, territory) &&
-        PIECE_KINDS.some((kind) => canAfford(world, kind)))
+    (canMarch(world, token, territory) ||
+      canMuster(world, token, territory))
   );
 };
 
@@ -41,15 +48,23 @@ export const resolvingTerritory = ({
   activeOrder,
   locations,
 }: World) =>
-  phase === "order" || activeOrder === undefined
-    ? undefined
-    : locations.get(activeOrder);
+  phase === "action" && activeOrder !== undefined
+    ? locations.get(activeOrder)
+    : undefined;
+
+const resolvingSite = (world: World, kind: OrderKind) => {
+  const territory = resolvingTerritory(world);
+  return territory !== undefined &&
+    grantedOrder(world, world.activeOrder!, kind)
+    ? territory
+    : undefined;
+};
 
 export const marchOrigin = (world: World) =>
-  world.phase === "march" ? resolvingTerritory(world) : undefined;
+  resolvingSite(world, "march");
 
 export const musterSite = (world: World) =>
-  world.phase === "muster" ? resolvingTerritory(world) : undefined;
+  resolvingSite(world, "muster");
 
 export const availableTerritories = (world: World): Entity[] => {
   if (world.retreats.length > 0) return retreatOptions(world);

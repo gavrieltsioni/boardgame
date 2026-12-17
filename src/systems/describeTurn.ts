@@ -53,13 +53,20 @@ const isOnlyHuman = ({ controllers, activeTeam }: World) =>
       (controllers[team] === "human") === (team === activeTeam),
   );
 
-export const turnTitle = (world: World) => {
-  const player = `${capitalize(world.activeTeam)} Player`;
-  const [own, other] =
+const playerName = ({ activeTeam }: World) =>
+  `${capitalize(activeTeam)} Player`;
+
+export const turnTitle = (world: World) =>
+  isOnlyHuman(world) ? "Your Turn" : `${playerName(world)}'s Turn`;
+
+export const turnAnnouncement = (world: World) => {
+  const [own, activity] =
     world.phase === "order"
-      ? ["Place Your Orders", `${player} is placing orders`]
-      : ["Your Turn", `${player}'s Turn`];
-  return isOnlyHuman(world) ? own : other;
+      ? ["Place Your Orders", "is placing orders"]
+      : ["Your Turn", "is taking his actions"];
+  return isOnlyHuman(world)
+    ? own
+    : `${playerName(world)} ${activity}`;
 };
 
 export const describeTurn = (world: World) => {

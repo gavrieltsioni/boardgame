@@ -3,7 +3,7 @@ import { TEAM_COLORS, TURN_BANNER } from "../config";
 import { winningTeam } from "../ecs/queries";
 import type { Phase, World } from "../ecs/world";
 import type { TurnBanner } from "../graphics/turnBanner";
-import { turnTitle } from "./describeTurn";
+import { turnAnnouncement } from "./describeTurn";
 
 const ANNOUNCED_PHASES: Phase[] = ["order", "action"];
 
@@ -15,7 +15,7 @@ export const announceTurn = (
 ) => {
   const { phase, activeTeam, announcedTurn } = world;
   const turn = ANNOUNCED_PHASES.includes(phase)
-    ? turnTitle(world)
+    ? turnAnnouncement(world)
     : undefined;
   const isNewTurn = turn !== announcedTurn && !winningTeam(world);
   world.announcedTurn = turn;

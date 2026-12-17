@@ -84,6 +84,7 @@ export const BANNER = {
   landingSize: 40,
   fade: 200,
   hold: 850,
+  briefHold: 350,
   flight: 600,
 };
 export const SCREEN = {
@@ -109,10 +110,10 @@ export const TEAM_COLORS: Record<Team, number> = {
 };
 
 export const ROUTED_COLORS: Record<Team, number> = {
-  red: 0xb8655c,
-  blue: 0x6288c0,
-  green: 0x6a985e,
-  purple: 0x9568ad,
+  red: 0xa6706a,
+  blue: 0x7186a6,
+  green: 0x73906c,
+  purple: 0x8d739b,
 };
 
 export const CONTROLLED_COLORS: Record<Team, number> = {
@@ -125,6 +126,7 @@ export const CONTROLLED_COLORS: Record<Team, number> = {
 export const PIECE_SIZE = 40;
 export const GRABBED_PIECE_SIZE = 50;
 export const GRABBED_PIECE_OFFSET = 12;
+export const ROUTED_ALPHA = 0.65;
 export const ROUTED_OFFSET = 30;
 export const INVADER_DISTANCE = 46;
 export const PLACED_ORDER_SIZE = 34;

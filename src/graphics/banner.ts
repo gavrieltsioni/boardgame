@@ -13,6 +13,7 @@ const { height, fontSize, iconSize, landingSize } = BANNER;
 const X = MAP.width / 2;
 const Y = MAP.height / 2;
 
+type Counter = GameObjects.Text | GameObjects.Arc;
 export type Banner = ReturnType<typeof createBanner>;
 
 export const createBanner = (scene: Scene) => {
@@ -38,17 +39,15 @@ const animate = (
 
 const fillBanner = (
   { title, icon }: Banner,
-  { text, team, piece }: Announcement,
-  hasIcon: boolean,
+  { text, team, icon: image, tint }: Announcement,
 ) => {
-  const color = TEAM_COLORS[team];
   title
     .setText(text)
-    .setColor(`#${color.toString(16)}`)
-    .setX(hasIcon ? X + iconSize / 2 : X);
+    .setColor(`#${TEAM_COLORS[team].toString(16)}`)
+    .setX(image ? X + iconSize / 2 : X);
   icon
-    .setTexture(piece ?? "gold")
-    .setTint(piece ? color : HIGHLIGHT_COLOR)
+    .setTexture(image ?? "gold")
+    .setTint(tint ?? HIGHLIGHT_COLOR)
     .setDisplaySize(iconSize, iconSize)
     .setPosition(title.x - (title.width + iconSize) / 2 - 12, Y);
 };
@@ -57,17 +56,18 @@ export const showBanner = async (
   scene: Scene,
   banner: Banner,
   announcement: Announcement,
-  destination?: GameObjects.Components.Transform,
+  destination?: GameObjects.Container | Counter,
 ) => {
   const { strip, title, icon } = banner;
-  const { fade, hold, flight } = BANNER;
-  const parts = [strip, title];
-  fillBanner(banner, announcement, destination !== undefined);
+  const { isTurn, isBrief } = announcement;
+  const { fade, hold, briefHold, flight } = BANNER;
+  const parts = isTurn ? [strip, title] : [title];
+  fillBanner(banner, announcement);
   await animate(scene, {
     targets: destination ? [...parts, icon] : parts,
     alpha: 1,
     duration: fade,
-    completeDelay: hold,
+    completeDelay: isBrief ? briefHold : hold,
   });
   const leaving = animate(scene, {
     targets: parts,
@@ -79,6 +79,7 @@ export const showBanner = async (
       targets: icon,
       x: destination.x,
       y: destination.y,
+      alpha: destination.alpha,
       displayWidth: landingSize,
       displayHeight: landingSize,
       duration: flight,

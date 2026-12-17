@@ -4,6 +4,7 @@ import {
   GRABBED_PIECE_SIZE,
   INVADER_DISTANCE,
   PIECE_SIZE,
+  ROUTED_ALPHA,
   ROUTED_COLORS,
   ROUTED_OFFSET,
   TEAM_COLORS,
@@ -68,7 +69,12 @@ const unitPlacement = (world: World, unit: Entity) => {
   const lift = GRABBED_PIECE_OFFSET;
   return world.grabbed.has(unit)
     ? { x: x + lift, y: y - lift, size: GRABBED_PIECE_SIZE }
-    : { x, y, size: PIECE_SIZE };
+    : {
+        x,
+        y,
+        size: PIECE_SIZE,
+        alpha: world.routed.has(unit) ? ROUTED_ALPHA : 1,
+      };
 };
 
 export const renderPieces = (

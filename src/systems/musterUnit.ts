@@ -1,3 +1,4 @@
+import { ROUTED_COLORS } from "../config";
 import { canAfford, musterSite, recruitCost } from "../ecs/actions";
 import type { PieceKind, World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
@@ -16,8 +17,9 @@ export const musterUnit = (world: World, kind: PieceKind) => {
   world.announcements.push({
     text,
     team: activeTeam,
-    piece: kind,
-    unit,
+    icon: kind,
+    tint: ROUTED_COLORS[activeTeam],
+    arrival: unit,
   });
   world.spentOrders.add(activeOrder);
   world.activeOrder = undefined;

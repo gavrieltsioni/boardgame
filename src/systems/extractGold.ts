@@ -17,6 +17,6 @@ export const extractGold = (world: World) => {
   world.announcements.push({
     text: `+${amount} Gold`,
     team,
-    isGold: true,
+    icon: "gold",
   });
 };

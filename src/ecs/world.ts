@@ -59,9 +59,11 @@ export type TerritorySpots = Record<SpotKind, Point> & {
 export interface Announcement {
   text: string;
   team: Team;
-  piece?: PieceKind;
-  unit?: Entity;
-  isGold?: boolean;
+  icon?: string;
+  tint?: number;
+  arrival?: Entity;
+  isTurn?: boolean;
+  isBrief?: boolean;
 }
 
 export interface World {

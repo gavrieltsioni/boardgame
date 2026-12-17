@@ -11,7 +11,7 @@ import {
   hasPlacedOrders,
 } from "../ecs/queries";
 import { retreatingTeam } from "../ecs/retreats";
-import { TEAMS, type World } from "../ecs/world";
+import { TEAMS, type Phase, type World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
 import { formatBonus } from "../graphics/formatBonus";
 
@@ -59,14 +59,22 @@ const playerName = ({ activeTeam }: World) =>
 export const turnTitle = (world: World) =>
   isOnlyHuman(world) ? "Your Turn" : `${playerName(world)}'s Turn`;
 
+const ANNOUNCEMENTS: Partial<
+  Record<Phase, { own?: string; activity: string }>
+> = {
+  refresh: { activity: "is recruiting a hero" },
+  order: {
+    own: "Place Your Orders",
+    activity: "is placing orders",
+  },
+  action: { own: "Your Turn", activity: "is taking his actions" },
+};
+
 export const turnAnnouncement = (world: World) => {
-  const [own, activity] =
-    world.phase === "order"
-      ? ["Place Your Orders", "is placing orders"]
-      : ["Your Turn", "is taking his actions"];
+  const announcement = ANNOUNCEMENTS[world.phase];
   return isOnlyHuman(world)
-    ? own
-    : `${playerName(world)} ${activity}`;
+    ? announcement?.own
+    : announcement && `${playerName(world)} ${announcement.activity}`;
 };
 
 export const describeTurn = (world: World) => {

@@ -10,6 +10,7 @@ import {
 } from "../ecs/actions";
 import { grantedOrder } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
+import { capitalize } from "../graphics/capitalize";
 import { between, pick } from "../map/random";
 import { changeBid } from "./bidDominance";
 import { endTurn } from "./endTurn";
@@ -29,8 +30,18 @@ const finishOrders = (world: World) => {
 
 const orderStep = (world: World) => {
   const plan = planOrder(world);
-  if (plan) placeOrder(world, plan.token, plan.territory);
-  else finishOrders(world);
+  if (!plan) return finishOrders(world);
+  const { token, territory } = plan;
+  const hero = world.heroes.get(token);
+  const [{ kind }] = world.orders.get(token)!;
+  placeOrder(world, token, territory);
+  world.announcements.push({
+    text: hero?.name ?? capitalize(kind),
+    team: world.activeTeam,
+    icon: hero?.portrait ?? kind,
+    arrival: token,
+    isBrief: true,
+  });
 };
 
 const chooseOrder = (world: World) => {

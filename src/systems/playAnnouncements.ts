@@ -23,15 +23,16 @@ export const playAnnouncements = async (
 ) => {
   const queue = world.announcements.splice(0);
   if (queue.length > 0) scene.input.enabled = false;
-  const arrivals = queue.map(({ unit }) =>
-    unit === undefined ? undefined : sprites.get(unit),
+  const arrivals = queue.map(({ arrival }) =>
+    arrival === undefined ? undefined : sprites.get(arrival),
   );
   for (const arrival of arrivals) arrival?.setVisible(false);
   for (const [index, announcement] of queue.entries()) {
     const arrival = arrivals[index];
-    const destination = announcement.isGold
-      ? goldCounter(world, hud, announcement)
-      : arrival;
+    const destination =
+      announcement.icon === "gold"
+        ? goldCounter(world, hud, announcement)
+        : arrival;
     await showBanner(scene, banner, announcement, destination);
     arrival?.setVisible(true);
   }

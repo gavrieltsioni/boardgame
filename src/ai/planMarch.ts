@@ -1,6 +1,11 @@
 import { AI_WEIGHTS } from "../config";
 import { defenseOf, totalStrength } from "../ecs/battles";
-import { alliesAt, enemiesAt, grantedOrder } from "../ecs/queries";
+import {
+  alliesAt,
+  enemiesAt,
+  grantedOrder,
+  readyAlliesAt,
+} from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { shuffle } from "../map/random";
 import {
@@ -25,9 +30,12 @@ const battleScore = (
   const enemies = enemiesAt(world, destination);
   if (enemies.length === 0) return 0;
   const attack = totalStrength(world, units, "attack") + bonus;
-  return attack > defenseOf(world, destination)
-    ? AI_WEIGHTS.kill * totalStrength(world, enemies, "defense")
-    : -Infinity;
+  if (attack <= defenseOf(world, destination)) return -Infinity;
+  const routed = enemies.filter((unit) => world.routed.has(unit));
+  return (
+    AI_WEIGHTS.rout * totalStrength(world, enemies, "defense") +
+    AI_WEIGHTS.kill * routed.length
+  );
 };
 
 const dangerScore = (
@@ -48,7 +56,8 @@ export const planMarch = (
 ): MarchPlan | undefined => {
   const march = grantedOrder(world, token, "march");
   if (!march) return undefined;
-  const available = alliesAt(world, origin);
+  const available = readyAlliesAt(world, origin);
+  const garrison = alliesAt(world, origin).length;
   const groups = [available, ...available.map((unit) => [unit])];
   const distances = goalDistances(world);
   const distance = (territory: Entity) =>
@@ -56,7 +65,7 @@ export const planMarch = (
 
   const score = (units: Entity[], destination: Entity) => {
     const abandoned =
-      units.length === available.length
+      units.length === garrison
         ? territoryValue(world, origin)
         : 0;
     const gained = territoryValue(world, destination) - abandoned;

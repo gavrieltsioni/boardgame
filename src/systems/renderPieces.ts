@@ -4,16 +4,20 @@ import {
   GRABBED_PIECE_SIZE,
   INVADER_DISTANCE,
   PIECE_SIZE,
+  ROUTED_COLOR,
+  ROUTED_OFFSET,
   TEAM_COLORS,
 } from "../config";
 import { pendingBattles } from "../ecs/battles";
-import { marchOrigin } from "../ecs/queries";
+import { marchOrigin } from "../ecs/actions";
+import { isRetreating } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
-import { createUnitToken, showCount } from "../graphics/unitToken";
+import { createUnitToken, dressUnit } from "../graphics/unitToken";
 import { distance, lerp, type Point } from "../map/geometry";
 
-const stackUnits = ({ pieces, teams, locations, grabbed }: World) => {
+const stackUnits = (world: World) => {
+  const { pieces, teams, locations, grabbed, routed } = world;
   const units = [...pieces.keys()].sort(
     (a, b) => Number(grabbed.has(a)) - Number(grabbed.has(b)),
   );
@@ -23,6 +27,7 @@ const stackUnits = ({ pieces, teams, locations, grabbed }: World) => {
       teams.get(unit),
       pieces.get(unit),
       grabbed.has(unit),
+      routed.has(unit),
     ].join(),
   ).values();
 };
@@ -49,7 +54,14 @@ const removeDestroyed = (
 const unitPlacement = (world: World, unit: Entity) => {
   const kind = world.pieces.get(unit)!;
   const territory = world.locations.get(unit)!;
-  const spot = world.spots.get(territory)![kind];
+  const base = world.spots.get(territory)![kind];
+  const retreatSteps =
+    Number(world.routed.has(unit)) +
+    Number(isRetreating(world, unit));
+  const spot = {
+    x: base.x + retreatSteps * ROUTED_OFFSET,
+    y: base.y,
+  };
   const { x, y } = isInvading(world, unit)
     ? approach(world.spots.get(marchOrigin(world)!)![kind], spot)
     : spot;
@@ -68,15 +80,18 @@ export const renderPieces = (
   for (const stack of stackUnits(world))
     for (const unit of stack) {
       const kind = world.pieces.get(unit)!;
-      const color = TEAM_COLORS[world.teams.get(unit)!];
+      const color = world.routed.has(unit)
+        ? ROUTED_COLOR
+        : TEAM_COLORS[world.teams.get(unit)!];
       const token = glideSprite(
         scene,
         sprites,
         unit,
-        () => createUnitToken(scene, kind, color),
+        () => createUnitToken(scene, kind),
         unitPlacement(world, unit),
       ).setInteractive({ useHandCursor: true });
-      showCount(token, unit === stack.at(-1) ? stack.length : 1);
+      const count = unit === stack.at(-1) ? stack.length : 1;
+      dressUnit(token, color, count);
       scene.children.bringToTop(token);
     }
 };

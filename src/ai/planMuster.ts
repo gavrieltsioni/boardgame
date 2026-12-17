@@ -1,11 +1,7 @@
 import { AI_WEIGHTS, PIECE_STRENGTH } from "../config";
 import { totalStrength } from "../ecs/battles";
-import {
-  alliesAt,
-  canAfford,
-  grantedOrder,
-  isSecured,
-} from "../ecs/queries";
+import { canAfford } from "../ecs/actions";
+import { alliesAt, grantedOrder, isSecured } from "../ecs/queries";
 import { PIECE_KINDS, type Entity, type World } from "../ecs/world";
 import { threatTo } from "./assess";
 

@@ -2,11 +2,11 @@ import {
   availableTerritories,
   marchOrigin,
   resolvableOrders,
-  unitsAt,
-} from "../ecs/queries";
+} from "../ecs/actions";
+import { readyAlliesAt } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
-import { skipResolvedTurns } from "./endTurn";
 import { resolveBattles } from "./resolveBattles";
+import { chooseRetreat, settleRetreats } from "./retreatUnits";
 
 export interface BoardClick {
   target?: Entity;
@@ -16,7 +16,8 @@ export interface BoardClick {
 
 const grabStack = (world: World, unit: Entity, single: boolean) => {
   const { pieces, grabbed, locations } = world;
-  const stack = unitsAt(world, locations.get(unit)!).filter(
+  const allies = readyAlliesAt(world, locations.get(unit)!);
+  const stack = allies.filter(
     (other) => pieces.get(other) === pieces.get(unit),
   );
   const wanted = new Set(single ? stack.slice(0, 1) : stack);
@@ -48,7 +49,8 @@ export const clickBoard = (
     unit === undefined ? territory : world.locations.get(unit);
   const origin = marchOrigin(world);
 
-  if (origin === undefined)
+  if (world.retreats.length > 0) chooseRetreat(world, clicked);
+  else if (origin === undefined)
     world.activeOrder = resolvableOrders(world).find(
       (order) => order === target,
     );
@@ -68,7 +70,7 @@ export const commitMarch = (world: World) => {
   resolveBattles(world);
   world.spentOrders.add(world.activeOrder!);
   closeMarch(world);
-  skipResolvedTurns(world);
+  settleRetreats(world);
 };
 
 export const cancelMarch = (world: World) => {

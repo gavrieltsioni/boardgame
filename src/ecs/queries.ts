@@ -1,14 +1,8 @@
+import { PLAYER_TEAM, VICTORY_POINTS_TO_WIN } from "../config";
 import {
-  PIECE_COST,
-  PLAYER_TEAM,
-  VICTORY_POINTS_TO_WIN,
-} from "../config";
-import {
-  PIECE_KINDS,
   TEAMS,
   type Entity,
   type OrderKind,
-  type PieceKind,
   type Team,
   type World,
 } from "./world";
@@ -48,9 +42,18 @@ export const enemiesAt = (world: World, territory: Entity) =>
     (unit) => world.teams.get(unit) !== world.activeTeam,
   );
 
+export const readyAlliesAt = (world: World, territory: Entity) =>
+  alliesAt(world, territory).filter(
+    (unit) => !world.routed.has(unit),
+  );
+
+export const isRetreating = ({ retreats }: World, unit: Entity) =>
+  retreats.some((units) => units.includes(unit));
+
 const occupyingTeam = (world: World, territory: Entity) => {
   const settled = unitsAt(world, territory).find(
-    (unit) => !world.marched.has(unit),
+    (unit) =>
+      !world.marched.has(unit) && !isRetreating(world, unit),
   );
   return settled === undefined ? undefined : world.teams.get(settled);
 };
@@ -136,50 +139,3 @@ export const orderableTerritories = (
         (order) => world.teams.get(order) === world.teams.get(token),
       ),
   );
-
-export const canAfford = (world: World, kind: PieceKind) =>
-  world.gold[world.activeTeam] >= PIECE_COST[kind];
-
-const isResolvable = (world: World, token: Entity) => {
-  const { phase, locations, spentOrders } = world;
-  const territory = locations.get(token);
-  return (
-    (phase === "march" || phase === "muster") &&
-    territory !== undefined &&
-    !spentOrders.has(token) &&
-    grantedOrder(world, token, phase) !== undefined &&
-    (phase === "march"
-      ? hasAlliesAt(world, token, territory)
-      : isSecured(world, token, territory) &&
-        PIECE_KINDS.some((kind) => canAfford(world, kind)))
-  );
-};
-
-export const resolvableOrders = (world: World): Entity[] =>
-  activeOrders(world).filter((token) => isResolvable(world, token));
-
-export const resolvingTerritory = ({
-  phase,
-  activeOrder,
-  locations,
-}: World) =>
-  phase === "order" || activeOrder === undefined
-    ? undefined
-    : locations.get(activeOrder);
-
-export const marchOrigin = (world: World) =>
-  world.phase === "march" ? resolvingTerritory(world) : undefined;
-
-export const musterSite = (world: World) =>
-  world.phase === "muster" ? resolvingTerritory(world) : undefined;
-
-export const availableTerritories = (world: World): Entity[] => {
-  const origin = marchOrigin(world);
-  if (origin !== undefined)
-    return world.grabbed.size > 0
-      ? [...world.territories.get(origin)!]
-      : [];
-  return world.phase === "order" && world.activeOrder !== undefined
-    ? orderableTerritories(world, world.activeOrder)
-    : [];
-};

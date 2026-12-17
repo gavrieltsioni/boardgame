@@ -1,10 +1,10 @@
 import { PIECE_STRENGTH } from "../config";
+import { marchOrigin } from "./actions";
 import {
   alliesAt,
   enemiesAt,
   grantedOrder,
   hasAlliesAt,
-  marchOrigin,
   ordersAt,
 } from "./queries";
 import type { Entity, Strength, World } from "./world";
@@ -18,14 +18,14 @@ export interface Battle {
 }
 
 export const totalStrength = (
-  { pieces }: World,
+  { pieces, routed }: World,
   units: Iterable<Entity>,
   stat: keyof Strength,
 ) =>
-  [...units].reduce(
-    (sum, unit) => sum + PIECE_STRENGTH[pieces.get(unit)!][stat],
-    0,
-  );
+  [...units]
+    .filter((unit) => !routed.has(unit))
+    .map((unit) => PIECE_STRENGTH[pieces.get(unit)!][stat])
+    .reduce((sum, strength) => sum + strength, 0);
 
 const defenseBonus = (world: World, territory: Entity) =>
   ordersAt(world, territory)
@@ -38,9 +38,15 @@ const defenseBonus = (world: World, territory: Entity) =>
     .filter(({ kind }) => kind === "defend" || kind === "muster")
     .reduce((sum, { bonus }) => sum + bonus, 0);
 
-export const defenseOf = (world: World, territory: Entity) =>
-  totalStrength(world, enemiesAt(world, territory), "defense") +
-  defenseBonus(world, territory);
+export const UNDEFENDED = -Infinity;
+
+export const defenseOf = (world: World, territory: Entity) => {
+  const enemies = enemiesAt(world, territory);
+  return enemies.every((unit) => world.routed.has(unit))
+    ? UNDEFENDED
+    : totalStrength(world, enemies, "defense") +
+        defenseBonus(world, territory);
+};
 
 export const pendingBattles = (world: World): Battle[] => {
   const { activeOrder, marched } = world;

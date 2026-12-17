@@ -3,7 +3,7 @@ import { HIGHLIGHT_COLOR, TEAM_COLORS } from "../config";
 import {
   availableTerritories,
   resolvingTerritory,
-} from "../ecs/queries";
+} from "../ecs/actions";
 import type { World } from "../ecs/world";
 import { drawOutline } from "../graphics/drawOutline";
 

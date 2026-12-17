@@ -1,28 +1,24 @@
-import { capitalize } from "../graphics/capitalize";
 import { attackerWins, pendingBattles } from "../ecs/battles";
-import { canCommand, ordersAt } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
+import { capitalize } from "../graphics/capitalize";
+import { destroyUnit, removeOrphanedOrders } from "./retreatUnits";
 
-const destroyUnit = (world: World, unit: Entity) => {
-  world.pieces.delete(unit);
-  world.teams.delete(unit);
-  world.locations.delete(unit);
-};
-
-const removeOrphanedOrders = (world: World, territory: Entity) => {
-  for (const token of ordersAt(world, territory))
-    if (!canCommand(world, token, territory))
-      world.locations.delete(token);
+const defeat = (world: World, units: Entity[]) => {
+  const fresh = units.filter((unit) => !world.routed.has(unit));
+  for (const unit of units)
+    if (world.routed.has(unit)) destroyUnit(world, unit);
+  for (const unit of fresh) world.routed.add(unit);
+  if (fresh.length > 0) world.retreats.push(fresh);
 };
 
 export const resolveBattles = (world: World) => {
   for (const battle of pendingBattles(world)) {
     const { territory, attackers, defenders } = battle;
-    const won = attackerWins(battle);
-    const [survivor] = won ? attackers : defenders;
-    const winner = capitalize(world.teams.get(survivor)!);
-    for (const unit of won ? defenders : attackers)
-      destroyUnit(world, unit);
+    const [winners, losers] = attackerWins(battle)
+      ? [attackers, defenders]
+      : [defenders, attackers];
+    const winner = capitalize(world.teams.get(winners[0])!);
+    defeat(world, losers);
     removeOrphanedOrders(world, territory);
     world.announcements.push({ territory, text: `${winner} Wins!` });
   }

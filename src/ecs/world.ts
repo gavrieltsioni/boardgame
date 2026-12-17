@@ -83,6 +83,8 @@ export interface World {
   activeOrder?: Entity;
   grabbed: Set<Entity>;
   marched: Set<Entity>;
+  routed: Set<Entity>;
+  retreats: Entity[][];
 }
 
 export const perTeam = <T>(create: (team: Team) => T) =>
@@ -115,6 +117,8 @@ export const createWorld = (): World => ({
   spentOrders: new Set(),
   grabbed: new Set(),
   marched: new Set(),
+  routed: new Set(),
+  retreats: [],
 });
 
 export const createEntity = (world: World): Entity =>

@@ -1,5 +1,5 @@
 import { PIECE_COST } from "../config";
-import { canAfford, musterSite } from "../ecs/queries";
+import { canAfford, musterSite } from "../ecs/actions";
 import type { PieceKind, World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
 import { createUnit } from "./createUnit";

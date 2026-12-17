@@ -1,7 +1,7 @@
 import { TEAM_COLORS, VICTORY_POINTS_TO_WIN } from "../config";
+import { marchOrigin } from "../ecs/actions";
 import {
   activeController,
-  marchOrigin,
   rivalTeams,
   victoryPoints,
   viewingTeam,

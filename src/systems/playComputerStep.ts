@@ -1,8 +1,9 @@
 import { planMarch } from "../ai/planMarch";
 import { planOrder } from "../ai/planOrder";
 import { bestRecruit } from "../ai/planMuster";
+import { planRetreat } from "../ai/planRetreat";
 import { availableHeroes } from "../ecs/heroes";
-import { marchOrigin, resolvableOrders } from "../ecs/queries";
+import { marchOrigin, resolvableOrders } from "../ecs/actions";
 import type { World } from "../ecs/world";
 import { between, pick } from "../map/random";
 import { changeBid } from "./bidDominance";
@@ -11,6 +12,7 @@ import { commitMarch, marchGrabbed } from "./marchUnits";
 import { musterUnit } from "./musterUnit";
 import { placeOrder } from "./placeOrder";
 import { recruitHero } from "./recruitHero";
+import { chooseRetreat } from "./retreatUnits";
 
 const finishOrders = (world: World) => {
   const gold = world.gold[world.activeTeam];
@@ -32,6 +34,8 @@ const openMarch = (world: World) => {
 };
 
 const marchStep = (world: World) => {
+  if (world.retreats.length > 0)
+    return chooseRetreat(world, planRetreat(world));
   const origin = marchOrigin(world);
   if (origin === undefined) return openMarch(world);
   const plan = planMarch(world, world.activeOrder!, origin);

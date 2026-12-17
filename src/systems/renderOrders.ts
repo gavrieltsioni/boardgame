@@ -8,11 +8,8 @@ import {
   SPENT_ORDER_ALPHA,
   STARTING_ORDERS,
 } from "../config";
-import {
-  ordersAt,
-  resolvableOrders,
-  rivalTeams,
-} from "../ecs/queries";
+import { resolvableOrders } from "../ecs/actions";
+import { ordersAt, rivalTeams } from "../ecs/queries";
 import { perTeam, type Entity, type World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {

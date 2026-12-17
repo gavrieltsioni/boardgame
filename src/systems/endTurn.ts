@@ -1,5 +1,5 @@
 import { availableHeroes } from "../ecs/heroes";
-import { resolvableOrders } from "../ecs/queries";
+import { resolvableOrders } from "../ecs/actions";
 import type { World } from "../ecs/world";
 import { clearBids, resolveBids } from "./bidDominance";
 import { extractGold } from "./extractGold";
@@ -9,6 +9,7 @@ const finishRound = (world: World) => {
   extractGold(world);
   returnOrders(world);
   clearBids(world);
+  world.routed.clear();
   world.round++;
   world.phase = "refresh";
 };

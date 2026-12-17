@@ -1,9 +1,6 @@
 import { MUSTER_MENU, TEAM_COLORS } from "../config";
-import {
-  activeController,
-  canAfford,
-  musterSite,
-} from "../ecs/queries";
+import { canAfford, musterSite } from "../ecs/actions";
+import { activeController } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import type { Sprites } from "../graphics/glideSprite";
 import { MENU_HEIGHT, type MusterMenu } from "../graphics/musterMenu";

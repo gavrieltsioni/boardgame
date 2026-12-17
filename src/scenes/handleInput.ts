@@ -1,5 +1,5 @@
 import type { GameObjects, Input, Scene } from "phaser";
-import { marchOrigin } from "../ecs/queries";
+import { marchOrigin } from "../ecs/actions";
 import type { World } from "../ecs/world";
 import type { Sprite } from "../graphics/glideSprite";
 import type { Hud } from "../graphics/hud";

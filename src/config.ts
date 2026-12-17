@@ -25,6 +25,7 @@ export const RESOURCE_VALUE: Record<ResourceKind, number> = {
 };
 export const AI_WEIGHTS = {
   territory: 3,
+  rout: 3,
   kill: 4,
   rescue: 5,
   approach: 2.5,
@@ -92,6 +93,8 @@ export const TEAM_COLORS: Record<Team, number> = {
   purple: 0xa05fc4,
 };
 
+export const ROUTED_COLOR = 0x9a9a9a;
+
 export const CONTROLLED_COLORS: Record<Team, number> = {
   red: 0xe79a82,
   blue: 0x92a8dc,
@@ -102,6 +105,7 @@ export const CONTROLLED_COLORS: Record<Team, number> = {
 export const PIECE_SIZE = 40;
 export const GRABBED_PIECE_SIZE = 50;
 export const GRABBED_PIECE_OFFSET = 12;
+export const ROUTED_OFFSET = 30;
 export const INVADER_DISTANCE = 46;
 export const PLACED_ORDER_SIZE = 34;
 export const READY_ORDER_SCALE = 1.25;
@@ -172,7 +176,7 @@ export const HEROES: Hero[] = [
   },
 ];
 
-export const VICTORY_POINTS_TO_WIN = 5;
+export const VICTORY_POINTS_TO_WIN = 6;
 export const CASTLES_PER_TEAM = 2;
 export const CASTLE_DISTANCE = 2;
 

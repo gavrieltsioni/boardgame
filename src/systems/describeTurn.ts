@@ -2,16 +2,18 @@ import {
   attackerWins,
   pendingBattles,
   totalStrength,
+  UNDEFENDED,
   type Battle,
 } from "../ecs/battles";
+import { marchOrigin, musterSite } from "../ecs/actions";
 import {
   activeController,
   grantedOrder,
   hasPlacedOrders,
-  marchOrigin,
-  musterSite,
 } from "../ecs/queries";
+import { retreatingTeam } from "../ecs/retreats";
 import type { World } from "../ecs/world";
+import { capitalize } from "../graphics/capitalize";
 import { formatBonus } from "../graphics/formatBonus";
 
 const attackHint = (world: World) => {
@@ -24,6 +26,8 @@ const attackHint = (world: World) => {
 const battleHint = (battle: Battle) => {
   const { attack, defense } = battle;
   const outcome = attackerWins(battle) ? "you win" : "you lose";
+  if (defense === UNDEFENDED)
+    return "Routed units cannot defend: you win";
   return `${attack} attack vs ${defense} defense: ${outcome}`;
 };
 
@@ -35,6 +39,12 @@ const marchHint = (world: World) => {
     : "Click units to grab them, Shift-click to grab one";
 };
 
+const waiting = (hint: string) => ({
+  hint,
+  primary: "",
+  secondary: "",
+});
+
 const waitingHints = {
   computer: "The computer is making its move",
   remote: "Online play is not available yet",
@@ -43,17 +53,9 @@ const waitingHints = {
 export const describeTurn = (world: World) => {
   const controller = activeController(world);
   if (controller === undefined)
-    return {
-      hint: "Refresh the page to play again",
-      primary: "",
-      secondary: "",
-    };
+    return waiting("Refresh the page to play again");
   if (controller !== "human")
-    return {
-      hint: waitingHints[controller],
-      primary: "",
-      secondary: "",
-    };
+    return waiting(waitingHints[controller]);
   if (world.phase === "order")
     return {
       hint: "Drag orders onto your units or home, bid to act first",
@@ -61,17 +63,11 @@ export const describeTurn = (world: World) => {
       secondary: hasPlacedOrders(world) ? "Recall All Orders" : "",
     };
   if (world.phase === "reveal")
-    return {
-      hint: "The bids are in",
-      primary: "",
-      secondary: "",
-    };
+    return waiting("The bids are in");
   if (world.phase === "refresh")
-    return {
-      hint: "Choose a hero to join you for the rest of the game",
-      primary: "",
-      secondary: "",
-    };
+    return waiting(
+      "Choose a hero to join you for the rest of the game",
+    );
   if (world.phase === "muster")
     return {
       hint: musterSite(world) !== undefined
@@ -80,6 +76,11 @@ export const describeTurn = (world: World) => {
       primary: "End Turn",
       secondary: "",
     };
+  const loser = retreatingTeam(world);
+  if (loser)
+    return waiting(
+      `Choose where the ${capitalize(loser)} units retreat to`,
+    );
   if (marchOrigin(world) === undefined)
     return {
       hint: "Click a March order to resolve it",

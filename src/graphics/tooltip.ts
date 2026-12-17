@@ -25,10 +25,14 @@ export const createTooltip = (scene: Scene) => {
 
   const show = (sprite: Sprite, description: Description) => {
     title.setText(description.title);
-    body.setText(description.body).setY(padding + title.height + 4);
-    const contentWidth = Math.max(title.width, body.width);
+    body
+      .setText(description.body ?? "")
+      .setVisible(description.body !== undefined)
+      .setY(padding + title.height + 4);
+    const last = body.visible ? body : title;
+    const contentWidth = Math.max(title.width, last.width);
     const boxWidth = contentWidth + padding * 2;
-    const boxHeight = body.y + body.height + padding;
+    const boxHeight = last.y + last.height + padding;
     panel.setSize(boxWidth, boxHeight);
 
     const { x, y } = panelPosition(sprite, boxWidth, boxHeight);

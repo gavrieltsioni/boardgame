@@ -49,7 +49,6 @@ export const renderHiddenOrders = (
         .setInteractive()
         .setData("description", {
           title: isHero ? "Hidden Hero" : "Hidden Order",
-          body: "Turned face up in the Action phase",
         });
       continue;
     }

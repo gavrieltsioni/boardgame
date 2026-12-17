@@ -167,7 +167,6 @@ export const MUSTER_MENU = {
 
 export const HOME_CASTLE_SIZE = 60;
 export const RESOURCE_SIZE = 30;
-export const RESOURCE_SPACING = 26;
 export const MOVE_DURATION = 250;
 
 export const PIECE_STRENGTH: Record<PieceKind, Strength> = {

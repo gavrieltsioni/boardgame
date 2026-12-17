@@ -26,17 +26,20 @@ const findObstacles = (world: World, territory: Entity) => {
   const units = unitsAt(world, territory).map(
     (unit) => spots[world.pieces.get(unit)!],
   );
-  const { homeCastle, resource } = spots;
+  const { homeCastle, resources } = spots;
+  const { length } = resourcesAt(world, territory);
   return [
     ...units,
     ...(homeCastle ? [homeCastle] : []),
-    ...resourcesAt(world, territory).map(() => resource),
+    ...resources.slice(0, length),
   ];
 };
 
 export const heroSpot = (world: World, territory: Entity): Point => {
   const outline = world.outlines.get(territory)!;
-  const spots = Object.values(world.spots.get(territory)!);
+  const spots = Object.values(
+    world.spots.get(territory)!,
+  ).flat();
   const obstacles = findObstacles(world, territory);
   const score = (spot: Point) =>
     coverage(outline, spot) +

@@ -1,9 +1,5 @@
 import type { Scene } from "phaser";
-import {
-  HOME_CASTLE_SIZE,
-  RESOURCE_SIZE,
-  RESOURCE_SPACING,
-} from "../config";
+import { HOME_CASTLE_SIZE, RESOURCE_SIZE } from "../config";
 import { resourcesAt } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { explain, ICONS } from "../graphics/describeIcon";
@@ -23,15 +19,11 @@ export const renderResources = (
       scene.add.image(x, y, icon).setDisplaySize(size, size),
       ICONS[icon],
     );
-  for (const [territory, { resource }] of spots) {
-    const kinds = resourcesAt(world, territory);
-    const middle = (kinds.length - 1) / 2;
-    kinds.forEach((kind, index) => {
-      const x = resource.x + (index - middle) * RESOURCE_SPACING;
-      addIcon({ x, y: resource.y }, kind, RESOURCE_SIZE);
-    });
-  }
-  for (const { homeCastle } of spots.values())
+  for (const [territory, { resources, homeCastle }] of spots) {
+    resourcesAt(world, territory).forEach((kind, index) =>
+      addIcon(resources[index], kind, RESOURCE_SIZE),
+    );
     if (homeCastle)
       addIcon(homeCastle, "home-castle", HOME_CASTLE_SIZE);
+  }
 };

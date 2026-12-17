@@ -13,7 +13,9 @@ export const orderPlacement = (
   const isOccupied = resourcesAt(world, territory).length > 0;
   const { x, y } = isHero
     ? heroSpot(world, territory)
-    : spots[isOccupied ? "order" : "resource"];
+    : isOccupied
+      ? spots.order
+      : spots.resources[0];
   const index = ordersAt(world, territory).indexOf(token);
   return {
     x: x + index * PLACED_ORDER_SIZE,

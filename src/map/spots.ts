@@ -23,10 +23,15 @@ export const findSpots = (
     taken.push(squareAround(spot, size));
     return spot;
   };
+  const footman = claim(PIECE_SIZE);
+  const knight = claim(PIECE_SIZE);
+  const resource = claim(RESOURCE_SIZE);
+  const order = claim(PLACED_ORDER_SIZE);
+  const extras = [claim(RESOURCE_SIZE), claim(RESOURCE_SIZE)];
   return {
-    footman: claim(PIECE_SIZE),
-    knight: claim(PIECE_SIZE),
-    resource: claim(RESOURCE_SIZE),
-    order: claim(PLACED_ORDER_SIZE),
+    footman,
+    knight,
+    order,
+    resources: [resource, ...extras],
   };
 };

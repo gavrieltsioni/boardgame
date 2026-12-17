@@ -58,8 +58,9 @@ export interface Hero {
 export const RESOURCE_KINDS = ["castle", "gold"] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
-export type SpotKind = PieceKind | "resource" | "order";
+export type SpotKind = PieceKind | "order";
 export type TerritorySpots = Record<SpotKind, Point> & {
+  resources: Point[];
   homeCastle?: Point;
 };
 

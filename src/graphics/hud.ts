@@ -70,9 +70,9 @@ const addTeamBadge = (scene: Scene) => ({
 });
 
 const addDominance = (scene: Scene) => {
-  addText(scene, 340, BANNER_CENTER, "Dominance", 20);
+  addText(scene, 308, BANNER_CENTER, "Dominance", 20);
   return TEAMS.map((_, index) => {
-    const x = 420 + index * 42;
+    const x = 388 + index * 37;
     const disc = explain(addDisc(scene, x), ICONS.dominance);
     addNumber(scene, x, BANNER_CENTER, 18).setText(`${index + 1}`);
     return disc;

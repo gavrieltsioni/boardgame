@@ -47,7 +47,7 @@ export const MAP = {
   landSquareness: 4,
   cells: 700,
   relaxations: 1,
-  territories: 45,
+  territories: 58,
   bays: 6,
   lakes: 3,
   borderSmoothing: 3,
@@ -60,7 +60,7 @@ export const SIDEBAR = {
   cardWidth: 54,
   cardGap: 4,
   top: 0,
-  sectionHeight: 200,
+  sectionHeight: 172,
   absentAlpha: 0.3,
 };
 export const ROUND_TRACK = {
@@ -76,7 +76,7 @@ export const HERO_PICKER = {
   gap: 28,
   scale: 1.4,
 };
-export const BID_RESULTS = { width: 380, height: 420, rowHeight: 50 };
+export const BID_RESULTS = { width: 380, height: 470, rowHeight: 50 };
 export const BANNER = {
   height: 130,
   fontSize: 64,
@@ -108,6 +108,7 @@ export const TEAM_COLORS: Record<Team, number> = {
   green: 0x5fa84f,
   purple: 0xa05fc4,
   orange: 0xe87a1d,
+  yellow: 0xfff02e,
 };
 
 export const ROUTED_COLORS: Record<Team, number> = {
@@ -116,6 +117,7 @@ export const ROUTED_COLORS: Record<Team, number> = {
   green: 0x73906c,
   purple: 0x8d739b,
   orange: 0xaa7e58,
+  yellow: 0xb3ad5f,
 };
 
 export const CONTROLLED_COLORS: Record<Team, number> = {
@@ -124,6 +126,7 @@ export const CONTROLLED_COLORS: Record<Team, number> = {
   green: 0xa3c47a,
   purple: 0xc79ad6,
   orange: 0xf0a04b,
+  yellow: 0xf8f39a,
 };
 
 export const PIECE_SIZE = 40;

@@ -14,6 +14,7 @@ export const TEAMS = [
   "green",
   "purple",
   "orange",
+  "yellow",
 ] as const;
 export type Team = (typeof TEAMS)[number];
 export type GameMode = "passAndPlay" | "ai" | "online";

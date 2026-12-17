@@ -20,7 +20,7 @@ export const RIVAL_CONTROLLERS: Record<GameMode, Controller> = {
 
 export const COMPUTER_STEP_DELAY: Record<Phase, number> = {
   refresh: 450,
-  order: 450,
+  order: 150,
   reveal: 450,
   action: 800,
   extract: 600,
@@ -84,7 +84,6 @@ export const BANNER = {
   landingSize: 40,
   fade: 200,
   hold: 850,
-  briefHold: 350,
   flight: 600,
 };
 export const SCREEN = {

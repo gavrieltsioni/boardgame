@@ -20,21 +20,19 @@ import { commitMarch, marchGrabbed } from "./marchUnits";
 import { musterUnit } from "./musterUnit";
 import { openOrder } from "./openOrder";
 import { placeOrder } from "./placeOrder";
-import { presentToken } from "./presentToken";
+import { presentHero } from "./presentHero";
 import { recruitHero } from "./recruitHero";
 import { chooseRetreat, strikeUnit } from "./retreatUnits";
 
-const finishOrders = (world: World) => {
+const orderStep = (world: World) => {
+  let plan = planOrder(world);
+  while (plan) {
+    placeOrder(world, plan.token, plan.territory);
+    plan = planOrder(world);
+  }
   const gold = world.gold[world.activeTeam];
   changeBid(world, Math.floor(between(0, gold / 2 + 1)));
   endTurn(world);
-};
-
-const orderStep = (world: World) => {
-  const plan = planOrder(world);
-  if (!plan) return finishOrders(world);
-  placeOrder(world, plan.token, plan.territory);
-  presentToken(world, plan.token, true);
 };
 
 const chooseOrder = (world: World) => {
@@ -73,7 +71,7 @@ const actionStep = (world: World) => {
 
 const refreshStep = (world: World) => {
   const token = recruitHero(world, pick(availableHeroes(world)));
-  if (token !== undefined) presentToken(world, token);
+  if (token !== undefined) presentHero(world, token);
 };
 
 const COMPUTER_STEPS = {

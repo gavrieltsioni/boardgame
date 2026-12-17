@@ -55,15 +55,14 @@ export const showBanner = async (
   destination?: GameObjects.Container | Counter,
 ) => {
   const { strip, title, icon } = banner;
-  const { isTurn, isBrief } = announcement;
-  const { fade, hold, briefHold, flight } = BANNER;
-  const parts = isTurn ? [strip, title] : [title];
+  const { fade, hold, flight } = BANNER;
+  const parts = announcement.isTurn ? [strip, title] : [title];
   fillBanner(banner, announcement);
   await animate(scene, {
     targets: destination ? [...parts, icon] : parts,
     alpha: 1,
     duration: fade,
-    completeDelay: isBrief ? briefHold : hold,
+    completeDelay: hold,
   });
   const leaving = animate(scene, {
     targets: parts,

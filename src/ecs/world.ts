@@ -70,7 +70,6 @@ export interface Announcement {
   tint?: number;
   arrival?: Entity;
   isTurn?: boolean;
-  isBrief?: boolean;
 }
 
 export interface Retreat {

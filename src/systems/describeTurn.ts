@@ -70,7 +70,11 @@ const ANNOUNCEMENTS: Partial<
   action: { own: "Your Turn", activity: "is taking his actions" },
 };
 
+const isSecretTurn = (world: World) =>
+  world.phase === "order" && activeController(world) === "computer";
+
 export const turnAnnouncement = (world: World) => {
+  if (isSecretTurn(world)) return undefined;
   const announcement = ANNOUNCEMENTS[world.phase];
   return isOnlyHuman(world)
     ? announcement?.own

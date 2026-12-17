@@ -10,7 +10,6 @@ import {
 } from "../ecs/actions";
 import { grantedOrder } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
-import { capitalize } from "../graphics/capitalize";
 import { between, pick } from "../map/random";
 import { changeBid } from "./bidDominance";
 import { endTurn } from "./endTurn";
@@ -19,6 +18,7 @@ import { commitMarch, marchGrabbed } from "./marchUnits";
 import { musterUnit } from "./musterUnit";
 import { openOrder } from "./openOrder";
 import { placeOrder } from "./placeOrder";
+import { presentToken } from "./presentToken";
 import { recruitHero } from "./recruitHero";
 import { chooseRetreat } from "./retreatUnits";
 
@@ -31,17 +31,8 @@ const finishOrders = (world: World) => {
 const orderStep = (world: World) => {
   const plan = planOrder(world);
   if (!plan) return finishOrders(world);
-  const { token, territory } = plan;
-  const hero = world.heroes.get(token);
-  const [{ kind }] = world.orders.get(token)!;
-  placeOrder(world, token, territory);
-  world.announcements.push({
-    text: hero?.name ?? capitalize(kind),
-    team: world.activeTeam,
-    icon: hero?.portrait ?? kind,
-    arrival: token,
-    isBrief: true,
-  });
+  placeOrder(world, plan.token, plan.territory);
+  presentToken(world, plan.token, true);
 };
 
 const chooseOrder = (world: World) => {
@@ -76,8 +67,10 @@ const actionStep = (world: World) => {
   chooseOrder(world);
 };
 
-const refreshStep = (world: World) =>
-  recruitHero(world, pick(availableHeroes(world)));
+const refreshStep = (world: World) => {
+  const token = recruitHero(world, pick(availableHeroes(world)));
+  if (token !== undefined) presentToken(world, token);
+};
 
 const COMPUTER_STEPS = {
   order: orderStep,

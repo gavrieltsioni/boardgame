@@ -9,4 +9,5 @@ export const recruitHero = (world: World, hero: Hero) => {
   const token = createOrderToken(world, activeTeam, hero.orders);
   heroes.set(token, hero);
   endTurn(world);
+  return token;
 };

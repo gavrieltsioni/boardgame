@@ -14,9 +14,7 @@ export const activeController = (
   world: World,
 ): Controller | undefined => {
   if (winningTeam(world)) return undefined;
-  return world.phase === "extract"
-    ? "computer"
-    : world.controllers[world.activeTeam];
+  return world.controllers[world.activeTeam];
 };
 
 export const viewingTeam = (world: World) =>

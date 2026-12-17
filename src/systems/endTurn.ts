@@ -3,6 +3,7 @@ import { isStanding } from "../ecs/control";
 import { resolvableOrders } from "../ecs/actions";
 import type { World } from "../ecs/world";
 import { clearBids, resolveBids } from "./bidDominance";
+import { collectIncome } from "./collectIncome";
 import { routFallenTeams } from "./knockOutTeams";
 import { returnOrders } from "./returnOrders";
 
@@ -20,6 +21,7 @@ const finishRound = (world: World) => {
   clearBids(world);
   world.routed.clear();
   routFallenTeams(world);
+  collectIncome(world);
   world.round++;
   world.phase = "refresh";
 };
@@ -27,7 +29,7 @@ const finishRound = (world: World) => {
 const STAGES = {
   order: { first: "refresh", finish: finishPlanning },
   reveal: { first: "reveal", finish: startActions },
-  extract: { first: "action", finish: finishRound },
+  action: { first: "action", finish: finishRound },
 } as const;
 
 const passToNextTeam = (
@@ -45,7 +47,6 @@ const passTurn = (world: World) => {
   const { phase } = world;
   world.activeOrder = undefined;
   if (phase === "refresh") world.phase = "order";
-  else if (phase === "action") world.phase = "extract";
   else passToNextTeam(world, STAGES[phase]);
 };
 

@@ -2,7 +2,6 @@ import { planMarch } from "../ai/planMarch";
 import { planOrder } from "../ai/planOrder";
 import { bestRecruit } from "../ai/planMuster";
 import { planRetreat } from "../ai/planRetreat";
-import { planSiege } from "../ai/planSiege";
 import { planStrike } from "../ai/planStrike";
 import { condemnedUnits } from "../ecs/retreats";
 import { availableHeroes } from "../ecs/heroes";
@@ -11,13 +10,13 @@ import {
   marchOrigin,
   musterSite,
   resolvableOrders,
+  siegeTargets,
 } from "../ecs/actions";
 import type { Entity, OrderKind, World } from "../ecs/world";
 import { between, pick } from "../map/random";
 import { besiegeOrder } from "./besiegeOrder";
 import { changeBid } from "./bidDominance";
 import { endTurn } from "./endTurn";
-import { extractGold } from "./extractGold";
 import { commitMarch, marchGrabbed } from "./marchUnits";
 import { musterUnit } from "./musterUnit";
 import { openOrder } from "./openOrder";
@@ -68,7 +67,7 @@ const actionStep = (world: World) => {
     return strikeUnit(world, planStrike(world));
   if (world.retreats.length > 0)
     return chooseRetreat(world, planRetreat(world));
-  const besieged = planSiege(world);
+  const [besieged] = siegeTargets(world);
   if (besieged !== undefined) return besiegeOrder(world, besieged);
   const origin = marchOrigin(world);
   if (origin !== undefined) return marchStep(world, origin);
@@ -89,7 +88,6 @@ const COMPUTER_STEPS = {
   order: orderStep,
   reveal: endTurn,
   action: actionStep,
-  extract: extractGold,
   refresh: refreshStep,
 };
 

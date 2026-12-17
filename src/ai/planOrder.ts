@@ -1,10 +1,8 @@
-import { AI_WEIGHTS, RESOURCE_VALUE } from "../config";
-import { canExtract } from "../ecs/actions";
+import { AI_WEIGHTS } from "../config";
 import { totalStrength } from "../ecs/battles";
 import {
   activeOrders,
   alliesAt,
-  goldAt,
   grantedOrder,
   orderableTerritories,
 } from "../ecs/queries";
@@ -14,16 +12,6 @@ import { musterScore } from "./planMuster";
 import { planMarch } from "./planMarch";
 import { siegeScore } from "./planSiege";
 import { supportScore } from "./planSupport";
-
-const extractScore = (
-  world: World,
-  token: Entity,
-  territory: Entity,
-) => {
-  if (!canExtract(world, token, territory)) return 0;
-  const { bonus } = grantedOrder(world, token, "extract")!;
-  return RESOURCE_VALUE.gold * (goldAt(world, territory) + bonus);
-};
 
 const defendScore = (
   world: World,
@@ -49,7 +37,6 @@ export const planOrder = (world: World) =>
         territory,
         score:
           (planMarch(world, token, territory)?.score ?? 0) +
-          extractScore(world, token, territory) +
           supportScore(world, token, territory) +
           siegeScore(world, token, territory) +
           musterScore(world, token, territory) +

@@ -99,8 +99,6 @@ export const describeTurn = (world: World) => {
   const controller = activeController(world);
   if (controller === undefined)
     return waiting("Refresh the page to play again");
-  if (world.phase === "extract")
-    return waiting("Extract orders are collecting gold");
   if (controller !== "human")
     return waiting(waitingHints[controller]);
   if (world.phase === "order")

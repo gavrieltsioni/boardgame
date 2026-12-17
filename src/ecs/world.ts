@@ -23,8 +23,7 @@ export type Phase =
   | "refresh"
   | "order"
   | "reveal"
-  | "action"
-  | "extract";
+  | "action";
 
 export const PIECE_KINDS = ["footman", "knight"] as const;
 export type PieceKind = (typeof PIECE_KINDS)[number];
@@ -38,7 +37,6 @@ export const ORDER_KINDS = [
   "march",
   "defend",
   "muster",
-  "extract",
   "support",
   "siege",
 ] as const;

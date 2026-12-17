@@ -25,7 +25,6 @@ const PHASE_LABELS = {
   order: "order",
   reveal: "action",
   action: "action",
-  extract: "action",
   refresh: "refresh",
 };
 
@@ -62,7 +61,7 @@ export const renderHud = (world: World, hud: Hud) => {
     marchOrigin(world) !== undefined && marched.size === 0;
   const viewer = viewingTeam(world);
   const phase = teamPhase(world, viewer);
-  const isActing = phase === "action" || phase === "extract";
+  const isActing = phase === "action";
   hud.badge.disc.setFillStyle(
     TEAM_COLORS[isActing ? activeTeam : viewer],
   );

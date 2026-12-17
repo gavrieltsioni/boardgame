@@ -17,7 +17,6 @@ import {
   rivalTeams,
   viewingTeam,
 } from "../ecs/queries";
-import { siegeableOrder } from "../ecs/sieges";
 import {
   ORDER_KINDS,
   perTeam,
@@ -51,7 +50,7 @@ export const renderOrders = (
   const targets = siegeTargets(world);
   const glows = (token: Entity, kind: OrderKind) =>
     targets.includes(token)
-      ? siegeableOrder(world, token)?.kind === kind
+      ? kind === "muster"
       : ready.includes(token) && isReady(world, token, kind);
   const slotsTaken = perTeam(() => 0);
   for (const [order, granted] of orders) {

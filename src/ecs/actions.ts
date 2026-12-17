@@ -2,21 +2,19 @@ import { PIECE_COST } from "../config";
 import { hasCastle } from "./control";
 import {
   activeOrders,
-  goldAt,
   grantedOrder,
   isSecured,
   orderableTerritories,
+  ordersAt,
   readyAlliesAt,
   unspentOrder,
 } from "./queries";
 import { retreatOptions } from "./retreats";
-import { siegeableFrom } from "./sieges";
 import {
   ORDER_KINDS,
   PIECE_KINDS,
   type Entity,
   type OrderKind,
-  type Phase,
   type PieceKind,
   type World,
 } from "./world";
@@ -51,24 +49,23 @@ export const canMuster = (
   isSecured(world, token, territory) &&
   PIECE_KINDS.some((kind) => canAfford(world, token, kind));
 
-export const canExtract = (
-  world: World,
-  token: Entity,
-  territory: Entity,
-) =>
-  grantedOrder(world, token, "extract") !== undefined &&
-  isSecured(world, token, territory) &&
-  goldAt(world, territory) > 0;
+const siegeableFrom = (world: World, territory: Entity) =>
+  [...world.territories.get(territory)!]
+    .flatMap((neighbor) => ordersAt(world, neighbor))
+    .filter(
+      (token) =>
+        world.teams.get(token) !== world.activeTeam &&
+        unspentOrder(world, token, "muster") !== undefined,
+    );
 
 const canSiege = (world: World, _: Entity, territory: Entity) =>
   readyAlliesAt(world, territory).length > 0 &&
   siegeableFrom(world, territory).length > 0;
 
-const CHECKS: Partial<
-  Record<Phase, Partial<Record<OrderKind, typeof canExtract>>>
-> = {
-  action: { march: canMarch, muster: canMuster, siege: canSiege },
-  extract: { extract: canExtract },
+const CHECKS: Partial<Record<OrderKind, typeof canMuster>> = {
+  march: canMarch,
+  muster: canMuster,
+  siege: canSiege,
 };
 
 export const isReady = (
@@ -77,8 +74,9 @@ export const isReady = (
   kind: OrderKind,
 ) => {
   const territory = world.locations.get(token);
-  const isAllowed = CHECKS[world.phase]?.[kind];
+  const isAllowed = CHECKS[kind];
   return (
+    world.phase === "action" &&
     isAllowed !== undefined &&
     territory !== undefined &&
     world.retreats.length === 0 &&
@@ -87,12 +85,10 @@ export const isReady = (
   );
 };
 
-export const resolvableOrders = (world: World): Entity[] => {
-  const tokens = activeOrders(world).filter((token) =>
+export const resolvableOrders = (world: World): Entity[] =>
+  activeOrders(world).filter((token) =>
     ORDER_KINDS.some((kind) => isReady(world, token, kind)),
   );
-  return world.phase === "extract" ? tokens.slice(0, 1) : tokens;
-};
 
 export const resolvingTerritory = ({
   phase,
@@ -103,22 +99,27 @@ export const resolvingTerritory = ({
     ? locations.get(activeOrder)
     : undefined;
 
-const resolvingSite = (world: World, kind: OrderKind) => {
+export const marchOrigin = (world: World) => {
   const territory = resolvingTerritory(world);
   return territory !== undefined &&
-    unspentOrder(world, world.activeOrder!, kind)
+    unspentOrder(world, world.activeOrder!, "march")
     ? territory
     : undefined;
 };
 
-export const marchOrigin = (world: World) =>
-  resolvingSite(world, "march");
+const readySite = (world: World, kind: OrderKind) => {
+  const territory = resolvingTerritory(world);
+  return territory !== undefined &&
+    isReady(world, world.activeOrder!, kind)
+    ? territory
+    : undefined;
+};
 
 export const musterSite = (world: World) =>
-  resolvingSite(world, "muster");
+  readySite(world, "muster");
 
 export const siegeTargets = (world: World) => {
-  const territory = resolvingSite(world, "siege");
+  const territory = readySite(world, "siege");
   const isMarching = world.grabbed.size + world.marched.size > 0;
   return territory === undefined || isMarching
     ? []

@@ -21,7 +21,6 @@ export const COMPUTER_STEP_DELAY: Record<Phase, number> = {
   order: 300,
   reveal: 450,
   action: 800,
-  extract: 600,
 };
 export const RESOURCE_VALUE: Record<ResourceKind, number> = {
   castle: 3,
@@ -185,7 +184,6 @@ export const STARTING_ORDERS: Order[] = [
   { kind: "march", bonus: -1 },
   { kind: "march", bonus: -1 },
   { kind: "muster", bonus: 0 },
-  { kind: "extract", bonus: 0 },
 ];
 
 export const FINAL_ROUND = 12;

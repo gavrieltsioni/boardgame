@@ -42,6 +42,13 @@ export const victoryPoints = (world: World, team: Team) =>
       ).length
     : 0;
 
+export const income = (world: World, team: Team) =>
+  [...world.goldDeposits]
+    .filter(
+      ([territory]) => controllingTeam(world, territory) === team,
+    )
+    .reduce((sum, [, amount]) => sum + amount, 0);
+
 export const conqueredTeams = (world: World) =>
   [...world.territories.keys()]
     .filter(

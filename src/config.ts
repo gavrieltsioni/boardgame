@@ -38,6 +38,7 @@ export const AI_WEIGHTS = {
   danger: 0.5,
   muster: 2,
   support: 1,
+  siege: 1,
 };
 
 export const MAP = {
@@ -71,9 +72,9 @@ export const ROUND_TRACK = {
   radius: 18,
 };
 export const HERO_PICKER = {
-  width: 1008,
+  width: 1204,
   height: 534,
-  columns: 5,
+  columns: 6,
   gap: 28,
   scale: 1.4,
 };

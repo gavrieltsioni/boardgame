@@ -5,14 +5,25 @@ import {
   SIDEBAR,
   STARTING_ORDERS,
 } from "../config";
-import { resolvableOrders } from "../ecs/actions";
+import {
+  isReady,
+  resolvableOrders,
+  siegeTargets,
+} from "../ecs/actions";
 import {
   activeController,
+  grantedOrder,
   isSecret,
   rivalTeams,
   viewingTeam,
 } from "../ecs/queries";
-import { perTeam, type World } from "../ecs/world";
+import { siegeableOrder } from "../ecs/sieges";
+import {
+  perTeam,
+  type Entity,
+  type OrderKind,
+  type World,
+} from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {
   actionTokens,
@@ -36,6 +47,11 @@ export const renderOrders = (
     world.phase === "order" || world.activeOrder === undefined
       ? resolvableOrders(world)
       : [world.activeOrder];
+  const targets = siegeTargets(world);
+  const glows = (token: Entity, kind: OrderKind) =>
+    targets.includes(token)
+      ? siegeableOrder(world, token)?.kind === kind
+      : ready.includes(token) && isReady(world, token, kind);
   const slotsTaken = perTeam(() => 0);
   for (const [order, granted] of orders) {
     const team = teams.get(order)!;
@@ -75,11 +91,15 @@ export const renderOrders = (
       placement,
     );
     if (hero) arrangeCard(sprite, isPlaced);
-    for (const token of hero ? actionTokens(sprite) : [sprite])
+    for (const token of hero ? actionTokens(sprite) : [sprite]) {
+      const kind = token.name as OrderKind;
       dressOrder(scene, token, {
-        isReady: ready.includes(order),
-        isSpent: world.spentOrders.has(order),
+        isReady: glows(order, kind),
+        isSpent: world.spentOrders.has(
+          grantedOrder(world, order, kind)!,
+        ),
       });
+    }
     sprite
       .setVisible(isViewed || isPlaced || hero !== undefined)
       .setInteractive({ useHandCursor: true });

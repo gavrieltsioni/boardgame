@@ -10,7 +10,12 @@ const TITLE = "title";
 const ICONS = "icons";
 const SHELVED_LAYOUT = { face: -30, icons: 41 };
 const PLACED_LAYOUT = { face: 0, icons: 34 };
-const ACTION_KINDS: OrderKind[] = ["march", "muster", "extract"];
+const ACTION_KINDS: OrderKind[] = [
+  "march",
+  "muster",
+  "extract",
+  "siege",
+];
 
 export const createHeroCard = (
   scene: Scene,

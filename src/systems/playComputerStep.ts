@@ -2,17 +2,19 @@ import { planMarch } from "../ai/planMarch";
 import { planOrder } from "../ai/planOrder";
 import { bestRecruit } from "../ai/planMuster";
 import { planRetreat } from "../ai/planRetreat";
+import { planSiege } from "../ai/planSiege";
 import { planStrike } from "../ai/planStrike";
 import { condemnedUnits } from "../ecs/retreats";
 import { availableHeroes } from "../ecs/heroes";
 import {
+  isReady,
   marchOrigin,
   musterSite,
   resolvableOrders,
 } from "../ecs/actions";
-import { grantedOrder } from "../ecs/queries";
-import type { Entity, World } from "../ecs/world";
+import type { Entity, OrderKind, World } from "../ecs/world";
 import { between, pick } from "../map/random";
+import { besiegeOrder } from "./besiegeOrder";
 import { changeBid } from "./bidDominance";
 import { endTurn } from "./endTurn";
 import { extractGold } from "./extractGold";
@@ -35,16 +37,19 @@ const orderStep = (world: World) => {
   endTurn(world);
 };
 
+const ACTION_PRIORITY: OrderKind[] = ["siege", "march", "muster"];
+
 const chooseOrder = (world: World) => {
   const tokens = resolvableOrders(world);
-  const march = tokens.find((token) =>
-    planMarch(world, token, world.locations.get(token)!),
-  );
-  const token =
-    march ??
-    tokens.find((token) => grantedOrder(world, token, "muster"));
-  if (token === undefined) return endTurn(world);
-  openOrder(world, token, march === undefined ? "muster" : "march");
+  const isWorthwhile = (token: Entity, kind: OrderKind) =>
+    isReady(world, token, kind) &&
+    (kind !== "march" ||
+      planMarch(world, token, world.locations.get(token)!));
+  for (const kind of ACTION_PRIORITY) {
+    const token = tokens.find((t) => isWorthwhile(t, kind));
+    if (token !== undefined) return openOrder(world, token, kind);
+  }
+  endTurn(world);
 };
 
 const marchStep = (world: World, origin: Entity) => {
@@ -59,6 +64,8 @@ const actionStep = (world: World) => {
     return strikeUnit(world, planStrike(world));
   if (world.retreats.length > 0)
     return chooseRetreat(world, planRetreat(world));
+  const besieged = planSiege(world);
+  if (besieged !== undefined) return besiegeOrder(world, besieged);
   const origin = marchOrigin(world);
   if (origin !== undefined) return marchStep(world, origin);
   if (musterSite(world) !== undefined)

@@ -82,4 +82,12 @@ export const HEROES: Hero[] = [
       { kind: "support", bonus: -2 },
     ],
   },
+  {
+    name: "Uther",
+    portrait: "uther",
+    orders: [
+      { kind: "march", bonus: 1 },
+      { kind: "siege", bonus: 0 },
+    ],
+  },
 ];

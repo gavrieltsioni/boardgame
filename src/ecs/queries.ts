@@ -148,6 +148,15 @@ export const grantedOrder = (
   kind: OrderKind,
 ) => orders.get(token)!.find((order) => order.kind === kind);
 
+export const unspentOrder = (
+  world: World,
+  token: Entity,
+  kind: OrderKind,
+) => {
+  const order = grantedOrder(world, token, kind);
+  return order && !world.spentOrders.has(order) ? order : undefined;
+};
+
 export const hasPlacedOrders = (world: World) =>
   activeOrders(world).some((token) => world.locations.has(token));
 

@@ -4,7 +4,11 @@ import {
   totalStrength,
   type Battle,
 } from "../ecs/battles";
-import { marchOrigin, musterSite } from "../ecs/actions";
+import {
+  marchOrigin,
+  musterSite,
+  siegeTargets,
+} from "../ecs/actions";
 import {
   activeController,
   grantedOrder,
@@ -30,10 +34,20 @@ const battleHint = (battle: Battle) => {
 
 const marchHint = (world: World) => {
   if (world.grabbed.size > 0) return attackHint(world);
+  if (siegeTargets(world).length > 0)
+    return "Grab units to march, or click a glowing order to destroy";
   const battles = pendingBattles(world);
   return battles.length > 0
     ? battles.map(battleHint).join("  |  ")
     : "Click units to grab them, Shift-click to grab one";
+};
+
+const orderHint = (world: World) => {
+  if (musterSite(world) !== undefined)
+    return "Choose a unit, or click elsewhere to cancel";
+  return siegeTargets(world).length > 0
+    ? "Click a glowing order to destroy it"
+    : "Click a glowing order to resolve it";
 };
 
 const waiting = (hint: string) => ({
@@ -110,9 +124,7 @@ export const describeTurn = (world: World) => {
     );
   if (marchOrigin(world) === undefined)
     return {
-      hint: musterSite(world) !== undefined
-        ? "Choose a unit, or click elsewhere to cancel"
-        : "Click a March or Muster order to resolve it",
+      hint: orderHint(world),
       primary: "End Turn",
       secondary: "",
     };

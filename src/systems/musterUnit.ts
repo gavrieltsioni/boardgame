@@ -4,6 +4,7 @@ import type { PieceKind, World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
 import { createUnit } from "./createUnit";
 import { skipResolvedTurns } from "./endTurn";
+import { spendOrder } from "./spendOrder";
 
 export const musterUnit = (world: World, kind: PieceKind) => {
   const { activeTeam, gold, activeOrder } = world;
@@ -21,7 +22,6 @@ export const musterUnit = (world: World, kind: PieceKind) => {
     tint: ROUTED_COLORS[activeTeam],
     arrival: unit,
   });
-  world.spentOrders.add(activeOrder);
-  world.activeOrder = undefined;
+  spendOrder(world, "muster");
   skipResolvedTurns(world);
 };

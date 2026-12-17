@@ -11,7 +11,10 @@ export const createOrderToken = (
   orders: Order[],
 ) => {
   const token = createEntity(world);
-  world.orders.set(token, orders);
+  world.orders.set(
+    token,
+    orders.map((order) => ({ ...order })),
+  );
   world.teams.set(token, team);
   return token;
 };

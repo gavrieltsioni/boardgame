@@ -3,6 +3,7 @@ import { goldAt, grantedOrder } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { endTurn } from "./endTurn";
 import { openOrder } from "./openOrder";
+import { spendOrder } from "./spendOrder";
 
 export const extractGold = (world: World) => {
   const { activeOrder, activeTeam: team } = world;
@@ -14,8 +15,7 @@ export const extractGold = (world: World) => {
   const territory = world.locations.get(token)!;
   const amount = goldAt(world, territory) + bonus;
   world.gold[team] += amount;
-  world.spentOrders.add(token);
-  world.activeOrder = undefined;
+  spendOrder(world, "extract");
   world.announcements.push({
     text: `+${amount} Gold`,
     team,

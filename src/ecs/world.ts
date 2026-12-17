@@ -40,6 +40,7 @@ export const ORDER_KINDS = [
   "muster",
   "extract",
   "support",
+  "siege",
 ] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
 
@@ -101,7 +102,7 @@ export interface World {
   gold: Record<Team, number>;
   announcements: Announcement[];
   locations: Map<Entity, Entity>;
-  spentOrders: Set<Entity>;
+  spentOrders: Set<Order>;
   activeOrder?: Entity;
   grabbed: Set<Entity>;
   marched: Set<Entity>;

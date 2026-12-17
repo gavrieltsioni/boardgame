@@ -1,6 +1,6 @@
 import type { Hero, Order, OrderKind } from "../ecs/world";
 import { capitalize } from "./capitalize";
-import { formatBonus } from "./formatBonus";
+import { formatBonus, formatModifier } from "./formatBonus";
 
 export interface Description {
   title: string;
@@ -26,13 +26,15 @@ const EFFECTS: Record<OrderKind, (order: Order) => string> = {
   support: ({ bonus }) =>
     "Units here add their strength to neighboring battles" +
     signed(bonus, "strength"),
+  siege: () => "Destroy a neighboring Extract or Muster order",
 };
 
 const describeOrder = (order: Order): Description => {
-  const { kind, bonus } = order;
+  const name = capitalize(order.kind);
+  const modifier = formatModifier(order);
   return {
-    title: `${capitalize(kind)} (${formatBonus(bonus)})`,
-    body: EFFECTS[kind](order),
+    title: modifier ? `${name} (${modifier})` : name,
+    body: EFFECTS[order.kind](order),
   };
 };
 

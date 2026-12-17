@@ -6,7 +6,7 @@ import {
 } from "../config";
 import type { Order } from "../ecs/world";
 import { addNumber } from "./addText";
-import { formatBonus } from "./formatBonus";
+import { formatModifier } from "./formatBonus";
 
 const FACE = "face";
 const GLOW = "glow";
@@ -37,8 +37,8 @@ export const createToken = (
 
 export const createOrderToken = (
   scene: Scene,
-  { kind, bonus }: Order,
-) => createToken(scene, kind, formatBonus(bonus));
+  order: Order,
+) => createToken(scene, order.kind, formatModifier(order));
 
 export const dressOrder = (
   { tweens }: Scene,

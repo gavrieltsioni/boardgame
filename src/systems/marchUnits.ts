@@ -2,16 +2,19 @@ import {
   availableTerritories,
   marchOrigin,
   resolvableOrders,
+  siegeTargets,
 } from "../ecs/actions";
 import { readyAlliesAt } from "../ecs/queries";
 import { condemnedUnits } from "../ecs/retreats";
 import type { Entity, World } from "../ecs/world";
+import { besiegeOrder } from "./besiegeOrder";
 import { resolveBattles } from "./resolveBattles";
 import {
   chooseRetreat,
   settleRetreats,
   strikeUnit,
 } from "./retreatUnits";
+import { spendOrder } from "./spendOrder";
 
 export interface BoardClick {
   target?: Entity;
@@ -54,10 +57,13 @@ export const clickBoard = (
   const clicked =
     unit === undefined ? territory : world.locations.get(unit);
   const origin = marchOrigin(world);
+  const targets = siegeTargets(world);
 
   if (condemnedUnits(world).length > 0) strikeUnit(world, unit);
   else if (world.retreats.length > 0)
     chooseRetreat(world, clicked);
+  else if (target !== undefined && targets.includes(target))
+    besiegeOrder(world, target);
   else if (origin === undefined)
     world.activeOrder = resolvableOrders(world).find(
       (order) => order === target,
@@ -76,7 +82,7 @@ const closeMarch = (world: World) => {
 export const commitMarch = (world: World) => {
   if (world.marched.size === 0) return;
   resolveBattles(world);
-  world.spentOrders.add(world.activeOrder!);
+  spendOrder(world, "march");
   closeMarch(world);
   settleRetreats(world);
 };

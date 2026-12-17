@@ -1,7 +1,9 @@
 import { availableHeroes } from "../ecs/heroes";
+import { isStanding } from "../ecs/control";
 import { resolvableOrders } from "../ecs/actions";
 import type { World } from "../ecs/world";
 import { clearBids, resolveBids } from "./bidDominance";
+import { routFallenTeams } from "./knockOutTeams";
 import { returnOrders } from "./returnOrders";
 
 const finishPlanning = (world: World) => {
@@ -17,6 +19,7 @@ const finishRound = (world: World) => {
   returnOrders(world);
   clearBids(world);
   world.routed.clear();
+  routFallenTeams(world);
   world.round++;
   world.phase = "refresh";
 };
@@ -50,10 +53,11 @@ const mustConfirmBids = ({ phase, controllers, activeTeam }: World) =>
   phase === "reveal" && controllers[activeTeam] === "human";
 
 const hasDecision = (world: World) =>
-  world.phase === "order" ||
-  mustConfirmBids(world) ||
-  resolvableOrders(world).length > 0 ||
-  availableHeroes(world).length > 0;
+  isStanding(world, world.activeTeam) &&
+  (world.phase === "order" ||
+    mustConfirmBids(world) ||
+    resolvableOrders(world).length > 0 ||
+    availableHeroes(world).length > 0);
 
 export const skipResolvedTurns = (world: World) => {
   while (!hasDecision(world)) passTurn(world);

@@ -1,8 +1,5 @@
-import {
-  FINAL_ROUND,
-  PLAYER_TEAM,
-  VICTORY_POINTS_TO_WIN,
-} from "../config";
+import { PLAYER_TEAM } from "../config";
+import { hasCastle, winningTeam } from "./control";
 import {
   TEAMS,
   type Controller,
@@ -69,48 +66,8 @@ export const readyAlliesAt = (world: World, territory: Entity) =>
 export const isRetreating = ({ retreats }: World, unit: Entity) =>
   retreats.some(({ units }) => units.includes(unit));
 
-const occupyingTeam = (world: World, territory: Entity) => {
-  const settled = unitsAt(world, territory).find(
-    (unit) =>
-      !world.marched.has(unit) && !isRetreating(world, unit),
-  );
-  return settled === undefined ? undefined : world.teams.get(settled);
-};
-
 export const homeTeam = ({ teams }: World, territory: Entity) =>
   teams.get(territory);
-
-export const territoryTeam = (world: World, territory: Entity) =>
-  homeTeam(world, territory) ?? occupyingTeam(world, territory);
-
-const controllingTeam = (world: World, territory: Entity) =>
-  occupyingTeam(world, territory) ?? homeTeam(world, territory);
-
-export const hasCastle = (world: World, territory: Entity) =>
-  homeTeam(world, territory) !== undefined ||
-  world.castles.has(territory);
-
-export const victoryPoints = (world: World, team: Team) =>
-  [...world.territories.keys()].filter(
-    (territory) =>
-      hasCastle(world, territory) &&
-      controllingTeam(world, territory) === team,
-  ).length;
-
-const leadingTeam = (world: World) =>
-  world.dominance.reduce((leader, team) =>
-    victoryPoints(world, team) > victoryPoints(world, leader)
-      ? team
-      : leader,
-  );
-
-export const winningTeam = (world: World) =>
-  world.round > FINAL_ROUND
-    ? leadingTeam(world)
-    : TEAMS.find(
-        (team) =>
-          victoryPoints(world, team) >= VICTORY_POINTS_TO_WIN,
-      );
 
 export const goldAt = (world: World, territory: Entity) =>
   world.goldDeposits.get(territory) ?? 0;

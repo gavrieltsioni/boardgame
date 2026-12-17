@@ -1,4 +1,4 @@
-import { winningTeam } from "../ecs/queries";
+import { winningTeam } from "../ecs/control";
 import type { World } from "../ecs/world";
 import { turnAnnouncement } from "./describeTurn";
 

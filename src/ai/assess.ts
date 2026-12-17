@@ -1,10 +1,10 @@
-import { RESOURCE_VALUE } from "../config";
+import { AI_WEIGHTS, RESOURCE_VALUE } from "../config";
 import { totalStrength } from "../ecs/battles";
+import { hasCastle, standingHomeTeam } from "../ecs/control";
 import {
   alliesAt,
   enemiesAt,
   goldAt,
-  hasCastle,
   homeTeam,
 } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
@@ -33,8 +33,10 @@ const isSafeHome = (world: World, territory: Entity) =>
 export const territoryValue = (world: World, territory: Entity) => {
   if (isSafeHome(world, territory)) return 0;
   const { castle, gold } = RESOURCE_VALUE;
+  const isHome = standingHomeTeam(world, territory) !== undefined;
   return (
     (hasCastle(world, territory) ? castle : 0) +
+    (isHome ? AI_WEIGHTS.home : 0) +
     goldAt(world, territory) * gold
   );
 };

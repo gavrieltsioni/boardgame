@@ -1,10 +1,10 @@
 import { AI_WEIGHTS } from "../config";
 import { siegeTargets } from "../ecs/actions";
+import { hasCastle } from "../ecs/control";
 import {
   enemiesAt,
   goldAt,
   grantedOrder,
-  hasCastle,
   readyAlliesAt,
 } from "../ecs/queries";
 import { siegeableOrder } from "../ecs/sieges";

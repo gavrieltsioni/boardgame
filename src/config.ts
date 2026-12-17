@@ -16,7 +16,6 @@ export const RIVAL_CONTROLLERS: Record<GameMode, Controller> = {
   ai: "computer",
   online: "remote",
 };
-
 export const COMPUTER_STEP_DELAY: Record<Phase, number> = {
   refresh: 450,
   order: 300,
@@ -38,6 +37,7 @@ export const AI_WEIGHTS = {
   muster: 2,
   support: 1,
   siege: 1,
+  home: 4,
 };
 
 export const MAP = {

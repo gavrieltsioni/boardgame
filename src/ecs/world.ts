@@ -107,6 +107,7 @@ export interface World {
   grabbed: Set<Entity>;
   marched: Set<Entity>;
   routed: Set<Entity>;
+  fallen: Set<Team>;
   retreats: Retreat[];
 }
 
@@ -143,6 +144,7 @@ export const createWorld = (): World => ({
   grabbed: new Set(),
   marched: new Set(),
   routed: new Set(),
+  fallen: new Set(),
   retreats: [],
 });
 

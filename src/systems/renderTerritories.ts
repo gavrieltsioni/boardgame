@@ -4,7 +4,7 @@ import {
   CONTROLLED_COLORS,
   TERRITORY_COLOR,
 } from "../config";
-import { territoryTeam } from "../ecs/queries";
+import { territoryTeam } from "../ecs/control";
 import type { World } from "../ecs/world";
 import { drawOutline } from "../graphics/drawOutline";
 

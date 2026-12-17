@@ -5,14 +5,13 @@ import {
 } from "../config";
 import { marchOrigin } from "../ecs/actions";
 import { teamPhase } from "../ecs/heroes";
+import { victoryPoints, winningTeam } from "../ecs/control";
 import {
   activeController,
   rivalTeams,
-  victoryPoints,
   viewingTeam,
-  winningTeam,
 } from "../ecs/queries";
-import type { World } from "../ecs/world";
+import type { Team, World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
 import {
   describeDominance,
@@ -29,6 +28,8 @@ const PHASE_LABELS = {
   extract: "action",
   refresh: "refresh",
 };
+
+const FALLEN_ALPHA = 0.3;
 
 const isDominanceSettled = ({ round, phase }: World) =>
   round > 1 || phase !== "order";
@@ -75,18 +76,22 @@ export const renderHud = (world: World, hud: Hud) => {
     `Victory Points ${points}/${VICTORY_POINTS_TO_WIN}`,
   );
   hud.resources.gold.setText(`Gold ${gold[viewer]}`);
+  const presence = (team: Team) =>
+    world.fallen.has(team) ? FALLEN_ALPHA : 1;
   rivalTeams(world).forEach((team, rival) => {
     const { disc, name, castle, gold: coins } = hud.rivals[rival];
-    disc.setFillStyle(TEAM_COLORS[team]);
-    name.setText(capitalize(team));
+    disc.setFillStyle(TEAM_COLORS[team]).setAlpha(presence(team));
+    name.setText(capitalize(team)).setAlpha(presence(team));
     castle.setText(`${victoryPoints(world, team)}`);
     coins.setText(`${gold[team]}`);
   });
   const standings = describeDominance(world);
   world.dominance.forEach((team, rank) =>
-    explain(hud.dominance[rank], standings).setFillStyle(
-      isDominanceSettled(world) ? TEAM_COLORS[team] : PANEL_COLOR,
-    ),
+    explain(hud.dominance[rank], standings)
+      .setAlpha(presence(team))
+      .setFillStyle(
+        isDominanceSettled(world) ? TEAM_COLORS[team] : PANEL_COLOR,
+      ),
   );
   const turn = world.dominance.indexOf(activeTeam);
   hud.turnGlow.setX(hud.dominance[turn].x);

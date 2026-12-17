@@ -1,5 +1,6 @@
 import { FINAL_ROUND } from "../config";
 import { HERO_ROUNDS, HEROES } from "../heroes";
+import { isStanding } from "./control";
 import { isPlanning } from "./queries";
 import { TEAMS, type Phase, type Team, type World } from "./world";
 
@@ -13,7 +14,10 @@ export const availableHeroes = (world: World) =>
   world.phase === "refresh" ? heroChoices(world) : [];
 
 const teamsYetToRefresh = (world: World) => {
-  const { phase, dominance, activeTeam } = world;
+  const { phase, activeTeam } = world;
+  const dominance = world.dominance.filter(
+    (team) => isStanding(world, team) || team === activeTeam,
+  );
   const turn = dominance.indexOf(activeTeam);
   if (phase === "refresh") return dominance.slice(turn);
   return phase === "order" ? dominance.slice(turn + 1) : [];

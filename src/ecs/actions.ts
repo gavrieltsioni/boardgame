@@ -1,9 +1,9 @@
 import { PIECE_COST } from "../config";
+import { hasCastle } from "./control";
 import {
   activeOrders,
   goldAt,
   grantedOrder,
-  hasCastle,
   isSecured,
   orderableTerritories,
   readyAlliesAt,

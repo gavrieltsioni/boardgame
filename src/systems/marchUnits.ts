@@ -8,6 +8,7 @@ import { readyAlliesAt } from "../ecs/queries";
 import { condemnedUnits } from "../ecs/retreats";
 import type { Entity, World } from "../ecs/world";
 import { besiegeOrder } from "./besiegeOrder";
+import { knockOutTeams } from "./knockOutTeams";
 import { resolveBattles } from "./resolveBattles";
 import {
   chooseRetreat,
@@ -84,6 +85,7 @@ export const commitMarch = (world: World) => {
   resolveBattles(world);
   spendOrder(world, "march");
   closeMarch(world);
+  knockOutTeams(world);
   settleRetreats(world);
 };
 

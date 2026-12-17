@@ -2,14 +2,14 @@ import type { GameObjects, Scene } from "phaser";
 import { HERO_CARD } from "../config";
 import type { Hero, OrderKind } from "../ecs/world";
 import { addText } from "./addText";
-import { createOrderToken } from "./orderToken";
+import { createOrderToken, createToken } from "./orderToken";
 
 const BOX = "box";
 const ACTION_KINDS: OrderKind[] = ["march", "muster", "extract"];
 
 export const createHeroCard = (
   scene: Scene,
-  { name, portrait, orders }: Hero,
+  { name, portrait, orders, swords }: Hero,
 ) => {
   const { width, height, portraitSize, iconSize, gap } = HERO_CARD;
 
@@ -24,9 +24,12 @@ export const createHeroCard = (
     .setColor("#2f2a25")
     .setStroke("#f6ecd2", 4)
     .setResolution(2);
-  const icons = orders.map((order, index) => {
-    const offset = index - (orders.length - 1) / 2;
-    const token = createOrderToken(scene, order);
+  const tokens = orders.map((order) =>
+    createOrderToken(scene, order),
+  );
+  if (swords) tokens.push(createToken(scene, "sword", `${swords}`));
+  const icons = tokens.map((token, index) => {
+    const offset = index - (tokens.length - 1) / 2;
     return token
       .setPosition(offset * (iconSize + gap), 41)
       .setScale(iconSize / token.width);

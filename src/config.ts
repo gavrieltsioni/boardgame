@@ -128,6 +128,12 @@ export const GRABBED_PIECE_SIZE = 50;
 export const GRABBED_PIECE_OFFSET = 12;
 export const ROUTED_ALPHA = 0.65;
 export const ROUTED_OFFSET = 30;
+export const CONDEMNED = {
+  spacing: 46,
+  drop: 44,
+  swordDrop: 38,
+  swordSize: 30,
+};
 export const INVADER_DISTANCE = 46;
 export const PLACED_ORDER_SIZE = 34;
 export const ORDER_SWELL = { scale: 1.2, duration: 600, glow: 1.6 };

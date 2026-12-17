@@ -11,9 +11,10 @@ import { formatBonus } from "./formatBonus";
 const FACE = "face";
 const GLOW = "glow";
 
-export const createOrderToken = (
+export const createToken = (
   scene: Scene,
-  { kind, bonus }: Order,
+  image: string,
+  text = "",
 ) => {
   const size = SHELVED_ORDER_SIZE;
   const glowSize = size * ORDER_SWELL.glow;
@@ -21,18 +22,23 @@ export const createOrderToken = (
     .image(0, 0, GLOW)
     .setDisplaySize(glowSize, glowSize)
     .setName(GLOW);
-  const icon = scene.add.image(0, 0, kind).setDisplaySize(size, size);
-  const label = addNumber(scene, 0, 25, 28).setText(
-    formatBonus(bonus),
-  );
+  const icon = scene.add
+    .image(0, 0, image)
+    .setDisplaySize(size, size);
+  const label = addNumber(scene, 0, 25, 28).setText(text);
   const face = scene.add
     .container(0, 0, [glow.setVisible(false), icon, label])
     .setName(FACE);
   return scene.add
     .container(0, 0, [face])
     .setSize(size, size)
-    .setName(kind);
+    .setName(image);
 };
+
+export const createOrderToken = (
+  scene: Scene,
+  { kind, bonus }: Order,
+) => createToken(scene, kind, formatBonus(bonus));
 
 export const dressOrder = (
   { tweens }: Scene,

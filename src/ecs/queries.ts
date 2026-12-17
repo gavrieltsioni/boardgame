@@ -53,7 +53,7 @@ export const readyAlliesAt = (world: World, territory: Entity) =>
   );
 
 export const isRetreating = ({ retreats }: World, unit: Entity) =>
-  retreats.some((units) => units.includes(unit));
+  retreats.some(({ units }) => units.includes(unit));
 
 const occupyingTeam = (world: World, territory: Entity) => {
   const settled = unitsAt(world, territory).find(

@@ -10,7 +10,7 @@ import {
   grantedOrder,
   hasPlacedOrders,
 } from "../ecs/queries";
-import { retreatingTeam } from "../ecs/retreats";
+import { condemnedUnits, retreatingTeam } from "../ecs/retreats";
 import { TEAMS, type Phase, type World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
 import { formatBonus } from "../graphics/formatBonus";
@@ -97,6 +97,8 @@ export const describeTurn = (world: World) => {
     return waiting(
       "Recruit a hero to join you for the rest of the game",
     );
+  if (condemnedUnits(world).length > 0)
+    return waiting("Choose a unit to destroy");
   const loser = retreatingTeam(world);
   if (loser)
     return waiting(

@@ -4,9 +4,14 @@ import {
   resolvableOrders,
 } from "../ecs/actions";
 import { readyAlliesAt } from "../ecs/queries";
+import { condemnedUnits } from "../ecs/retreats";
 import type { Entity, World } from "../ecs/world";
 import { resolveBattles } from "./resolveBattles";
-import { chooseRetreat, settleRetreats } from "./retreatUnits";
+import {
+  chooseRetreat,
+  settleRetreats,
+  strikeUnit,
+} from "./retreatUnits";
 
 export interface BoardClick {
   target?: Entity;
@@ -49,7 +54,9 @@ export const clickBoard = (
     unit === undefined ? territory : world.locations.get(unit);
   const origin = marchOrigin(world);
 
-  if (world.retreats.length > 0) chooseRetreat(world, clicked);
+  if (condemnedUnits(world).length > 0) strikeUnit(world, unit);
+  else if (world.retreats.length > 0)
+    chooseRetreat(world, clicked);
   else if (origin === undefined)
     world.activeOrder = resolvableOrders(world).find(
       (order) => order === target,

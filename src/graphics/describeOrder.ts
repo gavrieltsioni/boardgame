@@ -35,15 +35,18 @@ const describeOrder = (order: Order): Description => {
   };
 };
 
-const describeHero = ({ name, orders }: Hero): Description => ({
-  title: name,
-  body: orders
-    .map(
-      (order) =>
-        `${capitalize(order.kind)}: ${EFFECTS[order.kind](order)}`,
-    )
-    .join("\n"),
-});
+const describeSwords = (swords: number) =>
+  `Sword: Destroys ${swords} losing unit${swords > 1 ? "s" : ""} ` +
+  "when helping to win a battle";
+
+const describeHero = ({ name, orders, swords }: Hero) => {
+  const effects = orders.map(
+    (order) =>
+      `${capitalize(order.kind)}: ${EFFECTS[order.kind](order)}`,
+  );
+  if (swords) effects.push(describeSwords(swords));
+  return { title: name, body: effects.join("\n") };
+};
 
 export const describeToken = (orders: Order[], hero?: Hero) =>
   hero ? describeHero(hero) : describeOrder(orders[0]);

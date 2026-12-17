@@ -2,6 +2,8 @@ import { planMarch } from "../ai/planMarch";
 import { planOrder } from "../ai/planOrder";
 import { bestRecruit } from "../ai/planMuster";
 import { planRetreat } from "../ai/planRetreat";
+import { planStrike } from "../ai/planStrike";
+import { condemnedUnits } from "../ecs/retreats";
 import { availableHeroes } from "../ecs/heroes";
 import {
   marchOrigin,
@@ -20,7 +22,7 @@ import { openOrder } from "./openOrder";
 import { placeOrder } from "./placeOrder";
 import { presentToken } from "./presentToken";
 import { recruitHero } from "./recruitHero";
-import { chooseRetreat } from "./retreatUnits";
+import { chooseRetreat, strikeUnit } from "./retreatUnits";
 
 const finishOrders = (world: World) => {
   const gold = world.gold[world.activeTeam];
@@ -55,6 +57,8 @@ const marchStep = (world: World, origin: Entity) => {
 };
 
 const actionStep = (world: World) => {
+  if (condemnedUnits(world).length > 0)
+    return strikeUnit(world, planStrike(world));
   if (world.retreats.length > 0)
     return chooseRetreat(world, planRetreat(world));
   const origin = marchOrigin(world);

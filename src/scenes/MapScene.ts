@@ -36,6 +36,7 @@ import { renderPieces } from "../systems/renderPieces";
 import { renderResources } from "../systems/renderResources";
 import { renderRivalHeroes } from "../systems/renderRivalHeroes";
 import { renderRoundTrack } from "../systems/renderRoundTrack";
+import { renderSwords } from "../systems/renderSwords";
 import { renderTerritories } from "../systems/renderTerritories";
 import { setUpGame } from "../systems/setUpGame";
 import { handleHover } from "./handleHover";
@@ -50,12 +51,13 @@ export class MapScene extends Scene {
   private readonly world = createWorld();
   private readonly sprites: Sprites = new Map();
   private readonly shadows: Sprites = new Map();
+  private readonly swords: Sprites = new Map();
   private awaitsPlayer = false;
 
   preload() {
     const folders = {
       pieces: PIECE_KINDS,
-      orders: ORDER_KINDS,
+      orders: [...ORDER_KINDS, "sword"],
       resources: [...RESOURCE_KINDS, "home-castle"],
       effects: ["glow"],
       heroes: HEROES.map(({ portrait }) => portrait),
@@ -109,6 +111,7 @@ export class MapScene extends Scene {
       renderPieces(this.world, this, this.sprites);
       renderRivalHeroes(this.world, this, this.shadows);
       renderOrders(this.world, this, this.sprites);
+      renderSwords(this.world, this, this.swords);
       renderMusterMenu(this.world, menu, this.sprites);
       renderBidResults(this.world, results);
       renderHeroPicker(this.world, picker);

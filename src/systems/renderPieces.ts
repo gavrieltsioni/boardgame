@@ -12,13 +12,16 @@ import {
 import { pendingBattles } from "../ecs/battles";
 import { marchOrigin } from "../ecs/actions";
 import { isRetreating } from "../ecs/queries";
+import { condemnedUnits } from "../ecs/retreats";
 import type { Entity, World } from "../ecs/world";
+import { condemnedSpot } from "../graphics/condemnedSpot";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import { createUnitToken, dressUnit } from "../graphics/unitToken";
 import { distance, lerp, type Point } from "../map/geometry";
 
 const stackUnits = (world: World) => {
   const { pieces, teams, locations, grabbed, routed } = world;
+  const condemned = condemnedUnits(world);
   const units = [...pieces.keys()].sort(
     (a, b) => Number(grabbed.has(a)) - Number(grabbed.has(b)),
   );
@@ -29,6 +32,7 @@ const stackUnits = (world: World) => {
       pieces.get(unit),
       grabbed.has(unit),
       routed.has(unit),
+      condemned.indexOf(unit),
     ].join(),
   ).values();
 };
@@ -53,6 +57,8 @@ const removeDestroyed = (
 };
 
 const unitPlacement = (world: World, unit: Entity) => {
+  if (condemnedUnits(world).includes(unit))
+    return { ...condemnedSpot(world, unit), size: PIECE_SIZE };
   const kind = world.pieces.get(unit)!;
   const territory = world.locations.get(unit)!;
   const base = world.spots.get(territory)![kind];

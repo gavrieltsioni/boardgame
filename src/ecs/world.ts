@@ -45,6 +45,7 @@ export interface Hero {
   name: string;
   portrait: string;
   orders: Order[];
+  swords?: number;
 }
 
 export const RESOURCE_KINDS = ["castle", "gold"] as const;
@@ -63,6 +64,11 @@ export interface Announcement {
   arrival?: Entity;
   isTurn?: boolean;
   isBrief?: boolean;
+}
+
+export interface Retreat {
+  units: Entity[];
+  swords: number;
 }
 
 export interface World {
@@ -91,7 +97,7 @@ export interface World {
   grabbed: Set<Entity>;
   marched: Set<Entity>;
   routed: Set<Entity>;
-  retreats: Entity[][];
+  retreats: Retreat[];
 }
 
 export const perTeam = <T>(create: (team: Team) => T) =>

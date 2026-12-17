@@ -16,6 +16,7 @@ import { endTurn } from "./endTurn";
 import { extractGold } from "./extractGold";
 import { commitMarch, marchGrabbed } from "./marchUnits";
 import { musterUnit } from "./musterUnit";
+import { openOrder } from "./openOrder";
 import { placeOrder } from "./placeOrder";
 import { recruitHero } from "./recruitHero";
 import { chooseRetreat } from "./retreatUnits";
@@ -32,7 +33,7 @@ const orderStep = (world: World) => {
   else finishOrders(world);
 };
 
-const openOrder = (world: World) => {
+const chooseOrder = (world: World) => {
   const tokens = resolvableOrders(world);
   const march = tokens.find((token) =>
     planMarch(world, token, world.locations.get(token)!),
@@ -41,9 +42,7 @@ const openOrder = (world: World) => {
     march ??
     tokens.find((token) => grantedOrder(world, token, "muster"));
   if (token === undefined) return endTurn(world);
-  const text = march === undefined ? "Muster" : "March";
-  world.activeOrder = token;
-  world.announcements.push({ at: token, text });
+  openOrder(world, token, march === undefined ? "muster" : "march");
 };
 
 const marchStep = (world: World, origin: Entity) => {
@@ -63,7 +62,7 @@ const actionStep = (world: World) => {
       world,
       bestRecruit(world, world.activeOrder!)!,
     );
-  openOrder(world);
+  chooseOrder(world);
 };
 
 const refreshStep = (world: World) =>

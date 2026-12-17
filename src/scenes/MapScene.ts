@@ -14,18 +14,18 @@ import {
   RESOURCE_KINDS,
 } from "../ecs/world";
 import type { Sprites } from "../graphics/glideSprite";
+import { createBanner } from "../graphics/banner";
 import { createBidResults } from "../graphics/bidResults";
 import { createHeroPicker } from "../graphics/heroPicker";
 import { createHud } from "../graphics/hud";
 import { createMusterMenu } from "../graphics/musterMenu";
 import { createRoundTrack } from "../graphics/roundTrack";
-import { createTurnBanner } from "../graphics/turnBanner";
 import { announceTurn } from "../systems/announceTurn";
 import { endTurn } from "../systems/endTurn";
 import { musterUnit } from "../systems/musterUnit";
+import { playAnnouncements } from "../systems/playAnnouncements";
 import { playComputerStep } from "../systems/playComputerStep";
 import { recruitHero } from "../systems/recruitHero";
-import { renderAnnouncements } from "../systems/renderAnnouncements";
 import { renderBidResults } from "../systems/renderBidResults";
 import { renderHeroPicker } from "../systems/renderHeroPicker";
 import { renderHighlights } from "../systems/renderHighlights";
@@ -89,7 +89,7 @@ export class MapScene extends Scene {
       refresh();
     });
 
-    const banner = createTurnBanner(this);
+    const banner = createBanner(this);
 
     const takeTurn = () => {
       const controller = activeController(this.world);
@@ -113,9 +113,15 @@ export class MapScene extends Scene {
       renderHeroPicker(this.world, picker);
       renderRoundTrack(this.world, this, track);
       renderHud(this.world, hud);
-      renderAnnouncements(this.world, this, this.sprites);
       this.children.queueDepthSort();
-      announceTurn(this.world, this, banner, takeTurn);
+      announceTurn(this.world);
+      playAnnouncements(
+        this.world,
+        this,
+        banner,
+        this.sprites,
+        hud,
+      ).then(takeTurn);
     };
     handleInput(this, this.world, hud, refresh);
     handleHover(this, this.world);

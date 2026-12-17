@@ -22,8 +22,8 @@ export const COMPUTER_STEP_DELAY: Record<Phase, number> = {
   refresh: 450,
   order: 450,
   reveal: 450,
-  action: 1100,
-  extract: 900,
+  action: 800,
+  extract: 600,
 };
 export const RESOURCE_VALUE: Record<ResourceKind, number> = {
   castle: 3,
@@ -77,11 +77,14 @@ export const HERO_PICKER = {
   scale: 1.4,
 };
 export const BID_RESULTS = { width: 380, height: 370, rowHeight: 50 };
-export const TURN_BANNER = {
+export const BANNER = {
   height: 130,
   fontSize: 64,
-  fade: 250,
-  hold: 900,
+  iconSize: 100,
+  landingSize: 40,
+  fade: 200,
+  hold: 850,
+  flight: 600,
 };
 export const SCREEN = {
   width: ROUND_TRACK.width + MAP.width + SIDEBAR.width,
@@ -152,7 +155,6 @@ export const MUSTER_MENU = {
 export const HOME_CASTLE_SIZE = 60;
 export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
-export const ANNOUNCEMENT_DURATION = 1600;
 
 export const PIECE_STRENGTH: Record<PieceKind, Strength> = {
   footman: { attack: 1, defense: 1 },

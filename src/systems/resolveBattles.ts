@@ -17,12 +17,12 @@ export const resolveBattles = (world: World) => {
     const [winners, losers] = attackerWins(battle)
       ? [attackers, defenders]
       : [defenders, attackers];
-    const winner = capitalize(world.teams.get(winners[0])!);
+    const winner = world.teams.get(winners[0])!;
     defeat(world, losers);
     removeOrphanedOrders(world, territory);
     world.announcements.push({
-      at: territory,
-      text: `${winner} Wins!`,
+      text: `${capitalize(winner)} Wins!`,
+      team: winner,
     });
   }
 };

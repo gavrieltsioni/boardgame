@@ -40,7 +40,9 @@ export const renderOrders = (
   };
   const rivals = rivalTeams(world);
   const ready =
-    world.activeOrder === undefined ? resolvableOrders(world) : [];
+    world.phase === "order" || world.activeOrder === undefined
+      ? resolvableOrders(world)
+      : [world.activeOrder];
   const slotsTaken = perTeam(() => 0);
   for (const [order, granted] of orders) {
     const team = teams.get(order)!;

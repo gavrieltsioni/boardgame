@@ -80,7 +80,7 @@ export const describeTurn = (world: World) => {
     return waiting("The bids are in");
   if (world.phase === "refresh")
     return waiting(
-      "Choose a hero to join you for the rest of the game",
+      "Recruit a hero to join you for the rest of the game",
     );
   const loser = retreatingTeam(world);
   if (loser)

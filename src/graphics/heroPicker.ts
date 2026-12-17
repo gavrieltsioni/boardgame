@@ -22,7 +22,7 @@ export const createHeroPicker = (
   const picker = addPopup(
     scene,
     HERO_PICKER,
-    "Choose a Hero",
+    "Recruit a Hero",
     cards.map(({ card }) => card),
   );
   return { picker, cards };

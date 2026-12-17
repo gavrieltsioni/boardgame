@@ -11,7 +11,7 @@ import {
   hasPlacedOrders,
 } from "../ecs/queries";
 import { retreatingTeam } from "../ecs/retreats";
-import type { World } from "../ecs/world";
+import { TEAMS, type World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
 import { formatBonus } from "../graphics/formatBonus";
 
@@ -46,6 +46,17 @@ const waitingHints = {
   computer: "The computer is making its move",
   remote: "Online play is not available yet",
 };
+
+const isOnlyHuman = ({ controllers, activeTeam }: World) =>
+  TEAMS.every(
+    (team) =>
+      (controllers[team] === "human") === (team === activeTeam),
+  );
+
+export const turnTitle = (world: World) =>
+  isOnlyHuman(world)
+    ? "Your Turn"
+    : `${capitalize(world.activeTeam)} Player's Turn`;
 
 export const describeTurn = (world: World) => {
   const controller = activeController(world);

@@ -2,6 +2,7 @@ import type {
   Controller,
   GameMode,
   Order,
+  Phase,
   PieceKind,
   ResourceKind,
   Strength,
@@ -17,7 +18,12 @@ export const RIVAL_CONTROLLERS: Record<GameMode, Controller> = {
   online: "remote",
 };
 
-export const COMPUTER_STEP_DELAY = 450;
+export const COMPUTER_STEP_DELAY: Record<Phase, number> = {
+  refresh: 450,
+  order: 450,
+  reveal: 450,
+  action: 1100,
+};
 export const RESOURCE_VALUE: Record<ResourceKind, number> = {
   castle: 3,
   gold: 1,
@@ -69,6 +75,12 @@ export const HERO_PICKER = {
   scale: 1.4,
 };
 export const BID_RESULTS = { width: 380, height: 370, rowHeight: 50 };
+export const TURN_BANNER = {
+  height: 130,
+  fontSize: 64,
+  fade: 250,
+  hold: 900,
+};
 export const SCREEN = {
   width: ROUND_TRACK.width + MAP.width + SIDEBAR.width,
   height: BANNER_HEIGHT + MAP.height + SHELF_HEIGHT,
@@ -106,7 +118,7 @@ export const GRABBED_PIECE_OFFSET = 12;
 export const ROUTED_OFFSET = 30;
 export const INVADER_DISTANCE = 46;
 export const PLACED_ORDER_SIZE = 34;
-export const READY_ORDER_SCALE = 1.25;
+export const ORDER_SWELL = { scale: 1.2, duration: 600, glow: 1.6 };
 export const SHELVED_ORDER_SIZE = 60;
 export const SPENT_ORDER_ALPHA = 0.35;
 export const HERO_CARD = {

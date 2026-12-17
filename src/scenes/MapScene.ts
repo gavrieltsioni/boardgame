@@ -19,6 +19,8 @@ import { createHeroPicker } from "../graphics/heroPicker";
 import { createHud } from "../graphics/hud";
 import { createMusterMenu } from "../graphics/musterMenu";
 import { createRoundTrack } from "../graphics/roundTrack";
+import { createTurnBanner } from "../graphics/turnBanner";
+import { announceTurn } from "../systems/announceTurn";
 import { endTurn } from "../systems/endTurn";
 import { musterUnit } from "../systems/musterUnit";
 import { playComputerStep } from "../systems/playComputerStep";
@@ -54,6 +56,7 @@ export class MapScene extends Scene {
       pieces: PIECE_KINDS,
       orders: ORDER_KINDS,
       resources: [...RESOURCE_KINDS, "home-castle"],
+      effects: ["glow"],
       heroes: HEROES.map(({ portrait }) => portrait),
     };
     for (const [folder, kinds] of Object.entries(folders))
@@ -86,6 +89,19 @@ export class MapScene extends Scene {
       refresh();
     });
 
+    const banner = createTurnBanner(this);
+
+    const takeTurn = () => {
+      const controller = activeController(this.world);
+      this.input.enabled = controller === "human";
+      if (controller !== "computer") return;
+      const delay = COMPUTER_STEP_DELAY[this.world.phase];
+      this.time.delayedCall(delay, () => {
+        playComputerStep(this.world);
+        refresh();
+      });
+    };
+
     const refresh = () => {
       renderTerritories(this.world, land);
       renderHighlights(this.world, highlights);
@@ -99,13 +115,7 @@ export class MapScene extends Scene {
       renderHud(this.world, hud);
       renderAnnouncements(this.world, this);
       this.children.queueDepthSort();
-      const controller = activeController(this.world);
-      this.input.enabled = controller === "human";
-      if (controller === "computer")
-        this.time.delayedCall(COMPUTER_STEP_DELAY, () => {
-          playComputerStep(this.world);
-          refresh();
-        });
+      announceTurn(this.world, this, banner, takeTurn);
     };
     handleInput(this, this.world, hud, refresh);
     handleHover(this, this.world);

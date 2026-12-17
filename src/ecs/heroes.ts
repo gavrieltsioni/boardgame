@@ -1,5 +1,5 @@
 import { HERO_ROUNDS, HEROES } from "../heroes";
-import type { Team, World } from "./world";
+import { TEAMS, type Phase, type Team, type World } from "./world";
 
 const teamHeroes = ({ heroes, teams }: World, team: Team) =>
   [...heroes]
@@ -25,9 +25,16 @@ const teamsYetToRefresh = (world: World) => {
   return phase === "order" ? dominance.slice(turn + 1) : [];
 };
 
-export const markedRound = (world: World) => {
-  const isChoosing = teamsYetToRefresh(world).some(
-    (team) => heroChoices(world, team).length > 0,
-  );
-  return isChoosing ? world.round - 1 : world.round;
+export const teamPhase = (world: World, team: Team): Phase => {
+  const { phase } = world;
+  if (phase === "reveal" || phase === "action") return phase;
+  return teamsYetToRefresh(world).includes(team) &&
+    heroChoices(world, team).length > 0
+    ? "refresh"
+    : "order";
 };
+
+export const markedRound = (world: World) =>
+  TEAMS.some((team) => teamPhase(world, team) === "refresh")
+    ? world.round - 1
+    : world.round;

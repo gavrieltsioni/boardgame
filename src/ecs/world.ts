@@ -60,6 +60,7 @@ export interface World {
   round: number;
   phase: Phase;
   activeTeam: Team;
+  announcedTeam?: Team;
   controllers: Record<Team, Controller>;
   dominance: Team[];
   bids: Record<Team, number>;

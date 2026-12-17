@@ -1,10 +1,11 @@
 import type { GameObjects, Scene } from "phaser";
-import { HERO_CARD, SPENT_ORDER_ALPHA } from "../config";
-import type { Hero } from "../ecs/world";
+import { HERO_CARD } from "../config";
+import type { Hero, OrderKind } from "../ecs/world";
 import { addText } from "./addText";
 import { createOrderToken } from "./orderToken";
 
 const BOX = "box";
+const ACTION_KINDS: OrderKind[] = ["march", "muster"];
 
 export const createHeroCard = (
   scene: Scene,
@@ -41,10 +42,7 @@ export const showCardBox = (
   visible: boolean,
 ) => card.getByName<GameObjects.Rectangle>(BOX).setVisible(visible);
 
-export const fadeSpentMarch = (
-  card: GameObjects.Container,
-  spent: boolean,
-) => {
-  const march = card.getByName<GameObjects.Container>("march");
-  march?.setAlpha(spent ? SPENT_ORDER_ALPHA : 1);
-};
+export const actionTokens = (card: GameObjects.Container) =>
+  ACTION_KINDS.map((kind) =>
+    card.getByName<GameObjects.Container>(kind),
+  ).filter((token) => token !== null);

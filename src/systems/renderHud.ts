@@ -1,5 +1,6 @@
 import { TEAM_COLORS, VICTORY_POINTS_TO_WIN } from "../config";
 import { marchOrigin } from "../ecs/actions";
+import { teamPhase } from "../ecs/heroes";
 import {
   activeController,
   rivalTeams,
@@ -10,7 +11,7 @@ import {
 import type { World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
 import type { Hud } from "../graphics/hud";
-import { describeTurn } from "./describeTurn";
+import { describeTurn, turnTitle } from "./describeTurn";
 
 const PHASE_LABELS = {
   order: "order",
@@ -41,15 +42,21 @@ const renderVictory = (world: World, { victory }: Hud) => {
 };
 
 export const renderHud = (world: World, hud: Hud) => {
-  const { phase, activeTeam, gold, marched } = world;
+  const { activeTeam, gold, marched } = world;
   const { hint, primary, secondary } = describeTurn(world);
   const unmoved =
     marchOrigin(world) !== undefined && marched.size === 0;
-  hud.badge.disc.setFillStyle(TEAM_COLORS[activeTeam]);
-  hud.badge.name.setText(`${capitalize(activeTeam)} Team's Turn`);
+  const viewer = viewingTeam(world);
+  const phase = teamPhase(world, viewer);
+  const isActing = phase === "action";
+  hud.badge.disc.setFillStyle(
+    TEAM_COLORS[isActing ? activeTeam : viewer],
+  );
+  hud.badge.name.setText(
+    isActing ? turnTitle(world) : `${capitalize(viewer)} Team`,
+  );
   for (const [label, text] of Object.entries(hud.phases))
     text.setAlpha(label === PHASE_LABELS[phase] ? 1 : 0.35);
-  const viewer = viewingTeam(world);
   const points = victoryPoints(world, viewer);
   hud.resources.castle.setText(
     `Victory Points ${points}/${VICTORY_POINTS_TO_WIN}`,

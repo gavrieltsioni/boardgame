@@ -1,5 +1,5 @@
 import type { Scene } from "phaser";
-import { HIDDEN_HERO_SIZE } from "../config";
+import { PLACED_ORDER_SIZE } from "../config";
 import { isSecret, viewingTeam } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
@@ -23,7 +23,7 @@ export const renderHiddenOrders = (
       const create = () => createToken(scene, face);
       glideSprite(scene, backs, token, create, {
         ...placement,
-        size: isHero ? HIDDEN_HERO_SIZE : placement.size,
+        size: PLACED_ORDER_SIZE,
       })
         .setInteractive()
         .setData("description", {

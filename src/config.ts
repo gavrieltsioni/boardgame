@@ -141,16 +141,15 @@ export const CONDEMNED = {
 };
 export const INVADER_DISTANCE = 46;
 export const PLACED_ORDER_SIZE = 34;
+export const PLACED_ORDER_SPACING = 40;
 export const ORDER_SWELL = { scale: 1.2, duration: 600, glow: 1.6 };
 export const SHELVED_ORDER_SIZE = 60;
-export const HIDDEN_HERO_SIZE = 46;
 export const SPENT_ORDER_ALPHA = 0.35;
 export const HERO_CARD = {
   width: 120,
   height: 140,
-  pieceDistance: { x: 58, y: 80 },
   portraitSize: 64,
-  iconSize: PLACED_ORDER_SIZE,
+  iconSize: 34,
   gap: 4,
   color: 0xf6ecd2,
   borderColor: 0xc9962b,

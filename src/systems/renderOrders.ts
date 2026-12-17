@@ -16,8 +16,8 @@ import { perTeam, type World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {
   actionTokens,
+  arrangeCard,
   createHeroCard,
-  showCardBox,
 } from "../graphics/heroCard";
 import { orderPlacement } from "../graphics/orderPlacement";
 import { createOrderToken, dressOrder } from "../graphics/orderToken";
@@ -74,7 +74,7 @@ export const renderOrders = (
       look.create,
       placement,
     );
-    if (hero) showCardBox(sprite, !isPlaced);
+    if (hero) arrangeCard(sprite, isPlaced);
     for (const token of hero ? actionTokens(sprite) : [sprite])
       dressOrder(scene, token, {
         isReady: ready.includes(order),

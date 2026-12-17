@@ -5,6 +5,11 @@ import { addText } from "./addText";
 import { createOrderToken, createToken } from "./orderToken";
 
 const BOX = "box";
+const FACE = "face";
+const TITLE = "title";
+const ICONS = "icons";
+const SHELVED_LAYOUT = { face: -30, icons: 41 };
+const PLACED_LAYOUT = { face: 0, icons: 34 };
 const ACTION_KINDS: OrderKind[] = ["march", "muster", "extract"];
 
 export const createHeroCard = (
@@ -18,12 +23,14 @@ export const createHeroCard = (
     .setStrokeStyle(4, HERO_CARD.borderColor)
     .setName(BOX);
   const face = scene.add
-    .image(0, -30, portrait)
-    .setDisplaySize(portraitSize, portraitSize);
+    .image(0, SHELVED_LAYOUT.face, portrait)
+    .setDisplaySize(portraitSize, portraitSize)
+    .setName(FACE);
   const title = addText(scene, 0, 13, name, 18)
     .setColor("#2f2a25")
     .setStroke("#f6ecd2", 4)
-    .setResolution(2);
+    .setResolution(2)
+    .setName(TITLE);
   const tokens = orders.map((order) =>
     createOrderToken(scene, order),
   );
@@ -31,21 +38,34 @@ export const createHeroCard = (
   const icons = tokens.map((token, index) => {
     const offset = index - (tokens.length - 1) / 2;
     return token
-      .setPosition(offset * (iconSize + gap), 41)
+      .setX(offset * (iconSize + gap))
       .setScale(iconSize / token.width);
   });
 
+  const row = scene.add
+    .container(0, SHELVED_LAYOUT.icons, icons)
+    .setName(ICONS);
+
   return scene.add
-    .container(0, 0, [box, face, title, ...icons])
+    .container(0, 0, [box, face, title, row])
     .setSize(width, height);
 };
 
-export const showCardBox = (
+const iconRow = (card: GameObjects.Container) =>
+  card.getByName<GameObjects.Container>(ICONS);
+
+export const arrangeCard = (
   card: GameObjects.Container,
-  visible: boolean,
-) => card.getByName<GameObjects.Rectangle>(BOX).setVisible(visible);
+  isPlaced: boolean,
+) => {
+  const layout = isPlaced ? PLACED_LAYOUT : SHELVED_LAYOUT;
+  card.getByName<GameObjects.Rectangle>(BOX).setVisible(!isPlaced);
+  card.getByName<GameObjects.Text>(TITLE).setVisible(!isPlaced);
+  card.getByName<GameObjects.Image>(FACE).setY(layout.face);
+  iconRow(card).setY(layout.icons);
+};
 
 export const actionTokens = (card: GameObjects.Container) =>
   ACTION_KINDS.map((kind) =>
-    card.getByName<GameObjects.Container>(kind),
+    iconRow(card).getByName<GameObjects.Container>(kind),
   ).filter((token) => token !== null);

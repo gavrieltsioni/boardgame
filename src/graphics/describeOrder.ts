@@ -8,8 +8,7 @@ export interface Description {
 }
 
 const EFFECTS: Record<OrderKind, (bonus: number) => string> = {
-  march: (bonus) =>
-    `Move to neighbors${bonus > 0 ? `, +${bonus} attack` : ""}`,
+  march: (bonus) => `Move to neighbors, ${formatBonus(bonus)} attack`,
   defend: (bonus) => `${formatBonus(bonus)} defense here`,
   muster: (bonus) =>
     `Buy 1 unit here, ${formatBonus(bonus)} defense`,

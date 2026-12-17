@@ -133,13 +133,9 @@ export const STARTING_ARMY: PieceKind[] = ["footman", "footman"];
 export const STARTING_GOLD = 5;
 
 export const STARTING_ORDERS: Order[] = [
-  { kind: "march", bonus: 0 },
-  { kind: "march", bonus: 1 },
-  { kind: "defend", bonus: 1 },
-  { kind: "defend", bonus: 1 },
+  { kind: "march", bonus: -1 },
   { kind: "muster", bonus: -1 },
   { kind: "extract", bonus: 0 },
-  { kind: "extract", bonus: 1 },
 ];
 
 export const STARTING_HEROES: Hero[] = [

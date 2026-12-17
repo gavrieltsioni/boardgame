@@ -4,7 +4,6 @@ import {
   HIGHLIGHT_COLOR,
   MUSTER_MENU,
   PANEL_COLOR,
-  PIECE_COST,
   TERRITORY_COLOR,
 } from "../config";
 import { PIECE_KINDS, type PieceKind } from "../ecs/world";
@@ -46,7 +45,6 @@ const addRow = (
     .image(width / 2 - 56, 0, "gold")
     .setDisplaySize(26, 26);
   const cost = addText(scene, width / 2 - 28, 0, "", 18)
-    .setText(`${PIECE_COST[kind]}`)
     .setColor("#2f2a25");
   back.on("pointerdown", (...[, , , event]: PressArguments) => {
     event.stopPropagation();
@@ -60,7 +58,7 @@ const addRow = (
     coin,
     cost,
   ]);
-  return { kind, row, figure };
+  return { kind, row, figure, cost };
 };
 
 export const createMusterMenu = (

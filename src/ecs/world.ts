@@ -33,6 +33,7 @@ export type OrderKind = (typeof ORDER_KINDS)[number];
 export interface Order {
   kind: OrderKind;
   bonus: number;
+  discount?: number;
 }
 
 export interface Hero {

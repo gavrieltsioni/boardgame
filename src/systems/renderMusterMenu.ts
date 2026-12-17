@@ -1,5 +1,5 @@
 import { MUSTER_MENU, TEAM_COLORS } from "../config";
-import { canAfford, musterSite } from "../ecs/actions";
+import { canAfford, musterSite, recruitCost } from "../ecs/actions";
 import { activeController } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import type { Sprites } from "../graphics/glideSprite";
@@ -24,8 +24,9 @@ export const renderMusterMenu = (
     MENU_HEIGHT,
   );
   menu.setPosition(x, y);
-  for (const { kind, row, figure } of rows) {
-    row.setAlpha(canAfford(world, kind) ? 1 : 0.4);
+  for (const { kind, row, figure, cost } of rows) {
+    cost.setText(`${recruitCost(world, activeOrder!, kind)}`);
+    row.setAlpha(canAfford(world, activeOrder!, kind) ? 1 : 0.4);
     figure.setTint(TEAM_COLORS[activeTeam]);
   }
 };

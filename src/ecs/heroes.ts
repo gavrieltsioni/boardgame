@@ -1,4 +1,4 @@
-import { HERO_ROUNDS, HEROES } from "../config";
+import { HERO_ROUNDS, HEROES } from "../heroes";
 import type { Team, World } from "./world";
 
 const teamHeroes = ({ heroes, teams }: World, team: Team) =>

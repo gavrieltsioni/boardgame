@@ -5,8 +5,8 @@ import { alliesAt, grantedOrder, isSecured } from "../ecs/queries";
 import { PIECE_KINDS, type Entity, type World } from "../ecs/world";
 import { threatTo } from "./assess";
 
-export const bestRecruit = (world: World) =>
-  PIECE_KINDS.filter((kind) => canAfford(world, kind))
+export const bestRecruit = (world: World, token: Entity) =>
+  PIECE_KINDS.filter((kind) => canAfford(world, token, kind))
     .sort(
       (a, b) => PIECE_STRENGTH[b].attack - PIECE_STRENGTH[a].attack,
     )
@@ -18,7 +18,7 @@ export const musterScore = (
   territory: Entity,
 ) => {
   const muster = grantedOrder(world, token, "muster");
-  const recruit = bestRecruit(world);
+  const recruit = bestRecruit(world, token);
   if (!muster || !recruit || !isSecured(world, token, territory))
     return 0;
   const allies = alliesAt(world, territory);

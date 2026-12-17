@@ -1,5 +1,6 @@
 import type { Scene } from "phaser";
-import { HERO_CARD, HERO_PICKER, HEROES } from "../config";
+import { HERO_CARD, HERO_PICKER } from "../config";
+import { HEROES } from "../heroes";
 import type { Hero } from "../ecs/world";
 import { addPopup } from "./addPopup";
 import { createHeroCard } from "./heroCard";

@@ -7,26 +7,32 @@ export interface Description {
   body: string;
 }
 
-const EFFECTS: Record<OrderKind, (bonus: number) => string> = {
-  march: (bonus) => `Move to neighbors, ${formatBonus(bonus)} attack`,
-  defend: (bonus) => `${formatBonus(bonus)} defense here`,
-  muster: (bonus) =>
-    `Buy 1 unit here, ${formatBonus(bonus)} defense`,
-  extract: (bonus) =>
-    `Collect ${1 + bonus} gold here`,
+const signed = (bonus: number, stat: string) =>
+  bonus === 0 ? "" : `, ${formatBonus(bonus)} ${stat}`;
+
+const EFFECTS: Record<OrderKind, (order: Order) => string> = {
+  march: ({ bonus }) => `Move to neighbors${signed(bonus, "attack")}`,
+  defend: ({ bonus }) => `${formatBonus(bonus)} defense here`,
+  muster: ({ bonus, discount }) =>
+    `Buy 1 unit here${discount ? ` for ${discount} less gold` : ""}` +
+    signed(bonus, "defense"),
+  extract: ({ bonus }) => `Collect ${1 + bonus} gold here`,
 };
 
-const describeOrder = ({ kind, bonus }: Order): Description => ({
-  title: `${capitalize(kind)} (${formatBonus(bonus)})`,
-  body: EFFECTS[kind](bonus),
-});
+const describeOrder = (order: Order): Description => {
+  const { kind, bonus, discount } = order;
+  return {
+    title: `${capitalize(kind)} (${formatBonus(discount ?? bonus)})`,
+    body: EFFECTS[kind](order),
+  };
+};
 
 const describeHero = ({ name, orders }: Hero): Description => ({
   title: name,
   body: orders
     .map(
-      ({ kind, bonus }) =>
-        `${capitalize(kind)}: ${EFFECTS[kind](bonus)}`,
+      (order) =>
+        `${capitalize(order.kind)}: ${EFFECTS[order.kind](order)}`,
     )
     .join("\n"),
 });

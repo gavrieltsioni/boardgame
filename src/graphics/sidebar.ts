@@ -1,13 +1,13 @@
 import type { Scene } from "phaser";
 import {
   BANNER_HEIGHT,
-  HEROES,
   HIGHLIGHT_COLOR,
   MAP,
   PANEL_COLOR,
   SCREEN,
   SIDEBAR,
 } from "../config";
+import { HERO_ROUNDS } from "../heroes";
 import { TEAMS } from "../ecs/world";
 import { addText } from "./addText";
 
@@ -17,7 +17,7 @@ const CENTER = MAP.width + width / 2;
 const sectionTop = (rival: number) => top + rival * sectionHeight;
 
 export const rivalHeroSlot = (rival: number, hero: number) => {
-  const offset = hero - (HEROES.length - 1) / 2;
+  const offset = hero - (HERO_ROUNDS.length - 1) / 2;
   return {
     x: CENTER + offset * (cardWidth + cardGap),
     y: sectionTop(rival) + sectionHeight / 2,

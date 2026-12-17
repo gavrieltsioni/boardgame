@@ -1,9 +1,6 @@
 import type { Scene } from "phaser";
-import {
-  HERO_ROUNDS,
-  MOVE_DURATION,
-  ROUND_TRACK,
-} from "../config";
+import { MOVE_DURATION, ROUND_TRACK } from "../config";
+import { HERO_ROUNDS } from "../heroes";
 import type { World } from "../ecs/world";
 import { roundY, type RoundTrack } from "../graphics/roundTrack";
 

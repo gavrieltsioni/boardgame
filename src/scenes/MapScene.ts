@@ -2,10 +2,10 @@ import { Scene } from "phaser";
 import {
   BANNER_HEIGHT,
   COMPUTER_STEP_DELAY,
-  HEROES,
   ROUND_TRACK,
   SHELVED_ORDER_SIZE,
 } from "../config";
+import { HEROES } from "../heroes";
 import { activeController } from "../ecs/queries";
 import {
   createWorld,

@@ -1,7 +1,6 @@
 import type {
   Controller,
   GameMode,
-  Hero,
   Order,
   PieceKind,
   ResourceKind,
@@ -50,8 +49,8 @@ export const BANNER_HEIGHT = 72;
 export const SHELF_HEIGHT = 152;
 export const SIDEBAR = {
   width: 240,
-  cardWidth: 104,
-  cardGap: 10,
+  cardWidth: 70,
+  cardGap: 6,
   top: 0,
   sectionHeight: 200,
   absentAlpha: 0.3,
@@ -63,9 +62,8 @@ export const ROUND_TRACK = {
   spacing: 88,
   radius: 18,
 };
-export const HERO_ROUNDS = [1, 2, 3];
 export const HERO_PICKER = {
-  width: 440,
+  width: 812,
   height: 310,
   gap: 28,
   scale: 1.4,
@@ -155,25 +153,6 @@ export const STARTING_ORDERS: Order[] = [
   { kind: "march", bonus: -1 },
   { kind: "muster", bonus: -1 },
   { kind: "extract", bonus: 0 },
-];
-
-export const HEROES: Hero[] = [
-  {
-    name: "King Arthur",
-    portrait: "king-arthur",
-    orders: [
-      { kind: "march", bonus: 2 },
-      { kind: "defend", bonus: 1 },
-    ],
-  },
-  {
-    name: "Merlin",
-    portrait: "merlin",
-    orders: [
-      { kind: "defend", bonus: 2 },
-      { kind: "extract", bonus: 0 },
-    ],
-  },
 ];
 
 export const VICTORY_POINTS_TO_WIN = 6;

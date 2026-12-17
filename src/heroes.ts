@@ -1,0 +1,38 @@
+import type { Hero } from "./ecs/world";
+
+export const HERO_ROUNDS = [1, 2, 3];
+
+export const HEROES: Hero[] = [
+  {
+    name: "King Arthur",
+    portrait: "king-arthur",
+    orders: [
+      { kind: "march", bonus: 1 },
+      { kind: "defend", bonus: 1 },
+    ],
+  },
+  {
+    name: "Merlin",
+    portrait: "merlin",
+    orders: [
+      { kind: "defend", bonus: 2 },
+      { kind: "extract", bonus: 1 },
+    ],
+  },
+  {
+    name: "Sir Kay",
+    portrait: "sir-kay",
+    orders: [
+      { kind: "muster", bonus: 0, discount: 2 },
+      { kind: "defend", bonus: -1 },
+    ],
+  },
+  {
+    name: "Galahad",
+    portrait: "galahad",
+    orders: [
+      { kind: "march", bonus: 2 },
+      { kind: "defend", bonus: -1 },
+    ],
+  },
+];

@@ -15,8 +15,21 @@ import {
   type World,
 } from "./world";
 
-export const canAfford = (world: World, kind: PieceKind) =>
-  world.gold[world.activeTeam] >= PIECE_COST[kind];
+export const recruitCost = (
+  world: World,
+  token: Entity,
+  kind: PieceKind,
+) => {
+  const muster = grantedOrder(world, token, "muster");
+  return Math.max(0, PIECE_COST[kind] - (muster?.discount ?? 0));
+};
+
+export const canAfford = (
+  world: World,
+  token: Entity,
+  kind: PieceKind,
+) =>
+  world.gold[world.activeTeam] >= recruitCost(world, token, kind);
 
 const canMarch = (world: World, token: Entity, territory: Entity) =>
   grantedOrder(world, token, "march") !== undefined &&
@@ -25,7 +38,7 @@ const canMarch = (world: World, token: Entity, territory: Entity) =>
 const canMuster = (world: World, token: Entity, territory: Entity) =>
   grantedOrder(world, token, "muster") !== undefined &&
   isSecured(world, token, territory) &&
-  PIECE_KINDS.some((kind) => canAfford(world, kind));
+  PIECE_KINDS.some((kind) => canAfford(world, token, kind));
 
 const isResolvable = (world: World, token: Entity) => {
   const { phase, locations, spentOrders, retreats } = world;

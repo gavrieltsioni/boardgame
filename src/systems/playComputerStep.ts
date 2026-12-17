@@ -54,7 +54,10 @@ const actionStep = (world: World) => {
   const origin = marchOrigin(world);
   if (origin !== undefined) return marchStep(world, origin);
   if (musterSite(world) !== undefined)
-    return musterUnit(world, bestRecruit(world)!);
+    return musterUnit(
+      world,
+      bestRecruit(world, world.activeOrder!)!,
+    );
   openOrder(world);
 };
 

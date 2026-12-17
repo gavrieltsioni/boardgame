@@ -11,7 +11,7 @@ import { musterUnit } from "./musterUnit";
 import { placeOrder } from "./placeOrder";
 
 const finishOrders = (world: World) => {
-  const { gold } = world.stockpiles[world.activeTeam];
+  const gold = world.gold[world.activeTeam];
   changeBid(world, Math.floor(between(0, gold / 2 + 1)));
   endTurn(world);
 };

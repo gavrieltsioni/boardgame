@@ -14,7 +14,7 @@ const EFFECTS: Record<OrderKind, (bonus: number) => string> = {
   muster: (bonus) =>
     `Buy 1 unit here, ${formatBonus(bonus)} defense`,
   extract: (bonus) =>
-    `Collect ${1 + bonus} resource${bonus > 0 ? "s" : ""} here`,
+    `Collect ${1 + bonus} gold here`,
 };
 
 const describeOrder = ({ kind, bonus }: Order): Description => ({

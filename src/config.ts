@@ -21,7 +21,6 @@ export const RIVAL_CONTROLLERS: Record<GameMode, Controller> = {
 export const COMPUTER_STEP_DELAY = 450;
 export const RESOURCE_VALUE: Record<ResourceKind, number> = {
   castle: 3,
-  influence: 2,
   gold: 1,
 };
 export const AI_WEIGHTS = {
@@ -166,7 +165,5 @@ export const CASTLES_PER_TEAM = 2;
 export const CASTLE_DISTANCE = 2;
 
 export const NEUTRAL_RESOURCES: ResourceKind[] = [
-  "influence", "influence", "influence",
-  "influence", "influence",
   "gold", "gold", "gold", "gold",
 ];

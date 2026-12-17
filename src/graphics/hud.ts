@@ -116,8 +116,7 @@ export const createHud = (scene: Scene): Hud => {
       action: addPhase("Action", PHASE_OFFSET),
     },
     resources: {
-      castle: addCounter(scene, MAP.width - 550, "castle"),
-      influence: addCounter(scene, MAP.width - 310, "influence"),
+      castle: addCounter(scene, MAP.width - 370, "castle"),
       gold: addCounter(scene, MAP.width - 130, "gold"),
     },
     victory: addText(scene, CENTER, MAP.height / 2, "", 88)

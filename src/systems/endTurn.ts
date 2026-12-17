@@ -1,7 +1,7 @@
 import { resolvableOrders } from "../ecs/queries";
 import { TEAMS, type World } from "../ecs/world";
 import { resolveBids } from "./bidDominance";
-import { extractResources } from "./extractResources";
+import { extractGold } from "./extractGold";
 import { refreshRound } from "./refreshRound";
 
 const turnOrder = ({ phase, dominance }: World) =>
@@ -13,7 +13,7 @@ const startNextPhase = (world: World) => {
     world.phase = "march";
   } else if (world.phase === "march") world.phase = "muster";
   else {
-    extractResources(world);
+    extractGold(world);
     refreshRound(world);
     world.phase = "order";
   }
@@ -21,6 +21,7 @@ const startNextPhase = (world: World) => {
 };
 
 const passTurn = (world: World) => {
+  world.activeOrder = undefined;
   const order = turnOrder(world);
   const next = order[order.indexOf(world.activeTeam) + 1];
   if (next) world.activeTeam = next;

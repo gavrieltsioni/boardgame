@@ -3,7 +3,7 @@ import { totalStrength } from "../ecs/battles";
 import {
   activeOrders,
   alliesAt,
-  extractableAt,
+  hasGold,
   grantedOrder,
   isSecured,
   orderableTerritories,
@@ -21,7 +21,7 @@ const extractScore = (
   const extract = grantedOrder(world, token, "extract");
   return extract &&
     isSecured(world, token, territory) &&
-    extractableAt(world, territory)
+    hasGold(world, territory)
     ? resourceValue(world, territory) * (1 + extract.bonus)
     : 0;
 };

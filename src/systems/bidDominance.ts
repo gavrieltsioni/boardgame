@@ -1,20 +1,18 @@
-import { TEAMS, type World } from "../ecs/world";
+import { perTeam, TEAMS, type World } from "../ecs/world";
 import { shuffle } from "../map/random";
 
 export const changeBid = (world: World, change: number) => {
-  const { bids, activeTeam, stockpiles } = world;
-  if (!bids) return;
+  const { phase, bids, activeTeam, gold } = world;
   const bid = bids[activeTeam] + change;
-  if (bid >= 0 && bid <= stockpiles[activeTeam].gold)
+  if (phase === "order" && bid >= 0 && bid <= gold[activeTeam])
     bids[activeTeam] = bid;
 };
 
 export const resolveBids = (world: World) => {
-  const { bids, stockpiles } = world;
-  if (!bids) return;
+  const { bids, gold } = world;
   world.dominance = shuffle([...TEAMS]).sort(
     (a, b) => bids[b] - bids[a],
   );
-  for (const team of TEAMS) stockpiles[team].gold -= bids[team];
-  world.bids = undefined;
+  for (const team of TEAMS) gold[team] -= bids[team];
+  world.bids = perTeam(() => 0);
 };

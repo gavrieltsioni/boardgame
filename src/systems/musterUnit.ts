@@ -6,10 +6,10 @@ import { createUnit } from "./createUnit";
 import { skipResolvedTurns } from "./endTurn";
 
 export const musterUnit = (world: World, kind: PieceKind) => {
-  const { activeTeam, stockpiles, activeOrder } = world;
+  const { activeTeam, gold, activeOrder } = world;
   const territory = musterSite(world);
   if (territory === undefined || !canAfford(world, kind)) return;
-  stockpiles[activeTeam].gold -= PIECE_COST[kind];
+  gold[activeTeam] -= PIECE_COST[kind];
   createUnit(world, activeTeam, kind, territory);
   const text = `+1 ${capitalize(kind)}`;
   world.announcements.push({ territory, text });

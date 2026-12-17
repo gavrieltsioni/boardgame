@@ -63,10 +63,8 @@ export const victoryPoints = (world: World, team: Team) =>
 export const winningTeam = (world: World) =>
   TEAMS.find((team) => victoryPoints(world, team) >= CASTLES_TO_WIN);
 
-export const extractableAt = (world: World, territory: Entity) => {
-  const resource = world.resources.get(territory);
-  return resource === "castle" ? undefined : resource;
-};
+export const hasGold = (world: World, territory: Entity) =>
+  world.resources.get(territory) === "gold";
 
 export const ordersAt = (world: World, territory: Entity) =>
   occupants(world, world.orders, territory);
@@ -123,7 +121,7 @@ export const orderableTerritories = (
   );
 
 export const canAfford = (world: World, kind: PieceKind) =>
-  world.stockpiles[world.activeTeam].gold >= PIECE_COST[kind];
+  world.gold[world.activeTeam] >= PIECE_COST[kind];
 
 const isResolvable = (world: World, token: Entity) => {
   const { phase, locations, spentOrders } = world;

@@ -13,17 +13,14 @@ import type { Hud } from "../graphics/hud";
 import { describeTurn } from "./describeTurn";
 
 const renderBid = (world: World, { bid }: Hud) => {
-  const { activeTeam, stockpiles } = world;
-  const isBidding = activeController(world) === "human";
-  const bids = isBidding ? world.bids : undefined;
-  for (const part of Object.values(bid))
-    part.setVisible(bids !== undefined);
-  if (!bids) return;
+  const { phase, activeTeam, bids, gold } = world;
+  const isBidding =
+    phase === "order" && activeController(world) === "human";
+  for (const part of Object.values(bid)) part.setVisible(isBidding);
   const amount = bids[activeTeam];
-  const { gold } = stockpiles[activeTeam];
   bid.amount.setText(`${amount}`);
   bid.lower.setAlpha(amount > 0 ? 1 : 0.4);
-  bid.raise.setAlpha(amount < gold ? 1 : 0.4);
+  bid.raise.setAlpha(amount < gold[activeTeam] ? 1 : 0.4);
 };
 
 const renderVictory = (world: World, { victory }: Hud) => {
@@ -37,7 +34,7 @@ const renderVictory = (world: World, { victory }: Hud) => {
 };
 
 export const renderHud = (world: World, hud: Hud) => {
-  const { phase, activeTeam, stockpiles, marched } = world;
+  const { phase, activeTeam, gold, marched } = world;
   const { hint, primary, secondary } = describeTurn(world);
   const unmoved =
     marchOrigin(world) !== undefined && marched.size === 0;
@@ -46,11 +43,9 @@ export const renderHud = (world: World, hud: Hud) => {
   hud.phases.order.setAlpha(phase === "order" ? 1 : 0.35);
   hud.phases.action.setAlpha(phase !== "order" ? 1 : 0.35);
   const viewer = viewingTeam(world);
-  const { influence, gold } = stockpiles[viewer];
   const points = `${victoryPoints(world, viewer)}/${CASTLES_TO_WIN}`;
   hud.resources.castle.setText(`Victory Points ${points}`);
-  hud.resources.influence.setText(`Influence ${influence}`);
-  hud.resources.gold.setText(`Gold ${gold}`);
+  hud.resources.gold.setText(`Gold ${gold[viewer]}`);
   rivalTeams(world).forEach((team, rival) => {
     const { disc, name } = hud.rivals[rival];
     disc.setFillStyle(TEAM_COLORS[team]);

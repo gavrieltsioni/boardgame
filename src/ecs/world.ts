@@ -41,18 +41,11 @@ export interface Hero {
   orders: Order[];
 }
 
-export const RESOURCE_KINDS = [
-  "castle",
-  "influence",
-  "gold",
-] as const;
+export const RESOURCE_KINDS = ["castle", "gold"] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
 export type SpotKind = PieceKind | "resource" | "order";
 export type TerritorySpots = Record<SpotKind, Point>;
-
-export type ExtractableKind = Exclude<ResourceKind, "castle">;
-export type Stockpile = Record<ExtractableKind, number>;
 
 export interface Announcement {
   territory: Entity;
@@ -65,7 +58,7 @@ export interface World {
   activeTeam: Team;
   controllers: Record<Team, Controller>;
   dominance: Team[];
-  bids?: Record<Team, number>;
+  bids: Record<Team, number>;
   outlines: Map<Entity, Point[]>;
   spots: Map<Entity, TerritorySpots>;
   territories: TerritoryGraph;
@@ -74,7 +67,7 @@ export interface World {
   orders: Map<Entity, Order[]>;
   heroes: Map<Entity, Hero>;
   resources: Map<Entity, ResourceKind>;
-  stockpiles: Record<Team, Stockpile>;
+  gold: Record<Team, number>;
   announcements: Announcement[];
   locations: Map<Entity, Entity>;
   spentOrders: Set<Entity>;
@@ -87,11 +80,6 @@ export const perTeam = <T>(create: (team: Team) => T) =>
   Object.fromEntries(
     TEAMS.map((team) => [team, create(team)]),
   ) as Record<Team, T>;
-
-const startingStockpile = (): Stockpile => ({
-  influence: 0,
-  gold: STARTING_GOLD,
-});
 
 export const createWorld = (): World => ({
   nextEntity: 0,
@@ -110,7 +98,7 @@ export const createWorld = (): World => ({
   orders: new Map(),
   heroes: new Map(),
   resources: new Map(),
-  stockpiles: perTeam(startingStockpile),
+  gold: perTeam(() => STARTING_GOLD),
   announcements: [],
   locations: new Map(),
   spentOrders: new Set(),

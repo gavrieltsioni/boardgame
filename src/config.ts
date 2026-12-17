@@ -10,7 +10,6 @@ import type {
 } from "./ecs/world";
 
 export const GAME_MODE: GameMode = "ai";
-
 export const PLAYER_TEAM: Team = "red";
 export const RIVAL_CONTROLLERS: Record<GameMode, Controller> = {
   passAndPlay: "human",
@@ -20,7 +19,7 @@ export const RIVAL_CONTROLLERS: Record<GameMode, Controller> = {
 
 export const COMPUTER_STEP_DELAY: Record<Phase, number> = {
   refresh: 450,
-  order: 150,
+  order: 300,
   reveal: 450,
   action: 800,
   extract: 600,
@@ -158,7 +157,6 @@ export const HERO_CARD = {
 };
 
 export const TOOLTIP = { width: 300, padding: 12, gap: 10 };
-
 export const MUSTER_MENU = {
   width: 260,
   rowHeight: 48,
@@ -169,6 +167,7 @@ export const MUSTER_MENU = {
 export const HOME_CASTLE_SIZE = 60;
 export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
+export const ORDER_FLIGHT = 450;
 
 export const PIECE_STRENGTH: Record<PieceKind, Strength> = {
   footman: { attack: 1, defense: 1 },

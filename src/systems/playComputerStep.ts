@@ -26,15 +26,19 @@ import { presentHero } from "./presentHero";
 import { recruitHero } from "./recruitHero";
 import { chooseRetreat, strikeUnit } from "./retreatUnits";
 
+const finishOrders = (world: World) => {
+  const gold = world.gold[world.activeTeam];
+  changeBid(world, Math.floor(between(0, gold / 2 + 1)));
+  endTurn(world);
+};
+
 const orderStep = (world: World) => {
   let plan = planOrder(world);
+  if (!plan) return finishOrders(world);
   while (plan) {
     placeOrder(world, plan.token, plan.territory);
     plan = planOrder(world);
   }
-  const gold = world.gold[world.activeTeam];
-  changeBid(world, Math.floor(between(0, gold / 2 + 1)));
-  endTurn(world);
 };
 
 const ACTION_PRIORITY: OrderKind[] = ["siege", "march", "muster"];

@@ -6,9 +6,14 @@ import type { Point } from "../map/geometry";
 export type Sprite = GameObjects.Container;
 export type Sprites = Map<Entity, Sprite>;
 
-interface Placement extends Point {
+export interface Placement extends Point {
   size: number;
   alpha?: number;
+}
+
+interface Entrance {
+  from?: Placement;
+  duration?: number;
 }
 
 export const glideSprite = (
@@ -16,13 +21,17 @@ export const glideSprite = (
   sprites: Sprites,
   entity: Entity,
   create: () => Sprite,
-  { x, y, size, alpha = 1 }: Placement,
+  placement: Placement,
+  { from = placement, duration = MOVE_DURATION }: Entrance = {},
 ) => {
+  const { x, y, size, alpha = 1 } = placement;
   const existing = sprites.get(entity);
   const sprite = existing ?? create();
   const scale = size / sprite.width;
   if (!existing) {
-    sprite.setPosition(x, y).setScale(scale);
+    sprite
+      .setPosition(from.x, from.y)
+      .setScale(from.size / sprite.width);
     sprite.setData("entity", entity);
     sprites.set(entity, sprite);
   }
@@ -33,7 +42,7 @@ export const glideSprite = (
     y,
     scale,
     alpha,
-    duration: MOVE_DURATION,
+    duration,
     ease: "Sine.easeInOut",
   });
   return sprite;

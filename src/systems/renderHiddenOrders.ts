@@ -1,10 +1,24 @@
 import type { Scene } from "phaser";
-import { PLACED_ORDER_SIZE } from "../config";
+import {
+  BANNER,
+  MAP,
+  ORDER_FLIGHT,
+  PLACED_ORDER_SIZE,
+} from "../config";
 import { isSecret, viewingTeam } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import { orderPlacement } from "../graphics/orderPlacement";
 import { createToken } from "../graphics/orderToken";
+
+const ENTRANCE = {
+  from: {
+    x: MAP.width / 2,
+    y: MAP.height / 2,
+    size: BANNER.iconSize,
+  },
+  duration: ORDER_FLIGHT,
+};
 
 export const renderHiddenOrders = (
   world: World,
@@ -17,14 +31,19 @@ export const renderHiddenOrders = (
   for (const token of orders.keys()) {
     const territory = locations.get(token);
     if (territory !== undefined && isSecret(world, token, viewer)) {
+      if (backs.has(token)) continue;
       const isHero = heroes.has(token);
       const face = isHero ? "hero-back" : "order-back";
       const placement = orderPlacement(world, token, territory);
       const create = () => createToken(scene, face);
-      glideSprite(scene, backs, token, create, {
-        ...placement,
-        size: PLACED_ORDER_SIZE,
-      })
+      glideSprite(
+        scene,
+        backs,
+        token,
+        create,
+        { ...placement, size: PLACED_ORDER_SIZE },
+        ENTRANCE,
+      )
         .setInteractive()
         .setData("description", {
           title: isHero ? "Hidden Hero" : "Hidden Order",

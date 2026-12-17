@@ -10,9 +10,9 @@ export const handleHover = (scene: Scene, world: World) => {
     "gameobjectover",
     (pointer: Input.Pointer, sprite: Sprite) => {
       const token = sprite.getData("entity");
-      const orders = world.orders.get(token);
+      const hero = sprite.getData("hero") ?? world.heroes.get(token);
+      const orders = hero?.orders ?? world.orders.get(token);
       if (!orders || pointer.isDown) return;
-      const hero = world.heroes.get(token);
       tooltip.show(sprite, describeToken(orders, hero));
     },
   );

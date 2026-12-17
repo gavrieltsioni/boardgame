@@ -12,7 +12,7 @@ export const TEAMS = ["red", "blue", "green", "purple"] as const;
 export type Team = (typeof TEAMS)[number];
 export type GameMode = "passAndPlay" | "ai" | "online";
 export type Controller = "human" | "computer" | "remote";
-export type Phase = "order" | "march" | "muster";
+export type Phase = "refresh" | "order" | "march" | "muster";
 
 export const PIECE_KINDS = ["footman", "knight"] as const;
 export type PieceKind = (typeof PIECE_KINDS)[number];
@@ -56,6 +56,7 @@ export interface Announcement {
 
 export interface World {
   nextEntity: Entity;
+  round: number;
   phase: Phase;
   activeTeam: Team;
   controllers: Record<Team, Controller>;
@@ -85,6 +86,7 @@ export const perTeam = <T>(create: (team: Team) => T) =>
 
 export const createWorld = (): World => ({
   nextEntity: 0,
+  round: 1,
   phase: "order",
   activeTeam: TEAMS[0],
   controllers: perTeam((team) =>

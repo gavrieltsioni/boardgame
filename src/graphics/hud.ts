@@ -14,12 +14,13 @@ import { capitalize } from "./capitalize";
 import { SHELF_CENTER, orderSlot } from "./shelf";
 import { createSidebar } from "./sidebar";
 
+type PhaseLabel = "order" | "action" | "refresh";
 type BidPart = "title" | "lower" | "amount" | "raise";
 
 export interface Hud {
   badge: { disc: GameObjects.Arc; name: GameObjects.Text };
   rivals: ReturnType<typeof createSidebar>;
-  phases: Record<"order" | "action", GameObjects.Text>;
+  phases: Record<PhaseLabel, GameObjects.Text>;
   resources: Record<ResourceKind, GameObjects.Text>;
   victory: GameObjects.Text;
   dominance: GameObjects.Arc[];
@@ -32,7 +33,7 @@ export interface Hud {
 const CENTER = MAP.width / 2;
 const BANNER_CENTER = -BANNER_HEIGHT / 2;
 const PHASE_Y = BANNER_CENTER - 10;
-const PHASE_OFFSET = 90;
+const PHASE_OFFSET = 140;
 const BID_X = 1030;
 const BID_TITLE = "Dominance Bid";
 
@@ -102,7 +103,8 @@ const addBid = (scene: Scene) => {
 export const createHud = (scene: Scene): Hud => {
   addPanel(scene, BANNER_CENTER, BANNER_HEIGHT);
   addPanel(scene, SHELF_CENTER, SHELF_HEIGHT);
-  addText(scene, CENTER, PHASE_Y, "›", 26);
+  for (const offset of [-72, 66])
+    addText(scene, CENTER + offset, PHASE_Y, "›", 26);
   addShelfLabels(scene);
 
   const addPhase = (label: string, offset: number) =>
@@ -113,7 +115,8 @@ export const createHud = (scene: Scene): Hud => {
     rivals: createSidebar(scene),
     phases: {
       order: addPhase("Order", -PHASE_OFFSET),
-      action: addPhase("Action", PHASE_OFFSET),
+      action: addPhase("Action", 0),
+      refresh: addPhase("Refresh", PHASE_OFFSET),
     },
     resources: {
       castle: addCounter(scene, MAP.width - 370, "castle"),

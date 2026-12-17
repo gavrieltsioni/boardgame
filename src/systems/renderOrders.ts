@@ -6,6 +6,7 @@ import {
   SHELVED_ORDER_SIZE,
   SIDEBAR,
   SPENT_ORDER_ALPHA,
+  STARTING_ORDERS,
 } from "../config";
 import {
   ordersAt,
@@ -57,7 +58,10 @@ export const renderOrders = (
           create: () => createHeroCard(scene, hero),
           slot: isViewed
             ? heroSlot(index)
-            : rivalHeroSlot(rivals.indexOf(team), index),
+            : rivalHeroSlot(
+                rivals.indexOf(team),
+                index - STARTING_ORDERS.length,
+              ),
           spot: (at: Entity) => heroSpot(world, at),
           shelvedSize: isViewed
             ? HERO_CARD.width

@@ -12,6 +12,13 @@ import { capitalize } from "../graphics/capitalize";
 import type { Hud } from "../graphics/hud";
 import { describeTurn } from "./describeTurn";
 
+const PHASE_LABELS = {
+  order: "order",
+  march: "action",
+  muster: "action",
+  refresh: "refresh",
+};
+
 const renderBid = (world: World, { bid }: Hud) => {
   const { phase, activeTeam, bids, gold } = world;
   const isBidding =
@@ -40,8 +47,8 @@ export const renderHud = (world: World, hud: Hud) => {
     marchOrigin(world) !== undefined && marched.size === 0;
   hud.badge.disc.setFillStyle(TEAM_COLORS[activeTeam]);
   hud.badge.name.setText(`${capitalize(activeTeam)} Team's Turn`);
-  hud.phases.order.setAlpha(phase === "order" ? 1 : 0.35);
-  hud.phases.action.setAlpha(phase !== "order" ? 1 : 0.35);
+  for (const [label, text] of Object.entries(hud.phases))
+    text.setAlpha(label === PHASE_LABELS[phase] ? 1 : 0.35);
   const viewer = viewingTeam(world);
   const points = victoryPoints(world, viewer);
   hud.resources.castle.setText(

@@ -60,6 +60,12 @@ export const describeTurn = (world: World) => {
       primary: "Done Placing Orders",
       secondary: hasPlacedOrders(world) ? "Recall All Orders" : "",
     };
+  if (world.phase === "refresh")
+    return {
+      hint: "Choose a hero to join you for the rest of the game",
+      primary: "",
+      secondary: "",
+    };
   if (world.phase === "muster")
     return {
       hint: musterSite(world) !== undefined

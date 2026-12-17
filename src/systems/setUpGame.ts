@@ -1,19 +1,13 @@
 import {
   NEUTRAL_RESOURCES,
   STARTING_ARMY,
-  STARTING_HEROES,
   STARTING_ORDERS,
 } from "../config";
-import {
-  createEntity,
-  TEAMS,
-  type Order,
-  type Team,
-  type World,
-} from "../ecs/world";
+import { TEAMS, type Team, type World } from "../ecs/world";
 import { findFairStarts, type Start } from "../map/fairStarts";
 import { shuffle } from "../map/random";
 import { findHomeSpots } from "../map/spots";
+import { createOrderToken } from "./createOrderToken";
 import { createUnit } from "./createUnit";
 import { generateTerritories } from "./generateTerritories";
 
@@ -48,18 +42,9 @@ const setUpNeutralResources = (world: World) => {
   );
 };
 
-const addOrderToken = (world: World, team: Team, orders: Order[]) => {
-  const token = createEntity(world);
-  world.orders.set(token, orders);
-  world.teams.set(token, team);
-  return token;
-};
-
 const setUpOrders = (world: World, team: Team) => {
   for (const order of STARTING_ORDERS)
-    addOrderToken(world, team, [order]);
-  for (const hero of STARTING_HEROES)
-    world.heroes.set(addOrderToken(world, team, hero.orders), hero);
+    createOrderToken(world, team, [order]);
 };
 
 export const setUpGame = (world: World) => {

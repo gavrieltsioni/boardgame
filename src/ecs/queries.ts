@@ -145,6 +145,7 @@ const isResolvable = (world: World, token: Entity) => {
   const territory = locations.get(token);
   return (
     phase !== "order" &&
+    phase !== "refresh" &&
     territory !== undefined &&
     !spentOrders.has(token) &&
     grantedOrder(world, token, phase) !== undefined &&

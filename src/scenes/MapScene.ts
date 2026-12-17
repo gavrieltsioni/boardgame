@@ -2,8 +2,9 @@ import { Scene } from "phaser";
 import {
   BANNER_HEIGHT,
   COMPUTER_STEP_DELAY,
+  HEROES,
+  ROUND_TRACK,
   SHELVED_ORDER_SIZE,
-  STARTING_HEROES,
 } from "../config";
 import { activeController } from "../ecs/queries";
 import {
@@ -13,17 +14,23 @@ import {
   RESOURCE_KINDS,
 } from "../ecs/world";
 import type { Sprites } from "../graphics/glideSprite";
+import { createHeroPicker } from "../graphics/heroPicker";
 import { createHud } from "../graphics/hud";
 import { createMusterMenu } from "../graphics/musterMenu";
+import { createRoundTrack } from "../graphics/roundTrack";
 import { musterUnit } from "../systems/musterUnit";
 import { playComputerStep } from "../systems/playComputerStep";
+import { recruitHero } from "../systems/recruitHero";
 import { renderAnnouncements } from "../systems/renderAnnouncements";
+import { renderHeroPicker } from "../systems/renderHeroPicker";
 import { renderHighlights } from "../systems/renderHighlights";
 import { renderHud } from "../systems/renderHud";
 import { renderMusterMenu } from "../systems/renderMusterMenu";
 import { renderOrders } from "../systems/renderOrders";
 import { renderPieces } from "../systems/renderPieces";
 import { renderResources } from "../systems/renderResources";
+import { renderRivalHeroes } from "../systems/renderRivalHeroes";
+import { renderRoundTrack } from "../systems/renderRoundTrack";
 import { renderTerritories } from "../systems/renderTerritories";
 import { setUpGame } from "../systems/setUpGame";
 import { handleHover } from "./handleHover";
@@ -37,13 +44,14 @@ const TEXTURE_SIZE = {
 export class MapScene extends Scene {
   private readonly world = createWorld();
   private readonly sprites: Sprites = new Map();
+  private readonly shadows: Sprites = new Map();
 
   preload() {
     const folders = {
       pieces: PIECE_KINDS,
       orders: ORDER_KINDS,
       resources: [...RESOURCE_KINDS, "home-castle"],
-      heroes: STARTING_HEROES.map(({ portrait }) => portrait),
+      heroes: HEROES.map(({ portrait }) => portrait),
     };
     for (const [folder, kinds] of Object.entries(folders))
       for (const kind of kinds)
@@ -53,14 +61,20 @@ export class MapScene extends Scene {
   create() {
     setUpGame(this.world);
 
-    this.cameras.main.setScroll(0, -BANNER_HEIGHT);
+    this.cameras.main.setScroll(-ROUND_TRACK.width, -BANNER_HEIGHT);
     const land = this.add.graphics();
     const highlights = this.add.graphics();
     renderResources(this.world, this);
     const hud = createHud(this);
+    const track = createRoundTrack(this);
 
     const menu = createMusterMenu(this, (kind) => {
       musterUnit(this.world, kind);
+      refresh();
+    });
+
+    const picker = createHeroPicker(this, (hero) => {
+      recruitHero(this.world, hero);
       refresh();
     });
 
@@ -68,8 +82,11 @@ export class MapScene extends Scene {
       renderTerritories(this.world, land);
       renderHighlights(this.world, highlights);
       renderPieces(this.world, this, this.sprites);
+      renderRivalHeroes(this.world, this, this.shadows);
       renderOrders(this.world, this, this.sprites);
       renderMusterMenu(this.world, menu, this.sprites);
+      renderHeroPicker(this.world, picker);
+      renderRoundTrack(this.world, this, track);
       renderHud(this.world, hud);
       renderAnnouncements(this.world, this);
       this.children.queueDepthSort();

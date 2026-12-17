@@ -55,8 +55,22 @@ export const SIDEBAR = {
   sectionHeight: 200,
   absentAlpha: 0.3,
 };
+export const ROUND_TRACK = {
+  width: 120,
+  count: 10,
+  top: 24,
+  spacing: 88,
+  radius: 18,
+};
+export const HERO_ROUNDS = [1, 2, 3];
+export const HERO_PICKER = {
+  width: 440,
+  height: 310,
+  gap: 28,
+  scale: 1.4,
+};
 export const SCREEN = {
-  width: MAP.width + SIDEBAR.width,
+  width: ROUND_TRACK.width + MAP.width + SIDEBAR.width,
   height: BANNER_HEIGHT + MAP.height + SHELF_HEIGHT,
 };
 
@@ -138,7 +152,7 @@ export const STARTING_ORDERS: Order[] = [
   { kind: "extract", bonus: 0 },
 ];
 
-export const STARTING_HEROES: Hero[] = [
+export const HEROES: Hero[] = [
   {
     name: "King Arthur",
     portrait: "king-arthur",

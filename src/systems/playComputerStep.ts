@@ -1,14 +1,16 @@
 import { planMarch } from "../ai/planMarch";
 import { planOrder } from "../ai/planOrder";
 import { bestRecruit } from "../ai/planMuster";
+import { availableHeroes } from "../ecs/heroes";
 import { marchOrigin, resolvableOrders } from "../ecs/queries";
 import type { World } from "../ecs/world";
-import { between } from "../map/random";
+import { between, pick } from "../map/random";
 import { changeBid } from "./bidDominance";
 import { endTurn } from "./endTurn";
 import { commitMarch, marchGrabbed } from "./marchUnits";
 import { musterUnit } from "./musterUnit";
 import { placeOrder } from "./placeOrder";
+import { recruitHero } from "./recruitHero";
 
 const finishOrders = (world: World) => {
   const gold = world.gold[world.activeTeam];
@@ -46,10 +48,14 @@ const musterStep = (world: World) => {
   if (world.activeOrder === undefined) endTurn(world);
 };
 
+const refreshStep = (world: World) =>
+  recruitHero(world, pick(availableHeroes(world)));
+
 const COMPUTER_STEPS = {
   order: orderStep,
   march: marchStep,
   muster: musterStep,
+  refresh: refreshStep,
 };
 
 export const playComputerStep = (world: World) =>

@@ -149,10 +149,9 @@ export const SPENT_ORDER_ALPHA = 0.35;
 export const HERO_CARD = {
   width: 120,
   height: 140,
-  placedWidth: 74,
-  pieceDistance: 64,
+  pieceDistance: { x: 58, y: 80 },
   portraitSize: 64,
-  iconSize: 34,
+  iconSize: PLACED_ORDER_SIZE,
   gap: 4,
   color: 0xf6ecd2,
   borderColor: 0xc9962b,

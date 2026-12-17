@@ -1,10 +1,9 @@
-import { HERO_CARD, PIECE_SIZE } from "../config";
+import { HERO_CARD } from "../config";
 import { unitsAt } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { contains, type Point } from "../map/geometry";
 
-const BELOW = HERO_CARD.pieceDistance;
-const BESIDE = (HERO_CARD.placedWidth + PIECE_SIZE) / 2;
+const { x: BESIDE, y: BELOW } = HERO_CARD.pieceDistance;
 const OVERLAP_PENALTY = 3;
 
 const clearance = (a: Point, b: Point) =>
@@ -17,7 +16,7 @@ const clearance = (a: Point, b: Point) =>
   );
 
 const coverage = (outline: Point[], { x, y }: Point) => {
-  const samples = [-30, 0, 30].map((dy) => ({ x, y: y + dy }));
+  const samples = [-50, 0, 50].map((dy) => ({ x, y: y + dy }));
   const inside = samples.filter((p) => contains(outline, p));
   return inside.length / samples.length;
 };

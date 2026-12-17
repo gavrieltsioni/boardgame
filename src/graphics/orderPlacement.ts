@@ -18,6 +18,6 @@ export const orderPlacement = (
   return {
     x: x + index * PLACED_ORDER_SIZE,
     y,
-    size: isHero ? HERO_CARD.placedWidth : PLACED_ORDER_SIZE,
+    size: isHero ? HERO_CARD.width : PLACED_ORDER_SIZE,
   };
 };

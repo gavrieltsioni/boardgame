@@ -1,9 +1,5 @@
 import type { GameObjects } from "phaser";
-import {
-  HIGHLIGHT_COLOR,
-  PANEL_COLOR,
-  TEAM_COLORS,
-} from "../config";
+import { HIGHLIGHT_COLOR, TEAM_COLORS } from "../config";
 import type { Team } from "../ecs/world";
 
 const toHex = (color: number) => `#${color.toString(16)}`;
@@ -15,7 +11,4 @@ export const styleTeamText = (
 ) =>
   text
     .setColor(toHex(TEAM_COLORS[team]))
-    .setStroke(
-      toHex(team === "white" ? PANEL_COLOR : HIGHLIGHT_COLOR),
-      outline,
-    );
+    .setStroke(toHex(HIGHLIGHT_COLOR), outline);

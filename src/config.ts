@@ -188,7 +188,7 @@ export const STARTING_ORDERS: Order[] = [
 ];
 
 export const VICTORY_POINTS_TO_WIN = 6;
-export const CASTLES_PER_TEAM = 2;
+export const CASTLES_PER_TEAM = 1;
 export const CASTLE_DISTANCE = 2;
 export const MIN_HOME_DISTANCE = 3;
 export const NEUTRAL_GOLD = {

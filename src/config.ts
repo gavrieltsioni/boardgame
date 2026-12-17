@@ -47,9 +47,9 @@ export const MAP = {
   landSquareness: 6,
   cells: 700,
   relaxations: 1,
-  territories: 48,
+  territories: 50,
   bays: 3,
-  lakes: 2,
+  lakes: 4,
   borderSmoothing: 3,
 };
 

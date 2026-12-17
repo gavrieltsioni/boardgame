@@ -14,14 +14,17 @@ import {
   RESOURCE_KINDS,
 } from "../ecs/world";
 import type { Sprites } from "../graphics/glideSprite";
+import { createBidResults } from "../graphics/bidResults";
 import { createHeroPicker } from "../graphics/heroPicker";
 import { createHud } from "../graphics/hud";
 import { createMusterMenu } from "../graphics/musterMenu";
 import { createRoundTrack } from "../graphics/roundTrack";
+import { endTurn } from "../systems/endTurn";
 import { musterUnit } from "../systems/musterUnit";
 import { playComputerStep } from "../systems/playComputerStep";
 import { recruitHero } from "../systems/recruitHero";
 import { renderAnnouncements } from "../systems/renderAnnouncements";
+import { renderBidResults } from "../systems/renderBidResults";
 import { renderHeroPicker } from "../systems/renderHeroPicker";
 import { renderHighlights } from "../systems/renderHighlights";
 import { renderHud } from "../systems/renderHud";
@@ -78,6 +81,11 @@ export class MapScene extends Scene {
       refresh();
     });
 
+    const results = createBidResults(this, () => {
+      endTurn(this.world);
+      refresh();
+    });
+
     const refresh = () => {
       renderTerritories(this.world, land);
       renderHighlights(this.world, highlights);
@@ -85,6 +93,7 @@ export class MapScene extends Scene {
       renderRivalHeroes(this.world, this, this.shadows);
       renderOrders(this.world, this, this.sprites);
       renderMusterMenu(this.world, menu, this.sprites);
+      renderBidResults(this.world, results);
       renderHeroPicker(this.world, picker);
       renderRoundTrack(this.world, this, track);
       renderHud(this.world, hud);

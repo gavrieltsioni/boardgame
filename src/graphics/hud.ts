@@ -1,7 +1,6 @@
 import type { GameObjects, Scene } from "phaser";
 import {
   BANNER_HEIGHT,
-  BUTTON_COLOR,
   HIGHLIGHT_COLOR,
   MAP,
   PANEL_COLOR,
@@ -9,6 +8,7 @@ import {
   STARTING_ORDERS,
 } from "../config";
 import { TEAMS, type ResourceKind } from "../ecs/world";
+import { addButton } from "./addButton";
 import { addNumber, addText } from "./addText";
 import { capitalize } from "./capitalize";
 import { SHELF_CENTER, orderSlot } from "./shelf";
@@ -78,20 +78,14 @@ const addShelfLabels = (scene: Scene) =>
     addText(scene, x, SHELF_CENTER + 38, capitalize(kind), 16);
   });
 
-const addButton = (scene: Scene, label = "") =>
-  addText(scene, 0, SHELF_CENTER, label, 20)
-    .setOrigin(1, 0.5)
-    .setColor("#2f2a25")
-    .setBackgroundColor(BUTTON_COLOR)
-    .setPadding(20, 14)
-    .setInteractive({ useHandCursor: true });
-
 const addBid = (scene: Scene) => {
   const addStep = (label: string, offset: number) =>
-    addButton(scene, label)
-      .setOrigin(0.5)
-      .setPadding(14, 8)
-      .setPosition(BID_X + offset, SHELF_CENTER + 14);
+    addButton(
+      scene,
+      BID_X + offset,
+      SHELF_CENTER + 14,
+      label,
+    ).setPadding(14, 8);
   return {
     title: addText(scene, BID_X, SHELF_CENTER - 30, BID_TITLE, 18),
     lower: addStep("−", -56),
@@ -127,7 +121,8 @@ export const createHud = (scene: Scene): Hud => {
     dominance: addDominance(scene),
     bid: addBid(scene),
     hint: addText(scene, CENTER, BANNER_CENTER + 20, "", 16),
-    primary: addButton(scene).setX(MAP.width - 40),
-    secondary: addButton(scene),
+    primary: addButton(scene, MAP.width - 40, SHELF_CENTER)
+      .setOrigin(1, 0.5),
+    secondary: addButton(scene, 0, SHELF_CENTER).setOrigin(1, 0.5),
   };
 };

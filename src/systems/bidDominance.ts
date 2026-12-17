@@ -14,5 +14,8 @@ export const resolveBids = (world: World) => {
     (a, b) => bids[b] - bids[a],
   );
   for (const team of TEAMS) gold[team] -= bids[team];
+};
+
+export const clearBids = (world: World) => {
   world.bids = perTeam(() => 0);
 };

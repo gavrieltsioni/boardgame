@@ -53,6 +53,7 @@ const refreshStep = (world: World) =>
 
 const COMPUTER_STEPS = {
   order: orderStep,
+  reveal: endTurn,
   march: marchStep,
   muster: musterStep,
   refresh: refreshStep,

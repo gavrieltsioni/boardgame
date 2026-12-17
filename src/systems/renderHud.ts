@@ -14,6 +14,7 @@ import { describeTurn } from "./describeTurn";
 
 const PHASE_LABELS = {
   order: "order",
+  reveal: "action",
   march: "action",
   muster: "action",
   refresh: "refresh",

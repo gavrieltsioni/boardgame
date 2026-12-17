@@ -69,6 +69,7 @@ export const HERO_PICKER = {
   gap: 28,
   scale: 1.4,
 };
+export const BID_RESULTS = { width: 380, height: 370, rowHeight: 50 };
 export const SCREEN = {
   width: ROUND_TRACK.width + MAP.width + SIDEBAR.width,
   height: BANNER_HEIGHT + MAP.height + SHELF_HEIGHT,

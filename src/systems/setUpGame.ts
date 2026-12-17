@@ -14,8 +14,7 @@ import { generateTerritories } from "./generateTerritories";
 const setUpBoard = (world: World): Start[] => {
   generateTerritories(world);
   return (
-    findFairStarts(world.territories, TEAMS.length) ??
-    setUpBoard(world)
+    findFairStarts(world, TEAMS.length) ?? setUpBoard(world)
   );
 };
 

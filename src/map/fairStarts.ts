@@ -1,50 +1,73 @@
-import { CASTLE_DISTANCE, CASTLES_PER_TEAM } from "../config";
-import type { Entity, TerritoryGraph } from "../ecs/world";
+import { CASTLE_DISTANCE, CASTLES_PER_TEAM, MAP } from "../config";
+import type { Entity, World } from "../ecs/world";
 import { distancesFrom } from "./distances";
+import { distance } from "./geometry";
 import { shuffle } from "./random";
-
-const ATTEMPTS = 2000;
 
 export interface Start {
   home: Entity;
   castles: Entity[];
 }
 
-const proposeStarts = (
-  graph: TerritoryGraph,
-  teams: number,
-): Start[] => {
-  const territories = shuffle([...graph.keys()]);
-  const homes = territories.slice(0, teams);
-  const reach = homes.map((home) => distancesFrom(graph, [home]));
-  const isRemote = (territory: Entity, home: Entity) =>
-    homes.every(
-      (rival, index) =>
-        rival === home ||
-        reach[index].get(territory)! > CASTLE_DISTANCE,
-    );
-  return homes
-    .filter((home) => isRemote(home, home))
-    .map((home) => ({
-      home,
-      castles: territories
-        .filter(
-          (territory) =>
-            reach[homes.indexOf(home)].get(territory) ===
-              CASTLE_DISTANCE && isRemote(territory, home),
-        )
-        .slice(0, CASTLES_PER_TEAM),
-    }))
-    .filter(({ castles }) => castles.length === CASTLES_PER_TEAM);
+const groupsOf = <T>(items: T[], size: number): T[][] =>
+  size === 0
+    ? [[]]
+    : items.flatMap((item, index) =>
+        groupsOf(items.slice(index + 1), size - 1).map((rest) => [
+          item,
+          ...rest,
+        ]),
+      );
+
+const measureMarches = ({ territories }: World) => {
+  const reach = new Map(
+    [...territories.keys()].map((territory) => [
+      territory,
+      distancesFrom(territories, [territory]),
+    ]),
+  );
+  return (a: Entity, b: Entity) => reach.get(a)!.get(b)!;
 };
 
-export const findFairStarts = (
-  graph: TerritoryGraph,
+const rankHomes = (
+  { coast, spots }: World,
+  marches: (a: Entity, b: Entity) => number,
   teams: number,
 ) => {
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-    const starts = proposeStarts(graph, teams);
-    if (starts.length === teams) return starts;
+  const separation = ([a, b]: Entity[]) =>
+    marches(a, b) +
+    distance(spots.get(a)!.footman, spots.get(b)!.footman) /
+      (MAP.width + MAP.height);
+  return groupsOf([...coast], teams)
+    .map((homes) => ({
+      homes,
+      gap: Math.min(...groupsOf(homes, 2).map(separation)),
+    }))
+    .sort((a, b) => b.gap - a.gap)
+    .map(({ homes }) => homes);
+};
+
+export const findFairStarts = (world: World, teams: number) => {
+  const marches = measureMarches(world);
+  const territories = shuffle([...world.territories.keys()]);
+  const claimCastles = (home: Entity, homes: Entity[]) =>
+    territories
+      .filter((territory) =>
+        homes.every((other) =>
+          other === home
+            ? marches(territory, home) === CASTLE_DISTANCE
+            : marches(territory, other) > CASTLE_DISTANCE,
+        ),
+      )
+      .slice(0, CASTLES_PER_TEAM);
+
+  for (const homes of rankHomes(world, marches, teams)) {
+    const starts: Start[] = homes.map((home) => ({
+      home,
+      castles: claimCastles(home, homes),
+    }));
+    if (starts.every((s) => s.castles.length === CASTLES_PER_TEAM))
+      return shuffle(starts);
   }
   return undefined;
 };

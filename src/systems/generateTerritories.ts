@@ -3,6 +3,7 @@ import { floodRegions } from "../map/flooding";
 import { carveLandmass } from "../map/landmass";
 import {
   findBorders,
+  findCoast,
   OCEAN,
   smoothOutline,
   traceLoop,
@@ -44,4 +45,9 @@ export const generateTerritories = (world: World) => {
     world.outlines.set(entity, outline);
     world.spots.set(entity, findSpots(outline));
   }
+  world.coast = new Set(
+    [...findCoast(map.borders, map.corners)].map(
+      (region) => entities.get(region)!,
+    ),
+  );
 };

@@ -32,6 +32,17 @@ export const traceLoop = (borders: Border[]): Border[] => {
   return loop;
 };
 
+export const findCoast = (
+  borders: Map<number, Border[]>,
+  corners: Point[],
+) => {
+  const shores = [...borders.values()]
+    .flat()
+    .filter(({ beyond }) => beyond === OCEAN)
+    .sort((a, b) => corners[a.from].x - corners[b.from].x);
+  return new Set(traceLoop(shores).map(({ region }) => region));
+};
+
 const splitAtJunctions = (loop: Border[]): Border[][] => {
   const start = loop.findIndex(
     ({ beyond }, i) => beyond !== loop.at(i - 1)!.beyond,

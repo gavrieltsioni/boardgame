@@ -65,6 +65,7 @@ export interface World {
   outlines: Map<Entity, Point[]>;
   spots: Map<Entity, TerritorySpots>;
   territories: TerritoryGraph;
+  coast: Set<Entity>;
   pieces: Map<Entity, PieceKind>;
   teams: Map<Entity, Team>;
   orders: Map<Entity, Order[]>;
@@ -97,6 +98,7 @@ export const createWorld = (): World => ({
   outlines: new Map(),
   spots: new Map(),
   territories: new Map(),
+  coast: new Set(),
   pieces: new Map(),
   teams: new Map(),
   orders: new Map(),

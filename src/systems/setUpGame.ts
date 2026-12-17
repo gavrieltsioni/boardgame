@@ -1,11 +1,7 @@
-import {
-  NEUTRAL_GOLD,
-  STARTING_ARMY,
-  STARTING_ORDERS,
-} from "../config";
+import { STARTING_ARMY, STARTING_ORDERS } from "../config";
 import { TEAMS, type Team, type World } from "../ecs/world";
+import { dealFairGold } from "../map/fairGold";
 import { findFairStarts, type Start } from "../map/fairStarts";
-import { between, shuffle } from "../map/random";
 import { findSpots } from "../map/spots";
 import { createOrderToken } from "./createOrderToken";
 import { createUnit } from "./createUnit";
@@ -22,7 +18,6 @@ const setUpTeam = (
   { home, castles }: Start,
 ) => {
   world.teams.set(home, team);
-  world.goldDeposits.set(home, 1);
   for (const castle of castles) world.castles.add(castle);
   for (const kind of STARTING_ARMY)
     createUnit(world, team, kind, home);
@@ -37,19 +32,10 @@ const setUpSpots = (world: World, starts: Start[]) => {
     );
 };
 
-const setUpNeutralGold = (world: World) => {
-  const goldless = [...world.territories.keys()].filter(
-    (territory) => !world.goldDeposits.has(territory),
-  );
-  const { total, fewestDoubles, mostDoubles } = NEUTRAL_GOLD;
-  const doubles = Math.floor(
-    between(fewestDoubles, mostDoubles + 1),
-  );
-  shuffle(goldless)
-    .slice(0, total - doubles)
-    .forEach((territory, index) =>
-      world.goldDeposits.set(territory, index < doubles ? 2 : 1),
-    );
+const setUpGold = (world: World, starts: Start[]) => {
+  const homes = starts.map(({ home }) => home);
+  world.goldDeposits = dealFairGold(world.territories, homes);
+  for (const home of homes) world.goldDeposits.set(home, 1);
 };
 
 const setUpOrders = (world: World, team: Team) => {
@@ -60,9 +46,9 @@ const setUpOrders = (world: World, team: Team) => {
 export const setUpGame = (world: World) => {
   const starts = setUpBoard(world);
   setUpSpots(world, starts);
+  setUpGold(world, starts);
   TEAMS.forEach((team, index) => {
     setUpTeam(world, team, starts[index]);
     setUpOrders(world, team);
   });
-  setUpNeutralGold(world);
 };

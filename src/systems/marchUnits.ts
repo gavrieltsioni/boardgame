@@ -46,6 +46,7 @@ export const clickBoard = (
   world: World,
   { target, territory, single }: BoardClick,
 ) => {
+  if (world.phase !== "action") return;
   const unit =
     target !== undefined && world.pieces.has(target)
       ? target

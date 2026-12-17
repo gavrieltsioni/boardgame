@@ -1,5 +1,5 @@
 import { HERO_CARD } from "../config";
-import { unitsAt } from "../ecs/queries";
+import { resourcesAt, unitsAt } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { contains, type Point } from "../map/geometry";
 
@@ -30,7 +30,7 @@ const findObstacles = (world: World, territory: Entity) => {
   return [
     ...units,
     ...(homeCastle ? [homeCastle] : []),
-    ...(world.resources.has(territory) ? [resource] : []),
+    ...resourcesAt(world, territory).map(() => resource),
   ];
 };
 

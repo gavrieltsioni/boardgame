@@ -1,9 +1,9 @@
 import { PIECE_COST } from "../config";
 import {
   activeOrders,
+  goldAt,
   grantedOrder,
   hasCastle,
-  hasGold,
   isSecured,
   orderableTerritories,
   readyAlliesAt,
@@ -54,7 +54,7 @@ export const canExtract = (
 ) =>
   grantedOrder(world, token, "extract") !== undefined &&
   isSecured(world, token, territory) &&
-  hasGold(world, territory);
+  goldAt(world, territory) > 0;
 
 const isResolvable = (world: World, token: Entity) => {
   const territory = world.locations.get(token);

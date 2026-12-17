@@ -1,5 +1,5 @@
 import { HERO_CARD, PLACED_ORDER_SIZE } from "../config";
-import { ordersAt } from "../ecs/queries";
+import { ordersAt, resourcesAt } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { heroSpot } from "./heroSpot";
 
@@ -10,7 +10,7 @@ export const orderPlacement = (
 ) => {
   const isHero = world.heroes.has(token);
   const spots = world.spots.get(territory)!;
-  const isOccupied = world.resources.has(territory);
+  const isOccupied = resourcesAt(world, territory).length > 0;
   const { x, y } = isHero
     ? heroSpot(world, territory)
     : spots[isOccupied ? "order" : "resource"];

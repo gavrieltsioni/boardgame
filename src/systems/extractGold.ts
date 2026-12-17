@@ -1,5 +1,5 @@
 import { resolvableOrders } from "../ecs/actions";
-import { grantedOrder } from "../ecs/queries";
+import { goldAt, grantedOrder } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { endTurn } from "./endTurn";
 import { openOrder } from "./openOrder";
@@ -10,7 +10,9 @@ export const extractGold = (world: World) => {
   if (token === undefined) return endTurn(world);
   if (activeOrder === undefined)
     return openOrder(world, token, "extract");
-  const amount = 1 + grantedOrder(world, token, "extract")!.bonus;
+  const { bonus } = grantedOrder(world, token, "extract")!;
+  const territory = world.locations.get(token)!;
+  const amount = goldAt(world, territory) + bonus;
   world.gold[team] += amount;
   world.spentOrders.add(token);
   world.activeOrder = undefined;

@@ -4,6 +4,7 @@ import {
   type Controller,
   type Entity,
   type OrderKind,
+  type ResourceKind,
   type Team,
   type World,
 } from "./world";
@@ -83,7 +84,7 @@ const controllingTeam = (world: World, territory: Entity) =>
 
 export const hasCastle = (world: World, territory: Entity) =>
   homeTeam(world, territory) !== undefined ||
-  world.resources.get(territory) === "castle";
+  world.castles.has(territory);
 
 export const victoryPoints = (world: World, team: Team) =>
   [...world.territories.keys()].filter(
@@ -97,8 +98,16 @@ export const winningTeam = (world: World) =>
     (team) => victoryPoints(world, team) >= VICTORY_POINTS_TO_WIN,
   );
 
-export const hasGold = (world: World, territory: Entity) =>
-  world.resources.get(territory) === "gold";
+export const goldAt = (world: World, territory: Entity) =>
+  world.goldDeposits.get(territory) ?? 0;
+
+export const resourcesAt = (
+  world: World,
+  territory: Entity,
+): ResourceKind[] => [
+  ...(world.castles.has(territory) ? ["castle" as const] : []),
+  ...Array(goldAt(world, territory)).fill("gold"),
+];
 
 export const ordersAt = (world: World, territory: Entity) =>
   occupants(world, world.orders, territory);

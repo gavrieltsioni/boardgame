@@ -167,6 +167,7 @@ export const MUSTER_MENU = {
 
 export const HOME_CASTLE_SIZE = 60;
 export const RESOURCE_SIZE = 30;
+export const RESOURCE_SPACING = 26;
 export const MOVE_DURATION = 250;
 
 export const PIECE_STRENGTH: Record<PieceKind, Strength> = {
@@ -180,9 +181,7 @@ export const PIECE_COST: Record<PieceKind, number> = {
 };
 
 export const STARTING_ARMY: PieceKind[] = ["footman", "footman"];
-
 export const STARTING_GOLD = 5;
-
 export const STARTING_ORDERS: Order[] = [
   { kind: "march", bonus: -1 },
   { kind: "muster", bonus: -1 },
@@ -193,7 +192,8 @@ export const VICTORY_POINTS_TO_WIN = 6;
 export const CASTLES_PER_TEAM = 2;
 export const CASTLE_DISTANCE = 2;
 export const MIN_HOME_DISTANCE = 3;
-
-export const NEUTRAL_RESOURCES: ResourceKind[] = [
-  "gold", "gold", "gold", "gold",
-];
+export const NEUTRAL_GOLD = {
+  total: 14,
+  fewestDoubles: 2,
+  mostDoubles: 4,
+};

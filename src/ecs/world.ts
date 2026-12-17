@@ -95,7 +95,8 @@ export interface World {
   teams: Map<Entity, Team>;
   orders: Map<Entity, Order[]>;
   heroes: Map<Entity, Hero>;
-  resources: Map<Entity, ResourceKind>;
+  castles: Set<Entity>;
+  goldDeposits: Map<Entity, number>;
   gold: Record<Team, number>;
   announcements: Announcement[];
   locations: Map<Entity, Entity>;
@@ -131,7 +132,8 @@ export const createWorld = (): World => ({
   teams: new Map(),
   orders: new Map(),
   heroes: new Map(),
-  resources: new Map(),
+  castles: new Set(),
+  goldDeposits: new Map(),
   gold: perTeam(() => STARTING_GOLD),
   announcements: [],
   locations: new Map(),

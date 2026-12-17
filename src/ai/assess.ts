@@ -3,8 +3,8 @@ import { totalStrength } from "../ecs/battles";
 import {
   alliesAt,
   enemiesAt,
+  goldAt,
   hasCastle,
-  hasGold,
   homeTeam,
 } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
@@ -35,7 +35,7 @@ export const territoryValue = (world: World, territory: Entity) => {
   const { castle, gold } = RESOURCE_VALUE;
   return (
     (hasCastle(world, territory) ? castle : 0) +
-    (hasGold(world, territory) ? gold : 0)
+    goldAt(world, territory) * gold
   );
 };
 

@@ -4,6 +4,7 @@ import { totalStrength } from "../ecs/battles";
 import {
   activeOrders,
   alliesAt,
+  goldAt,
   grantedOrder,
   orderableTerritories,
 } from "../ecs/queries";
@@ -20,7 +21,7 @@ const extractScore = (
 ) => {
   if (!canExtract(world, token, territory)) return 0;
   const { bonus } = grantedOrder(world, token, "extract")!;
-  return RESOURCE_VALUE.gold * (1 + bonus);
+  return RESOURCE_VALUE.gold * (goldAt(world, territory) + bonus);
 };
 
 const defendScore = (

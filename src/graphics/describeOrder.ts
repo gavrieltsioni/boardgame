@@ -14,9 +14,13 @@ const EFFECTS: Record<OrderKind, (order: Order) => string> = {
   march: ({ bonus }) => `Move to neighbors${signed(bonus, "attack")}`,
   defend: ({ bonus }) => `${formatBonus(bonus)} defense here`,
   muster: ({ bonus, discount }) =>
-    `Buy 1 unit here${discount ? ` for ${discount} less gold` : ""}` +
+    "Buy 1 unit at a castle" +
+    (discount ? ` for ${discount} less gold` : "") +
     signed(bonus, "defense"),
   extract: ({ bonus }) => `Collect ${1 + bonus} gold here`,
+  support: ({ bonus }) =>
+    "Units here add their strength to neighboring battles" +
+    signed(bonus, "strength"),
 };
 
 const describeOrder = (order: Order): Description => {

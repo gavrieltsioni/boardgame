@@ -5,7 +5,7 @@ import { addText } from "./addText";
 import { createOrderToken } from "./orderToken";
 
 const BOX = "box";
-const ACTION_KINDS: OrderKind[] = ["march", "muster"];
+const ACTION_KINDS: OrderKind[] = ["march", "muster", "extract"];
 
 export const createHeroCard = (
   scene: Scene,

@@ -6,8 +6,9 @@ import {
   grantedOrder,
   hasAlliesAt,
   ordersAt,
+  unitsAt,
 } from "./queries";
-import type { Entity, Strength, World } from "./world";
+import type { Entity, Strength, Team, World } from "./world";
 
 export interface Battle {
   territory: Entity;
@@ -38,9 +39,58 @@ const defenseBonus = (world: World, territory: Entity) =>
     .filter(({ kind }) => kind === "defend" || kind === "muster")
     .reduce((sum, { bonus }) => sum + bonus, 0);
 
-export const defenseOf = (world: World, territory: Entity) =>
-  totalStrength(world, enemiesAt(world, territory), "defense") +
-  defenseBonus(world, territory);
+export const supportFrom = (
+  world: World,
+  token: Entity,
+  territory: Entity,
+  stat: keyof Strength,
+) => {
+  const { teams, routed, marched } = world;
+  const support = grantedOrder(world, token, "support");
+  const supporters = unitsAt(world, territory).filter(
+    (unit) =>
+      teams.get(unit) === teams.get(token) &&
+      !routed.has(unit) &&
+      !marched.has(unit),
+  );
+  return support && supporters.length > 0
+    ? totalStrength(world, supporters, stat) + support.bonus
+    : 0;
+};
+
+const supportFor = (
+  world: World,
+  team: Team | undefined,
+  territory: Entity,
+  stat: keyof Strength,
+) =>
+  [...world.territories.get(territory)!]
+    .flatMap((neighbor) =>
+      ordersAt(world, neighbor)
+        .filter((token) => world.teams.get(token) === team)
+        .map((token) => supportFrom(world, token, neighbor, stat)),
+    )
+    .reduce((sum, strength) => sum + strength, 0);
+
+export const attackOn = (
+  world: World,
+  territory: Entity,
+  units: Iterable<Entity>,
+  bonus: number,
+) =>
+  totalStrength(world, units, "attack") +
+  bonus +
+  supportFor(world, world.activeTeam, territory, "attack");
+
+export const defenseOf = (world: World, territory: Entity) => {
+  const defenders = enemiesAt(world, territory);
+  const team = world.teams.get(defenders[0]);
+  return (
+    totalStrength(world, defenders, "defense") +
+    defenseBonus(world, territory) +
+    supportFor(world, team, territory, "defense")
+  );
+};
 
 export const pendingBattles = (world: World): Battle[] => {
   const { activeOrder, marched } = world;
@@ -56,7 +106,7 @@ export const pendingBattles = (world: World): Battle[] => {
         territory,
         attackers,
         defenders: enemiesAt(world, territory),
-        attack: totalStrength(world, attackers, "attack") + bonus,
+        attack: attackOn(world, territory, attackers, bonus),
         defense: defenseOf(world, territory),
       };
     })

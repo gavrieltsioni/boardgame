@@ -1,12 +1,10 @@
 import { availableHeroes } from "../ecs/heroes";
 import { resolvableOrders } from "../ecs/actions";
-import type { World } from "../ecs/world";
+import type { Phase, World } from "../ecs/world";
 import { clearBids, resolveBids } from "./bidDominance";
-import { extractGold } from "./extractGold";
 import { returnOrders } from "./returnOrders";
 
 const finishRound = (world: World) => {
-  extractGold(world);
   returnOrders(world);
   clearBids(world);
   world.routed.clear();
@@ -14,11 +12,16 @@ const finishRound = (world: World) => {
   world.phase = "refresh";
 };
 
+const NEXT_PHASE: Partial<Record<Phase, Phase>> = {
+  order: "reveal",
+  reveal: "action",
+  action: "extract",
+};
+
 const startNextPhase = (world: World) => {
-  if (world.phase === "order") {
-    resolveBids(world);
-    world.phase = "reveal";
-  } else if (world.phase === "reveal") world.phase = "action";
+  const next = NEXT_PHASE[world.phase];
+  if (world.phase === "order") resolveBids(world);
+  if (next) world.phase = next;
   else finishRound(world);
   world.activeTeam = world.dominance[0];
 };

@@ -13,7 +13,7 @@ export const musterUnit = (world: World, kind: PieceKind) => {
   const unit = createUnit(world, activeTeam, kind, territory);
   world.routed.add(unit);
   const text = `+1 ${capitalize(kind)}`;
-  world.announcements.push({ territory, text });
+  world.announcements.push({ at: territory, text });
   world.spentOrders.add(activeOrder);
   world.activeOrder = undefined;
   skipResolvedTurns(world);

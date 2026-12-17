@@ -1,16 +1,21 @@
 import { PLAYER_TEAM, VICTORY_POINTS_TO_WIN } from "../config";
 import {
   TEAMS,
+  type Controller,
   type Entity,
   type OrderKind,
   type Team,
   type World,
 } from "./world";
 
-export const activeController = (world: World) =>
-  winningTeam(world)
-    ? undefined
+export const activeController = (
+  world: World,
+): Controller | undefined => {
+  if (winningTeam(world)) return undefined;
+  return world.phase === "extract"
+    ? "computer"
     : world.controllers[world.activeTeam];
+};
 
 export const viewingTeam = (world: World) =>
   activeController(world) === "human"
@@ -128,6 +133,14 @@ export const grantedOrder = (
 export const hasPlacedOrders = (world: World) =>
   activeOrders(world).some((token) => world.locations.has(token));
 
+const isUsableAt = (
+  world: World,
+  token: Entity,
+  territory: Entity,
+) =>
+  hasCastle(world, territory) ||
+  world.orders.get(token)!.some(({ kind }) => kind !== "muster");
+
 export const orderableTerritories = (
   world: World,
   token: Entity,
@@ -135,6 +148,7 @@ export const orderableTerritories = (
   [...world.territories.keys()].filter(
     (territory) =>
       canCommand(world, token, territory) &&
+      isUsableAt(world, token, territory) &&
       !ordersAt(world, territory).some(
         (order) => world.teams.get(order) === world.teams.get(token),
       ),

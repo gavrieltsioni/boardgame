@@ -13,6 +13,7 @@ import type { Entity, World } from "../ecs/world";
 import { between, pick } from "../map/random";
 import { changeBid } from "./bidDominance";
 import { endTurn } from "./endTurn";
+import { extractGold } from "./extractGold";
 import { commitMarch, marchGrabbed } from "./marchUnits";
 import { musterUnit } from "./musterUnit";
 import { placeOrder } from "./placeOrder";
@@ -33,12 +34,16 @@ const orderStep = (world: World) => {
 
 const openOrder = (world: World) => {
   const tokens = resolvableOrders(world);
-  world.activeOrder =
-    tokens.find((token) =>
-      planMarch(world, token, world.locations.get(token)!),
-    ) ??
+  const march = tokens.find((token) =>
+    planMarch(world, token, world.locations.get(token)!),
+  );
+  const token =
+    march ??
     tokens.find((token) => grantedOrder(world, token, "muster"));
-  if (world.activeOrder === undefined) endTurn(world);
+  if (token === undefined) return endTurn(world);
+  const text = march === undefined ? "Muster" : "March";
+  world.activeOrder = token;
+  world.announcements.push({ at: token, text });
 };
 
 const marchStep = (world: World, origin: Entity) => {
@@ -68,6 +73,7 @@ const COMPUTER_STEPS = {
   order: orderStep,
   reveal: endTurn,
   action: actionStep,
+  extract: extractGold,
   refresh: refreshStep,
 };
 

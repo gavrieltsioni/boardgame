@@ -113,7 +113,7 @@ export class MapScene extends Scene {
       renderHeroPicker(this.world, picker);
       renderRoundTrack(this.world, this, track);
       renderHud(this.world, hud);
-      renderAnnouncements(this.world, this);
+      renderAnnouncements(this.world, this, this.sprites);
       this.children.queueDepthSort();
       announceTurn(this.world, this, banner, takeTurn);
     };

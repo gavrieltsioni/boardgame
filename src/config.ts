@@ -23,6 +23,7 @@ export const COMPUTER_STEP_DELAY: Record<Phase, number> = {
   order: 450,
   reveal: 450,
   action: 1100,
+  extract: 900,
 };
 export const RESOURCE_VALUE: Record<ResourceKind, number> = {
   castle: 3,
@@ -36,6 +37,7 @@ export const AI_WEIGHTS = {
   approach: 2.5,
   danger: 0.5,
   muster: 2,
+  support: 1,
 };
 
 export const MAP = {
@@ -69,7 +71,7 @@ export const ROUND_TRACK = {
   radius: 18,
 };
 export const HERO_PICKER = {
-  width: 812,
+  width: 1204,
   height: 310,
   gap: 28,
   scale: 1.4,
@@ -103,7 +105,12 @@ export const TEAM_COLORS: Record<Team, number> = {
   purple: 0xa05fc4,
 };
 
-export const ROUTED_COLOR = 0x9a9a9a;
+export const ROUTED_COLORS: Record<Team, number> = {
+  red: 0xb8655c,
+  blue: 0x6288c0,
+  green: 0x6a985e,
+  purple: 0x9568ad,
+};
 
 export const CONTROLLED_COLORS: Record<Team, number> = {
   red: 0xe79a82,

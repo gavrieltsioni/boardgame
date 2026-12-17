@@ -12,7 +12,12 @@ export const TEAMS = ["red", "blue", "green", "purple"] as const;
 export type Team = (typeof TEAMS)[number];
 export type GameMode = "passAndPlay" | "ai" | "online";
 export type Controller = "human" | "computer" | "remote";
-export type Phase = "refresh" | "order" | "reveal" | "action";
+export type Phase =
+  | "refresh"
+  | "order"
+  | "reveal"
+  | "action"
+  | "extract";
 
 export const PIECE_KINDS = ["footman", "knight"] as const;
 export type PieceKind = (typeof PIECE_KINDS)[number];
@@ -27,6 +32,7 @@ export const ORDER_KINDS = [
   "defend",
   "muster",
   "extract",
+  "support",
 ] as const;
 export type OrderKind = (typeof ORDER_KINDS)[number];
 
@@ -51,7 +57,7 @@ export type TerritorySpots = Record<SpotKind, Point> & {
 };
 
 export interface Announcement {
-  territory: Entity;
+  at: Entity;
   text: string;
 }
 
@@ -60,7 +66,7 @@ export interface World {
   round: number;
   phase: Phase;
   activeTeam: Team;
-  announcedTeam?: Team;
+  announcedTurn?: string;
   controllers: Record<Team, Controller>;
   dominance: Team[];
   bids: Record<Team, number>;

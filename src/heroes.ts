@@ -35,4 +35,20 @@ export const HEROES: Hero[] = [
       { kind: "defend", bonus: -1 },
     ],
   },
+  {
+    name: "Sir Lancelot",
+    portrait: "sir-lancelot",
+    orders: [
+      { kind: "support", bonus: 1 },
+      { kind: "defend", bonus: -1 },
+    ],
+  },
+  {
+    name: "Sir Percival",
+    portrait: "sir-percival",
+    orders: [
+      { kind: "support", bonus: 0 },
+      { kind: "extract", bonus: 0 },
+    ],
+  },
 ];

@@ -2,6 +2,8 @@ import { PIECE_COST } from "../config";
 import {
   activeOrders,
   grantedOrder,
+  hasCastle,
+  hasGold,
   isSecured,
   orderableTerritories,
   readyAlliesAt,
@@ -35,26 +37,45 @@ const canMarch = (world: World, token: Entity, territory: Entity) =>
   grantedOrder(world, token, "march") !== undefined &&
   readyAlliesAt(world, territory).length > 0;
 
-const canMuster = (world: World, token: Entity, territory: Entity) =>
+export const canMuster = (
+  world: World,
+  token: Entity,
+  territory: Entity,
+) =>
   grantedOrder(world, token, "muster") !== undefined &&
+  hasCastle(world, territory) &&
   isSecured(world, token, territory) &&
   PIECE_KINDS.some((kind) => canAfford(world, token, kind));
 
+export const canExtract = (
+  world: World,
+  token: Entity,
+  territory: Entity,
+) =>
+  grantedOrder(world, token, "extract") !== undefined &&
+  isSecured(world, token, territory) &&
+  hasGold(world, territory);
+
 const isResolvable = (world: World, token: Entity) => {
-  const { phase, locations, spentOrders, retreats } = world;
-  const territory = locations.get(token);
+  const territory = world.locations.get(token);
+  if (territory === undefined || world.spentOrders.has(token))
+    return false;
+  if (world.phase === "extract")
+    return canExtract(world, token, territory);
   return (
-    phase === "action" &&
-    retreats.length === 0 &&
-    territory !== undefined &&
-    !spentOrders.has(token) &&
+    world.phase === "action" &&
+    world.retreats.length === 0 &&
     (canMarch(world, token, territory) ||
       canMuster(world, token, territory))
   );
 };
 
-export const resolvableOrders = (world: World): Entity[] =>
-  activeOrders(world).filter((token) => isResolvable(world, token));
+export const resolvableOrders = (world: World): Entity[] => {
+  const tokens = activeOrders(world).filter((token) =>
+    isResolvable(world, token),
+  );
+  return world.phase === "extract" ? tokens.slice(0, 1) : tokens;
+};
 
 export const resolvingTerritory = ({
   phase,

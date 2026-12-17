@@ -20,6 +20,9 @@ export const resolveBattles = (world: World) => {
     const winner = capitalize(world.teams.get(winners[0])!);
     defeat(world, losers);
     removeOrphanedOrders(world, territory);
-    world.announcements.push({ territory, text: `${winner} Wins!` });
+    world.announcements.push({
+      at: territory,
+      text: `${winner} Wins!`,
+    });
   }
 };

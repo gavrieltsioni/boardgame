@@ -1,5 +1,5 @@
 import { AI_WEIGHTS } from "../config";
-import { defenseOf, totalStrength } from "../ecs/battles";
+import { attackOn, defenseOf, totalStrength } from "../ecs/battles";
 import {
   alliesAt,
   enemiesAt,
@@ -29,7 +29,7 @@ const battleScore = (
 ) => {
   const enemies = enemiesAt(world, destination);
   if (enemies.length === 0) return 0;
-  const attack = totalStrength(world, units, "attack") + bonus;
+  const attack = attackOn(world, destination, units, bonus);
   if (attack <= defenseOf(world, destination)) return -Infinity;
   const routed = enemies.filter((unit) => world.routed.has(unit));
   return (

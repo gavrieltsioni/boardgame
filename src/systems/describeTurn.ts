@@ -53,15 +53,21 @@ const isOnlyHuman = ({ controllers, activeTeam }: World) =>
       (controllers[team] === "human") === (team === activeTeam),
   );
 
-export const turnTitle = (world: World) =>
-  isOnlyHuman(world)
-    ? "Your Turn"
-    : `${capitalize(world.activeTeam)} Player's Turn`;
+export const turnTitle = (world: World) => {
+  const player = `${capitalize(world.activeTeam)} Player`;
+  const [own, other] =
+    world.phase === "order"
+      ? ["Place Your Orders", `${player} is placing orders`]
+      : ["Your Turn", `${player}'s Turn`];
+  return isOnlyHuman(world) ? own : other;
+};
 
 export const describeTurn = (world: World) => {
   const controller = activeController(world);
   if (controller === undefined)
     return waiting("Refresh the page to play again");
+  if (world.phase === "extract")
+    return waiting("Extract orders are collecting gold");
   if (controller !== "human")
     return waiting(waitingHints[controller]);
   if (world.phase === "order")

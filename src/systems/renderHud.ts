@@ -17,6 +17,7 @@ const PHASE_LABELS = {
   order: "order",
   reveal: "action",
   action: "action",
+  extract: "action",
   refresh: "refresh",
 };
 

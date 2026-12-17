@@ -1,9 +1,11 @@
 import type { Scene } from "phaser";
 import { TEAM_COLORS, TURN_BANNER } from "../config";
 import { winningTeam } from "../ecs/queries";
-import type { World } from "../ecs/world";
+import type { Phase, World } from "../ecs/world";
 import type { TurnBanner } from "../graphics/turnBanner";
 import { turnTitle } from "./describeTurn";
+
+const ANNOUNCED_PHASES: Phase[] = ["order", "action"];
 
 export const announceTurn = (
   world: World,
@@ -11,16 +13,16 @@ export const announceTurn = (
   { banner, title }: TurnBanner,
   takeTurn: () => void,
 ) => {
-  const { phase, activeTeam, announcedTeam } = world;
-  world.announcedTeam = phase === "action" ? activeTeam : undefined;
-  const isNewTurn =
-    world.announcedTeam !== undefined &&
-    activeTeam !== announcedTeam &&
-    !winningTeam(world);
-  if (!isNewTurn) return takeTurn();
+  const { phase, activeTeam, announcedTurn } = world;
+  const turn = ANNOUNCED_PHASES.includes(phase)
+    ? turnTitle(world)
+    : undefined;
+  const isNewTurn = turn !== announcedTurn && !winningTeam(world);
+  world.announcedTurn = turn;
+  if (!turn || !isNewTurn) return takeTurn();
   scene.input.enabled = false;
   title
-    .setText(turnTitle(world))
+    .setText(turn)
     .setColor(`#${TEAM_COLORS[activeTeam].toString(16)}`);
   scene.tweens.add({
     targets: banner,

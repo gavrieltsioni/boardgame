@@ -4,7 +4,7 @@ import {
   GRABBED_PIECE_SIZE,
   INVADER_DISTANCE,
   PIECE_SIZE,
-  ROUTED_COLOR,
+  ROUTED_COLORS,
   ROUTED_OFFSET,
   TEAM_COLORS,
 } from "../config";
@@ -80,9 +80,10 @@ export const renderPieces = (
   for (const stack of stackUnits(world))
     for (const unit of stack) {
       const kind = world.pieces.get(unit)!;
-      const color = world.routed.has(unit)
-        ? ROUTED_COLOR
-        : TEAM_COLORS[world.teams.get(unit)!];
+      const colors = world.routed.has(unit)
+        ? ROUTED_COLORS
+        : TEAM_COLORS;
+      const color = colors[world.teams.get(unit)!];
       const token = glideSprite(
         scene,
         sprites,

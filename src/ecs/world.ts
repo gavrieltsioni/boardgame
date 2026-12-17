@@ -8,7 +8,13 @@ import type { Point } from "../map/geometry";
 
 export type Entity = number;
 export type TerritoryGraph = Map<Entity, Set<Entity>>;
-export const TEAMS = ["red", "blue", "green", "purple"] as const;
+export const TEAMS = [
+  "red",
+  "blue",
+  "green",
+  "purple",
+  "orange",
+] as const;
 export type Team = (typeof TEAMS)[number];
 export type GameMode = "passAndPlay" | "ai" | "online";
 export type Controller = "human" | "computer" | "remote";

@@ -76,7 +76,7 @@ export const HERO_PICKER = {
   gap: 28,
   scale: 1.4,
 };
-export const BID_RESULTS = { width: 380, height: 370, rowHeight: 50 };
+export const BID_RESULTS = { width: 380, height: 420, rowHeight: 50 };
 export const BANNER = {
   height: 130,
   fontSize: 64,
@@ -107,6 +107,7 @@ export const TEAM_COLORS: Record<Team, number> = {
   blue: 0x5a8fe0,
   green: 0x5fa84f,
   purple: 0xa05fc4,
+  orange: 0xe87a1d,
 };
 
 export const ROUTED_COLORS: Record<Team, number> = {
@@ -114,6 +115,7 @@ export const ROUTED_COLORS: Record<Team, number> = {
   blue: 0x7186a6,
   green: 0x73906c,
   purple: 0x8d739b,
+  orange: 0xaa7e58,
 };
 
 export const CONTROLLED_COLORS: Record<Team, number> = {
@@ -121,6 +123,7 @@ export const CONTROLLED_COLORS: Record<Team, number> = {
   blue: 0x92a8dc,
   green: 0xa3c47a,
   purple: 0xc79ad6,
+  orange: 0xf0a04b,
 };
 
 export const PIECE_SIZE = 40;
@@ -188,6 +191,7 @@ export const STARTING_ORDERS: Order[] = [
 export const VICTORY_POINTS_TO_WIN = 6;
 export const CASTLES_PER_TEAM = 2;
 export const CASTLE_DISTANCE = 2;
+export const MIN_HOME_DISTANCE = 3;
 
 export const NEUTRAL_RESOURCES: ResourceKind[] = [
   "gold", "gold", "gold", "gold",

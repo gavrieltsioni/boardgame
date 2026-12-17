@@ -11,12 +11,25 @@ const without = (graph: TerritoryGraph, blocked: Entity) =>
       ]),
   );
 
-export const haveTwoRoutes = (
-  graph: TerritoryGraph,
-  homes: Entity[],
-) =>
-  [...graph.keys()].every((blocked) => {
-    const [start, ...others] = homes.filter((h) => h !== blocked);
-    const reached = distancesFrom(without(graph, blocked), [start]);
-    return others.every((home) => reached.has(home));
-  });
+export const measureRoutes = (graph: TerritoryGraph) => {
+  const territories = [...graph.keys()];
+  const obstructed = territories.map((blocked) => ({
+    blocked,
+    rest: without(graph, blocked),
+  }));
+  const cutOffFrom = (start: Entity) =>
+    new Set(
+      obstructed
+        .filter(({ blocked }) => blocked !== start)
+        .flatMap(({ blocked, rest }) => {
+          const reached = distancesFrom(rest, [start]);
+          return territories.filter(
+            (other) => other !== blocked && !reached.has(other),
+          );
+        }),
+    );
+  const cutOff = new Map(
+    territories.map((start) => [start, cutOffFrom(start)]),
+  );
+  return (a: Entity, b: Entity) => !cutOff.get(a)!.has(b);
+};

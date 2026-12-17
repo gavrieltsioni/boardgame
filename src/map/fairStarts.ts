@@ -1,23 +1,19 @@
-import { CASTLE_DISTANCE, CASTLES_PER_TEAM, MAP } from "../config";
+import {
+  CASTLE_DISTANCE,
+  CASTLES_PER_TEAM,
+  MAP,
+  MIN_HOME_DISTANCE,
+} from "../config";
 import type { Entity, World } from "../ecs/world";
 import { distancesFrom } from "./distances";
 import { distance } from "./geometry";
 import { shuffle } from "./random";
+import { measureRoutes } from "./routes";
 
 export interface Start {
   home: Entity;
   castles: Entity[];
 }
-
-const groupsOf = <T>(items: T[], size: number): T[][] =>
-  size === 0
-    ? [[]]
-    : items.flatMap((item, index) =>
-        groupsOf(items.slice(index + 1), size - 1).map((rest) => [
-          item,
-          ...rest,
-        ]),
-      );
 
 const measureMarches = ({ territories }: World) => {
   const reach = new Map(
@@ -29,27 +25,24 @@ const measureMarches = ({ territories }: World) => {
   return (a: Entity, b: Entity) => reach.get(a)!.get(b)!;
 };
 
-const rankHomes = (
-  { coast, spots }: World,
+const measureSeparation = (
+  { spots }: World,
   marches: (a: Entity, b: Entity) => number,
-  teams: number,
 ) => {
-  const separation = ([a, b]: Entity[]) =>
+  const size = MAP.width + MAP.height;
+  return (a: Entity, b: Entity) =>
     marches(a, b) +
-    distance(spots.get(a)!.footman, spots.get(b)!.footman) /
-      (MAP.width + MAP.height);
-  return groupsOf([...coast], teams)
-    .map((homes) => ({
-      homes,
-      gap: Math.min(...groupsOf(homes, 2).map(separation)),
-    }))
-    .sort((a, b) => b.gap - a.gap)
-    .map(({ homes }) => homes);
+    distance(spots.get(a)!.footman, spots.get(b)!.footman) / size;
 };
 
 export const findFairStarts = (world: World, teams: number) => {
   const marches = measureMarches(world);
+  const separation = measureSeparation(world, marches);
+  const haveTwoRoutes = measureRoutes(world.territories);
   const territories = shuffle([...world.territories.keys()]);
+  let widestGap = MIN_HOME_DISTANCE;
+  let best: Start[] | undefined;
+
   const claimCastles = (home: Entity, homes: Entity[]) =>
     territories
       .filter((territory) =>
@@ -61,13 +54,39 @@ export const findFairStarts = (world: World, teams: number) => {
       )
       .slice(0, CASTLES_PER_TEAM);
 
-  for (const homes of rankHomes(world, marches, teams)) {
-    const starts: Start[] = homes.map((home) => ({
+  const settle = (homes: Entity[], gap: number) => {
+    const starts = homes.map((home) => ({
       home,
       castles: claimCastles(home, homes),
     }));
-    if (starts.every((s) => s.castles.length === CASTLES_PER_TEAM))
-      return shuffle(starts);
-  }
-  return undefined;
+    if (starts.some((s) => s.castles.length < CASTLES_PER_TEAM))
+      return;
+    widestGap = gap;
+    best = starts;
+  };
+
+  const extend = (
+    homes: Entity[],
+    candidates: Entity[],
+    gap: number,
+  ) => {
+    if (gap <= widestGap) return;
+    if (homes.length === teams) return settle(homes, gap);
+    candidates.forEach((home, index) =>
+      extend(
+        [...homes, home],
+        candidates
+          .slice(index + 1)
+          .filter(
+            (other) =>
+              separation(home, other) > widestGap &&
+              haveTwoRoutes(home, other),
+          ),
+        Math.min(gap, ...homes.map((h) => separation(h, home))),
+      ),
+    );
+  };
+
+  extend([], shuffle([...world.coast]), Infinity);
+  return best && shuffle(best);
 };

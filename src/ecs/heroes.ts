@@ -2,22 +2,14 @@ import { HERO_ROUNDS, HEROES } from "../heroes";
 import { isPlanning } from "./queries";
 import { TEAMS, type Phase, type Team, type World } from "./world";
 
-const teamHeroes = ({ heroes, teams }: World, team: Team) =>
-  [...heroes]
-    .filter(([token]) => teams.get(token) === team)
-    .map(([, hero]) => hero);
-
-const heroChoices = (world: World, team: Team) => {
-  const finishedRound = world.round - 1;
-  if (!HERO_ROUNDS.includes(finishedRound)) return [];
-  const owned = teamHeroes(world, team);
-  return HEROES.filter((hero) => !owned.includes(hero));
+const heroChoices = ({ round, heroes }: World) => {
+  if (!HERO_ROUNDS.includes(round - 1)) return [];
+  const recruited = [...heroes.values()];
+  return HEROES.filter((hero) => !recruited.includes(hero));
 };
 
 export const availableHeroes = (world: World) =>
-  world.phase === "refresh"
-    ? heroChoices(world, world.activeTeam)
-    : [];
+  world.phase === "refresh" ? heroChoices(world) : [];
 
 const teamsYetToRefresh = (world: World) => {
   const { phase, dominance, activeTeam } = world;
@@ -29,7 +21,7 @@ const teamsYetToRefresh = (world: World) => {
 export const teamPhase = (world: World, team: Team): Phase => {
   if (!isPlanning(world)) return world.phase;
   return teamsYetToRefresh(world).includes(team) &&
-    heroChoices(world, team).length > 0
+    heroChoices(world).length > 0
     ? "refresh"
     : "order";
 };

@@ -50,6 +50,7 @@ export class MapScene extends Scene {
   private readonly world = createWorld();
   private readonly sprites: Sprites = new Map();
   private readonly shadows: Sprites = new Map();
+  private awaitsPlayer = false;
 
   preload() {
     const folders = {
@@ -74,26 +75,26 @@ export class MapScene extends Scene {
     const hud = createHud(this);
     const track = createRoundTrack(this);
 
-    const menu = createMusterMenu(this, (kind) => {
-      musterUnit(this.world, kind);
+    const act = (change: () => void) => {
+      if (!this.awaitsPlayer) return;
+      change();
       refresh();
-    });
+    };
 
-    const picker = createHeroPicker(this, (hero) => {
-      recruitHero(this.world, hero);
-      refresh();
-    });
-
-    const results = createBidResults(this, () => {
-      endTurn(this.world);
-      refresh();
-    });
-
+    const menu = createMusterMenu(this, (kind) =>
+      act(() => musterUnit(this.world, kind)),
+    );
+    const picker = createHeroPicker(this, (hero) =>
+      act(() => recruitHero(this.world, hero)),
+    );
+    const results = createBidResults(this, () =>
+      act(() => endTurn(this.world)),
+    );
     const banner = createBanner(this);
 
     const takeTurn = () => {
       const controller = activeController(this.world);
-      this.input.enabled = controller === "human";
+      this.awaitsPlayer = controller === "human";
       if (controller !== "computer") return;
       const delay = COMPUTER_STEP_DELAY[this.world.phase];
       this.time.delayedCall(delay, () => {
@@ -115,6 +116,8 @@ export class MapScene extends Scene {
       renderHud(this.world, hud);
       this.children.queueDepthSort();
       announceTurn(this.world);
+      if (this.world.announcements.length > 0)
+        this.awaitsPlayer = false;
       playAnnouncements(
         this.world,
         this,
@@ -123,7 +126,7 @@ export class MapScene extends Scene {
         hud,
       ).then(takeTurn);
     };
-    handleInput(this, this.world, hud, refresh);
+    handleInput(this, this.world, hud, act);
     handleHover(this, this.world);
     refresh();
   }

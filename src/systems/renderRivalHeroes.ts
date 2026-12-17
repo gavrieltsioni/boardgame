@@ -21,6 +21,8 @@ export const renderRivalHeroes = (
       ...rivalHeroSlot(rival, slotsTaken[team]++),
       size: SIDEBAR.cardWidth,
       alpha: SIDEBAR.absentAlpha,
-    }).setVisible(rival >= 0);
+    })
+      .setVisible(rival >= 0)
+      .setInteractive();
   }
 };

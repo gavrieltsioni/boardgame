@@ -22,7 +22,6 @@ export const playAnnouncements = async (
   hud: Hud,
 ) => {
   const queue = world.announcements.splice(0);
-  if (queue.length > 0) scene.input.enabled = false;
   const arrivals = queue.map(({ arrival }) =>
     arrival === undefined ? undefined : sprites.get(arrival),
   );

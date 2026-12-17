@@ -20,7 +20,7 @@ export const handleInput = (
   { input, tweens, children }: Scene,
   world: World,
   hud: Hud,
-  refresh: () => void,
+  act: (change: () => void) => void,
 ) => {
   const territoryAt = ({ worldX, worldY }: Pointer) =>
     [...world.outlines.keys()].find((territory) =>
@@ -30,49 +30,53 @@ export const handleInput = (
       }),
     );
 
-  hud.primary.on("pointerup", () => {
-    if (marchOrigin(world) === undefined) endTurn(world);
-    else commitMarch(world);
-    refresh();
-  });
+  hud.primary.on("pointerup", () =>
+    act(() => {
+      if (marchOrigin(world) === undefined) endTurn(world);
+      else commitMarch(world);
+    }),
+  );
 
-  hud.secondary.on("pointerup", () => {
-    if (world.phase === "order") recallOrders(world);
-    else cancelMarch(world);
-    refresh();
-  });
+  hud.secondary.on("pointerup", () =>
+    act(() => {
+      if (world.phase === "order") recallOrders(world);
+      else cancelMarch(world);
+    }),
+  );
 
   const bidWith = (button: GameObjects.Text, change: number) =>
-    button.on("pointerup", () => {
-      changeBid(world, change);
-      refresh();
-    });
+    button.on("pointerup", () =>
+      act(() => changeBid(world, change)),
+    );
   bidWith(hud.bid.lower, -1);
   bidWith(hud.bid.raise, 1);
 
-  input.on("pointerdown", (pointer: Pointer, over: Sprite[]) => {
-    clickBoard(world, {
-      target: over[0]?.getData("entity"),
-      territory: territoryAt(pointer),
-      single: pointer.event.shiftKey,
-    });
-    refresh();
-  });
+  input.on("pointerdown", (pointer: Pointer, over: Sprite[]) =>
+    act(() =>
+      clickBoard(world, {
+        target: over[0]?.getData("entity"),
+        territory: territoryAt(pointer),
+        single: pointer.event.shiftKey,
+      }),
+    ),
+  );
 
-  input.on("dragstart", (_: Pointer, sprite: Sprite) => {
-    world.activeOrder = sprite.getData("entity");
-    refresh();
-  });
+  input.on("dragstart", (_: Pointer, sprite: Sprite) =>
+    act(() => {
+      world.activeOrder = sprite.getData("entity");
+    }),
+  );
 
   input.on("drag", (pointer: Pointer, sprite: Sprite) => {
+    if (world.activeOrder !== sprite.getData("entity")) return;
     tweens.killTweensOf(sprite);
     sprite.setPosition(pointer.worldX, pointer.worldY);
     children.bringToTop(sprite);
   });
 
   input.on("dragend", (pointer: Pointer, sprite: Sprite) => {
+    const order = sprite.getData("entity");
     const territory = territoryAt(pointer);
-    placeOrder(world, sprite.getData("entity"), territory);
-    refresh();
+    act(() => placeOrder(world, order, territory));
   });
 };

@@ -7,7 +7,11 @@ import {
   STARTING_ORDERS,
 } from "../config";
 import { resolvableOrders } from "../ecs/actions";
-import { ordersAt, rivalTeams } from "../ecs/queries";
+import {
+  activeController,
+  ordersAt,
+  rivalTeams,
+} from "../ecs/queries";
 import { perTeam, type Entity, type World } from "../ecs/world";
 import { glideSprite, type Sprites } from "../graphics/glideSprite";
 import {
@@ -97,7 +101,9 @@ export const renderOrders = (
       .setInteractive({ useHandCursor: true });
     scene.input.setDraggable(
       sprite,
-      isViewed && world.phase === "order",
+      isViewed &&
+        world.phase === "order" &&
+        activeController(world) === "human",
     );
   }
 };

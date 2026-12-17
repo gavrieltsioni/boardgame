@@ -1,13 +1,16 @@
 import { availableHeroes } from "../ecs/heroes";
 import { resolvableOrders } from "../ecs/actions";
-import { isPlanning } from "../ecs/queries";
-import type { Phase, World } from "../ecs/world";
+import type { World } from "../ecs/world";
 import { clearBids, resolveBids } from "./bidDominance";
 import { returnOrders } from "./returnOrders";
 
 const finishPlanning = (world: World) => {
   resolveBids(world);
   world.phase = "reveal";
+};
+
+const startActions = (world: World) => {
+  world.phase = "action";
 };
 
 const finishRound = (world: World) => {
@@ -18,27 +21,29 @@ const finishRound = (world: World) => {
   world.phase = "refresh";
 };
 
-const NEXT_STEP: Partial<Record<Phase, Phase>> = {
-  refresh: "order",
-  reveal: "action",
-  action: "extract",
-};
+const STAGES = {
+  order: { first: "refresh", finish: finishPlanning },
+  reveal: { first: "reveal", finish: startActions },
+  extract: { first: "action", finish: finishRound },
+} as const;
 
-const passToNextTeam = (world: World) => {
+const passToNextTeam = (
+  world: World,
+  { first, finish }: (typeof STAGES)[keyof typeof STAGES],
+) => {
   const { dominance, activeTeam } = world;
   const next = dominance[dominance.indexOf(activeTeam) + 1];
-  const wasPlanning = isPlanning(world);
-  if (next) world.phase = wasPlanning ? "refresh" : "reveal";
-  else if (wasPlanning) finishPlanning(world);
-  else finishRound(world);
+  if (next) world.phase = first;
+  else finish(world);
   world.activeTeam = next ?? world.dominance[0];
 };
 
 const passTurn = (world: World) => {
-  const step = NEXT_STEP[world.phase];
+  const { phase } = world;
   world.activeOrder = undefined;
-  if (step) world.phase = step;
-  else passToNextTeam(world);
+  if (phase === "refresh") world.phase = "order";
+  else if (phase === "action") world.phase = "extract";
+  else passToNextTeam(world, STAGES[phase]);
 };
 
 const mustConfirmBids = ({ phase, controllers, activeTeam }: World) =>

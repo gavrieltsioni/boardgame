@@ -1,6 +1,6 @@
 import type { GameObjects } from "phaser";
 import { PIECE_STRENGTH, VICTORY_POINTS_TO_WIN } from "../config";
-import type { PieceKind } from "../ecs/world";
+import type { PieceKind, World } from "../ecs/world";
 import { capitalize } from "./capitalize";
 import type { Description } from "./describeOrder";
 
@@ -16,12 +16,17 @@ export const ICONS = {
     title: "Gold",
     body: "Buys units and dominance, collect it with Extract",
   },
-  dominance: {
-    title: "Dominance",
-    body: "Teams take turns in this order, " +
-      "ranked by all the gold each has ever put in the pot",
-  },
 } satisfies Record<string, Description>;
+
+export const describeDominance = ({
+  dominance,
+  dominancePot,
+}: World): Description => ({
+  title: "Gold in the Dominance Pot",
+  body: dominance
+    .map((team) => `${capitalize(team)}: ${dominancePot[team]}`)
+    .join("\n"),
+});
 
 export const describePiece = (
   kind: PieceKind,

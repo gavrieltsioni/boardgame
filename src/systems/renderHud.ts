@@ -14,6 +14,10 @@ import {
 } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { capitalize } from "../graphics/capitalize";
+import {
+  describeDominance,
+  explain,
+} from "../graphics/describeIcon";
 import type { Hud } from "../graphics/hud";
 import { styleTeamText } from "../graphics/styleTeamText";
 import { describeTurn, turnTitle } from "./describeTurn";
@@ -78,8 +82,9 @@ export const renderHud = (world: World, hud: Hud) => {
     castle.setText(`${victoryPoints(world, team)}`);
     coins.setText(`${gold[team]}`);
   });
+  const standings = describeDominance(world);
   world.dominance.forEach((team, rank) =>
-    hud.dominance[rank].setFillStyle(
+    explain(hud.dominance[rank], standings).setFillStyle(
       isDominanceSettled(world) ? TEAM_COLORS[team] : PANEL_COLOR,
     ),
   );

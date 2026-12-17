@@ -64,15 +64,15 @@ const addDisc = (scene: Scene, x: number) =>
     .setStrokeStyle(2, HIGHLIGHT_COLOR);
 
 const addTeamBadge = (scene: Scene) => ({
-  disc: addDisc(scene, 48),
-  name: addText(scene, 76, BANNER_CENTER, "", 20).setOrigin(0, 0.5),
+  disc: addDisc(scene, 30),
+  name: addText(scene, 56, BANNER_CENTER, "", 20).setOrigin(0, 0.5),
 });
 
 const addDominance = (scene: Scene) => {
   addText(scene, 308, BANNER_CENTER, "Dominance", 20);
   return TEAMS.map((_, index) => {
     const x = 388 + index * 37;
-    const disc = explain(addDisc(scene, x), ICONS.dominance);
+    const disc = addDisc(scene, x);
     addNumber(scene, x, BANNER_CENTER, 18).setText(`${index + 1}`);
     return disc;
   });

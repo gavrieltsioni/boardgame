@@ -1,15 +1,17 @@
 import type { Scene } from "phaser";
 import {
   BANNER_HEIGHT,
+  FINAL_ROUND,
   HIGHLIGHT_COLOR,
   PANEL_COLOR,
   ROUND_TRACK,
   SCREEN,
   TERRITORY_COLOR,
 } from "../config";
+import { HERO_ROUNDS } from "../heroes";
 import { addNumber, addText } from "./addText";
 
-const { width, count, top, spacing, radius } = ROUND_TRACK;
+const { width, top, spacing, radius } = ROUND_TRACK;
 const X = 34 - width;
 const ARROW = 7;
 
@@ -44,19 +46,21 @@ export const createRoundTrack = (scene: Scene) => {
     .setOrigin(0)
     .setFillStyle(PANEL_COLOR);
   addText(scene, -width / 2, -BANNER_HEIGHT / 2, "Round", 20);
-  const heights = Array.from({ length: count }, (_, index) =>
+  const heights = Array.from({ length: FINAL_ROUND }, (_, index) =>
     addNode(scene, index),
   );
   heights.slice(1).forEach((_, index) => addLink(scene, index));
   const marker = scene.add
     .circle(X, roundY(0), radius + 3, TERRITORY_COLOR)
     .setStrokeStyle(3, HIGHLIGHT_COLOR);
-  const nodes = heights.map((y) => ({
-    number: addNumber(scene, X, y, 18),
-    label: addText(scene, X + radius + 10, y, "", 17).setOrigin(
-      0,
-      0.5,
-    ),
-  }));
+  const nodes = heights.map((y, index) => {
+    const round = index + 1;
+    const text = HERO_ROUNDS.includes(round) ? "Hero" : "";
+    const label = addText(scene, X + radius + 10, y, text, 17);
+    return [
+      addNumber(scene, X, y, 18).setText(`${round}`),
+      label.setOrigin(0, 0.5),
+    ];
+  });
   return { marker, nodes };
 };

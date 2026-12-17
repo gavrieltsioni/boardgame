@@ -65,16 +65,15 @@ export const SIDEBAR = {
 };
 export const ROUND_TRACK = {
   width: 120,
-  count: 10,
   top: 24,
-  spacing: 88,
+  spacing: 72,
   radius: 18,
 };
 export const HERO_PICKER = {
-  width: 1204,
-  height: 534,
-  columns: 6,
-  gap: 28,
+  width: 1524,
+  columns: 8,
+  gap: 20,
+  heading: 60,
   scale: 1.4,
 };
 export const BID_RESULTS = { width: 380, height: 470, rowHeight: 50 };
@@ -189,6 +188,7 @@ export const STARTING_ORDERS: Order[] = [
   { kind: "extract", bonus: 0 },
 ];
 
+export const FINAL_ROUND = 12;
 export const VICTORY_POINTS_TO_WIN = 6;
 export const CASTLES_PER_TEAM = 1;
 export const CASTLE_DISTANCE = 2;

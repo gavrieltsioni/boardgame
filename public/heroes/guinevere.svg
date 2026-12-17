@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="3 3 58 58">
+  <defs>
+    <clipPath id="frame"><circle cx="32" cy="32" r="28" /></clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="28" fill="#b5687a" />
+  <g clip-path="url(#frame)" stroke="#2f2a25" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M18 22c-5 12-4 26-1 36l10-6V22zM46 22c5 12 4 26 1 36l-10-6V22z" fill="#9a4a26" />
+    <path d="M4 66c1-13 12-18 28-18s27 5 28 18z" fill="#3f7a56" />
+    <path d="M24 50q8 9 16 0l-3-2h-10z" fill="#f3cfa8" />
+    <path d="M22 22h20v15c0 8-4 12-10 12s-10-4-10-12z" fill="#f3cfa8" />
+    <path d="M29 42q3 2 6 0" fill="none" />
+    <path d="M23 30q4-4 7 0M34 30q3-4 7 0" fill="none" />
+    <path d="M32 31v5" fill="none" stroke="#b98359" />
+    <path d="M18 33c-3-16 4-24 14-24s17 8 14 24q-3-10-14-14-11 4-14 14z" fill="#9a4a26" />
+    <path d="M19 24q13-9 26 0l-1 4q-12-8-24 0z" fill="#f5c52c" />
+    <circle cx="32" cy="20.5" r="2.2" fill="#c8322e" />
+  </g>
+  <g fill="#2f2a25">
+    <circle cx="27" cy="31.500" r="1.500" />
+    <circle cx="37" cy="31.500" r="1.500" />
+  </g>
+  <circle cx="32" cy="32" r="28" fill="none" stroke="#2f2a25" stroke-width="2" />
+</svg>

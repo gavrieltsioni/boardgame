@@ -1,4 +1,8 @@
-import { PLAYER_TEAM, VICTORY_POINTS_TO_WIN } from "../config";
+import {
+  FINAL_ROUND,
+  PLAYER_TEAM,
+  VICTORY_POINTS_TO_WIN,
+} from "../config";
 import {
   TEAMS,
   type Controller,
@@ -93,10 +97,20 @@ export const victoryPoints = (world: World, team: Team) =>
       controllingTeam(world, territory) === team,
   ).length;
 
-export const winningTeam = (world: World) =>
-  TEAMS.find(
-    (team) => victoryPoints(world, team) >= VICTORY_POINTS_TO_WIN,
+const leadingTeam = (world: World) =>
+  world.dominance.reduce((leader, team) =>
+    victoryPoints(world, team) > victoryPoints(world, leader)
+      ? team
+      : leader,
   );
+
+export const winningTeam = (world: World) =>
+  world.round > FINAL_ROUND
+    ? leadingTeam(world)
+    : TEAMS.find(
+        (team) =>
+          victoryPoints(world, team) >= VICTORY_POINTS_TO_WIN,
+      );
 
 export const goldAt = (world: World, territory: Entity) =>
   world.goldDeposits.get(territory) ?? 0;

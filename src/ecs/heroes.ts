@@ -1,3 +1,4 @@
+import { FINAL_ROUND } from "../config";
 import { HERO_ROUNDS, HEROES } from "../heroes";
 import { isPlanning } from "./queries";
 import { TEAMS, type Phase, type Team, type World } from "./world";
@@ -29,4 +30,4 @@ export const teamPhase = (world: World, team: Team): Phase => {
 export const markedRound = (world: World) =>
   TEAMS.some((team) => teamPhase(world, team) === "refresh")
     ? world.round - 1
-    : world.round;
+    : Math.min(world.round, FINAL_ROUND);

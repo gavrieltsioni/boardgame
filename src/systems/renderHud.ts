@@ -56,7 +56,7 @@ export const renderHud = (world: World, hud: Hud) => {
     marchOrigin(world) !== undefined && marched.size === 0;
   const viewer = viewingTeam(world);
   const phase = teamPhase(world, viewer);
-  const isActing = phase === "action";
+  const isActing = phase === "action" || phase === "extract";
   hud.badge.disc.setFillStyle(
     TEAM_COLORS[isActing ? activeTeam : viewer],
   );
@@ -71,15 +71,19 @@ export const renderHud = (world: World, hud: Hud) => {
   );
   hud.resources.gold.setText(`Gold ${gold[viewer]}`);
   rivalTeams(world).forEach((team, rival) => {
-    const { disc, name } = hud.rivals[rival];
+    const { disc, name, castle, gold: coins } = hud.rivals[rival];
     disc.setFillStyle(TEAM_COLORS[team]);
-    name.setText(`${capitalize(team)} Team`);
+    name.setText(capitalize(team));
+    castle.setText(`${victoryPoints(world, team)}`);
+    coins.setText(`${gold[team]}`);
   });
   world.dominance.forEach((team, rank) =>
     hud.dominance[rank].setFillStyle(
       isDominanceSettled(world) ? TEAM_COLORS[team] : PANEL_COLOR,
     ),
   );
+  const turn = world.dominance.indexOf(activeTeam);
+  hud.turnGlow.setX(hud.dominance[turn].x);
   renderBid(world, hud);
   renderVictory(world, hud);
   hud.hint.setText(hint);

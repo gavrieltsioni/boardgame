@@ -1,3 +1,4 @@
+import { victoryPoints } from "../ecs/queries";
 import { perTeam, TEAMS, type World } from "../ecs/world";
 import { shuffle } from "../map/random";
 
@@ -11,7 +12,9 @@ export const changeBid = (world: World, change: number) => {
 export const resolveBids = (world: World) => {
   const { bids, gold } = world;
   world.dominance = shuffle([...TEAMS]).sort(
-    (a, b) => bids[b] - bids[a],
+    (a, b) =>
+      bids[b] - bids[a] ||
+      victoryPoints(world, b) - victoryPoints(world, a),
   );
   for (const team of TEAMS) gold[team] -= bids[team];
 };

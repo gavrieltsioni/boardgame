@@ -24,6 +24,7 @@ export interface Hud {
   phases: Record<PhaseLabel, GameObjects.Text>;
   resources: Record<ResourceKind, GameObjects.Text>;
   victory: GameObjects.Text;
+  turnGlow: GameObjects.Image;
   dominance: GameObjects.Arc[];
   bid: Record<BidPart, GameObjects.Text>;
   hint: GameObjects.Text;
@@ -124,6 +125,9 @@ export const createHud = (scene: Scene): Hud => {
     },
     victory: addText(scene, CENTER, MAP.height / 2, "", 88)
       .setDepth(1),
+    turnGlow: scene.add
+      .image(0, BANNER_CENTER, "glow")
+      .setDisplaySize(64, 64),
     dominance: addDominance(scene),
     bid: addBid(scene),
     hint: addText(scene, CENTER, BANNER_CENTER + 20, "", 16),

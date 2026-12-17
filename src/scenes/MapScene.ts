@@ -28,6 +28,7 @@ import { playComputerStep } from "../systems/playComputerStep";
 import { recruitHero } from "../systems/recruitHero";
 import { renderBidResults } from "../systems/renderBidResults";
 import { renderHeroPicker } from "../systems/renderHeroPicker";
+import { renderHiddenOrders } from "../systems/renderHiddenOrders";
 import { renderHighlights } from "../systems/renderHighlights";
 import { renderHud } from "../systems/renderHud";
 import { renderMusterMenu } from "../systems/renderMusterMenu";
@@ -47,17 +48,20 @@ const TEXTURE_SIZE = {
   height: SHELVED_ORDER_SIZE * 2,
 };
 
+const TOKEN_IMAGES = ["sword", "order-back", "hero-back"];
+
 export class MapScene extends Scene {
   private readonly world = createWorld();
   private readonly sprites: Sprites = new Map();
   private readonly shadows: Sprites = new Map();
   private readonly swords: Sprites = new Map();
+  private readonly backs: Sprites = new Map();
   private awaitsPlayer = false;
 
   preload() {
     const folders = {
       pieces: PIECE_KINDS,
-      orders: [...ORDER_KINDS, "sword"],
+      orders: [...ORDER_KINDS, ...TOKEN_IMAGES],
       resources: [...RESOURCE_KINDS, "home-castle"],
       effects: ["glow"],
       heroes: HEROES.map(({ portrait }) => portrait),
@@ -110,6 +114,12 @@ export class MapScene extends Scene {
       renderHighlights(this.world, highlights);
       renderPieces(this.world, this, this.sprites);
       renderRivalHeroes(this.world, this, this.shadows);
+      renderHiddenOrders(
+        this.world,
+        this,
+        this.backs,
+        this.sprites,
+      );
       renderOrders(this.world, this, this.sprites);
       renderSwords(this.world, this, this.swords);
       renderMusterMenu(this.world, menu, this.sprites);
@@ -125,7 +135,7 @@ export class MapScene extends Scene {
         this.world,
         this,
         banner,
-        this.sprites,
+        [this.backs, this.sprites],
         hud,
       ).then(takeTurn);
     };

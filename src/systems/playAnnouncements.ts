@@ -5,25 +5,29 @@ import { showBanner, type Banner } from "../graphics/banner";
 import type { Sprites } from "../graphics/glideSprite";
 import type { Hud } from "../graphics/hud";
 
+const NOWHERE = -1;
+
 const goldCounter = (
   world: World,
   { rivals, resources }: Hud,
   { team }: Announcement,
 ) => {
   const rival = rivalTeams(world).indexOf(team);
-  return rival < 0 ? resources.gold : rivals[rival].disc;
+  return rival < 0 ? resources.gold : rivals[rival].gold;
 };
 
 export const playAnnouncements = async (
   world: World,
   scene: Scene,
   banner: Banner,
-  sprites: Sprites,
+  layers: Sprites[],
   hud: Hud,
 ) => {
   const queue = world.announcements.splice(0);
   const arrivals = queue.map(({ arrival }) =>
-    arrival === undefined ? undefined : sprites.get(arrival),
+    layers
+      .map((sprites) => sprites.get(arrival ?? NOWHERE))
+      .find((sprite) => sprite !== undefined),
   );
   for (const arrival of arrivals) arrival?.setVisible(false);
   for (const [index, announcement] of queue.entries()) {

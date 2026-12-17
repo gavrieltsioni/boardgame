@@ -138,6 +138,7 @@ export const INVADER_DISTANCE = 46;
 export const PLACED_ORDER_SIZE = 34;
 export const ORDER_SWELL = { scale: 1.2, duration: 600, glow: 1.6 };
 export const SHELVED_ORDER_SIZE = 60;
+export const HIDDEN_HERO_SIZE = 46;
 export const SPENT_ORDER_ALPHA = 0.35;
 export const HERO_CARD = {
   width: 120,

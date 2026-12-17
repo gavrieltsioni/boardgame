@@ -1,4 +1,5 @@
 import { HERO_ROUNDS, HEROES } from "../heroes";
+import { isPlanning } from "./queries";
 import { TEAMS, type Phase, type Team, type World } from "./world";
 
 const teamHeroes = ({ heroes, teams }: World, team: Team) =>
@@ -26,8 +27,7 @@ const teamsYetToRefresh = (world: World) => {
 };
 
 export const teamPhase = (world: World, team: Team): Phase => {
-  const { phase } = world;
-  if (phase !== "refresh" && phase !== "order") return phase;
+  if (!isPlanning(world)) return world.phase;
   return teamsYetToRefresh(world).includes(team) &&
     heroChoices(world, team).length > 0
     ? "refresh"

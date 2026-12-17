@@ -5,6 +5,7 @@ import {
   enemiesAt,
   grantedOrder,
   hasAlliesAt,
+  isSecret,
   ordersAt,
   unitsAt,
 } from "./queries";
@@ -29,8 +30,13 @@ export const totalStrength = (
     .map((unit) => PIECE_STRENGTH[pieces.get(unit)!][stat])
     .reduce((sum, strength) => sum + strength, 0);
 
-const defendingOrders = (world: World, territory: Entity) =>
+const knownOrdersAt = (world: World, territory: Entity) =>
   ordersAt(world, territory).filter(
+    (token) => !isSecret(world, token, world.activeTeam),
+  );
+
+const defendingOrders = (world: World, territory: Entity) =>
+  knownOrdersAt(world, territory).filter(
     (token) =>
       world.teams.get(token) !== world.activeTeam &&
       hasAlliesAt(world, token, territory),
@@ -73,7 +79,7 @@ const supportingOrders = (
   territory: Entity,
 ) =>
   [...world.territories.get(territory)!].flatMap((neighbor) =>
-    ordersAt(world, neighbor).filter(
+    knownOrdersAt(world, neighbor).filter(
       (token) =>
         world.teams.get(token) === team &&
         grantedOrder(world, token, "support") &&

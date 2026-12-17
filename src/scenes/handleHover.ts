@@ -12,14 +12,14 @@ const describeSprite = (
   { pieces, routed, heroes, orders }: World,
   sprite: Sprite,
 ): Description | undefined => {
+  const description = sprite.getData("description");
+  if (description) return description;
   const entity = sprite.getData("entity");
   const piece = pieces.get(entity);
   if (piece) return describePiece(piece, routed.has(entity));
   const hero = sprite.getData("hero") ?? heroes.get(entity);
   const granted = hero?.orders ?? orders.get(entity);
-  return granted
-    ? describeToken(granted, hero)
-    : sprite.getData("description");
+  return granted && describeToken(granted, hero);
 };
 
 export const handleHover = (scene: Scene, world: World) => {

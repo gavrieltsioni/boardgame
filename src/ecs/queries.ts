@@ -22,6 +22,15 @@ export const viewingTeam = (world: World) =>
     ? world.activeTeam
     : PLAYER_TEAM;
 
+export const isPlanning = ({ phase }: World) =>
+  phase === "refresh" || phase === "order";
+
+export const isSecret = (
+  world: World,
+  token: Entity,
+  observer: Team,
+) => isPlanning(world) && world.teams.get(token) !== observer;
+
 export const rivalTeams = (world: World) =>
   TEAMS.filter((team) => team !== viewingTeam(world));
 

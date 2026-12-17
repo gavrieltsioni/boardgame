@@ -9,6 +9,7 @@ import {
 import { PIECE_KINDS, type PieceKind } from "../ecs/world";
 import { addText } from "./addText";
 import { capitalize } from "./capitalize";
+import { describePiece } from "./describeIcon";
 
 const { width, rowHeight, padding, iconSize } = MUSTER_MENU;
 const HEADER = 44;
@@ -33,7 +34,8 @@ const addRow = (
 ) => {
   const back = scene.add
     .rectangle(0, 0, width - padding * 2, rowHeight, TERRITORY_COLOR)
-    .setInteractive({ useHandCursor: true });
+    .setInteractive({ useHandCursor: true })
+    .setData("description", describePiece(kind));
   const figure = scene.add
     .image(-width / 2 + 36, 0, kind)
     .setDisplaySize(iconSize, iconSize);
@@ -58,7 +60,7 @@ const addRow = (
     coin,
     cost,
   ]);
-  return { kind, row, figure, cost };
+  return { kind, row, back, figure, cost };
 };
 
 export const createMusterMenu = (
@@ -77,5 +79,6 @@ export const createMusterMenu = (
   const menu = scene.add
     .container(0, 0, [panel, title, ...rows.map(({ row }) => row)])
     .setDepth(1);
+  for (const { back } of rows) back.setData("anchor", menu);
   return { menu, rows };
 };

@@ -4,6 +4,7 @@ import { TEAMS } from "../ecs/world";
 import { addButton } from "./addButton";
 import { addPopup } from "./addPopup";
 import { addNumber, addText } from "./addText";
+import { explain, ICONS } from "./describeIcon";
 
 const { width, height, rowHeight } = BID_RESULTS;
 const LEFT = 50 - width / 2;
@@ -19,9 +20,10 @@ const addRow = (scene: Scene, rank: number) => {
       .setStrokeStyle(2, HIGHLIGHT_COLOR),
     rank: addNumber(scene, LEFT, y, 18).setText(`${rank + 1}`),
     name: addText(scene, LEFT + 34, y, "", 20).setOrigin(0, 0.5),
-    coin: scene.add
-      .image(RIGHT - 38, y, "gold")
-      .setDisplaySize(30, 30),
+    coin: explain(
+      scene.add.image(RIGHT - 38, y, "gold").setDisplaySize(30, 30),
+      ICONS.gold,
+    ),
     bid: addText(scene, RIGHT, y, "", 22),
   };
 };

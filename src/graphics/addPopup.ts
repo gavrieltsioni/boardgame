@@ -16,7 +16,8 @@ export const addPopup = (
   const { width, height } = size;
   const panel = scene.add
     .rectangle(0, 0, width, height, PANEL_COLOR, 0.95)
-    .setStrokeStyle(3, HIGHLIGHT_COLOR);
+    .setStrokeStyle(3, HIGHLIGHT_COLOR)
+    .setInteractive();
   const heading = addText(scene, 0, 40 - height / 2, title, 26)
     .setColor(BUTTON_COLOR);
   return scene.add

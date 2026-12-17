@@ -11,6 +11,7 @@ import { TEAMS, type ResourceKind } from "../ecs/world";
 import { addButton } from "./addButton";
 import { addNumber, addText } from "./addText";
 import { capitalize } from "./capitalize";
+import { explain, ICONS } from "./describeIcon";
 import { SHELF_CENTER, orderSlot } from "./shelf";
 import { createSidebar } from "./sidebar";
 
@@ -45,7 +46,12 @@ const addCounter = (
   x: number,
   resource: ResourceKind,
 ) => {
-  scene.add.image(x, BANNER_CENTER, resource).setDisplaySize(36, 36);
+  explain(
+    scene.add
+      .image(x, BANNER_CENTER, resource)
+      .setDisplaySize(36, 36),
+    ICONS[resource],
+  );
   return addText(scene, x + 28, BANNER_CENTER, "", 20).setOrigin(
     0,
     0.5,
@@ -66,7 +72,7 @@ const addDominance = (scene: Scene) => {
   addText(scene, 340, BANNER_CENTER, "Dominance", 20);
   return TEAMS.map((_, index) => {
     const x = 420 + index * 42;
-    const disc = addDisc(scene, x);
+    const disc = explain(addDisc(scene, x), ICONS.dominance);
     addNumber(scene, x, BANNER_CENTER, 18).setText(`${index + 1}`);
     return disc;
   });

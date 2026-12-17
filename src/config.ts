@@ -113,6 +113,7 @@ export const MUSTER_MENU = {
   iconSize: 36,
 };
 
+export const HOME_CASTLE_SIZE = 60;
 export const RESOURCE_SIZE = 30;
 export const MOVE_DURATION = 250;
 export const ANNOUNCEMENT_DURATION = 1600;
@@ -160,7 +161,7 @@ export const STARTING_HEROES: Hero[] = [
   },
 ];
 
-export const CASTLES_TO_WIN = 4;
+export const VICTORY_POINTS_TO_WIN = 5;
 export const CASTLES_PER_TEAM = 2;
 export const CASTLE_DISTANCE = 2;
 

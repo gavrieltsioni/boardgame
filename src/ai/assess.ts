@@ -1,6 +1,12 @@
 import { RESOURCE_VALUE } from "../config";
 import { totalStrength } from "../ecs/battles";
-import { alliesAt, enemiesAt } from "../ecs/queries";
+import {
+  alliesAt,
+  enemiesAt,
+  hasCastle,
+  hasGold,
+  homeTeam,
+} from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
 import { distancesFrom } from "../map/distances";
 
@@ -8,11 +14,6 @@ const EXPECTED_MARCH_BONUS = 1;
 
 export const isHeld = (world: World, territory: Entity) =>
   alliesAt(world, territory).length > 0;
-
-export const resourceValue = (world: World, territory: Entity) => {
-  const resource = world.resources.get(territory);
-  return resource ? RESOURCE_VALUE[resource] : 0;
-};
 
 export const threatTo = (world: World, territory: Entity) => {
   const strengths = [...world.territories.get(territory)!]
@@ -24,9 +25,23 @@ export const threatTo = (world: World, territory: Entity) => {
     : 0;
 };
 
+const isSafeHome = (world: World, territory: Entity) =>
+  homeTeam(world, territory) === world.activeTeam &&
+  enemiesAt(world, territory).length === 0 &&
+  threatTo(world, territory) === 0;
+
+export const territoryValue = (world: World, territory: Entity) => {
+  if (isSafeHome(world, territory)) return 0;
+  const { castle, gold } = RESOURCE_VALUE;
+  return (
+    (hasCastle(world, territory) ? castle : 0) +
+    (hasGold(world, territory) ? gold : 0)
+  );
+};
+
 const isGoal = (world: World, territory: Entity) =>
   !isHeld(world, territory) &&
-  (resourceValue(world, territory) > 0 ||
+  (territoryValue(world, territory) > 0 ||
     enemiesAt(world, territory).length > 0);
 
 export const goalDistances = (world: World) =>

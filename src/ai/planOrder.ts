@@ -1,4 +1,4 @@
-import { AI_WEIGHTS } from "../config";
+import { AI_WEIGHTS, RESOURCE_VALUE } from "../config";
 import { totalStrength } from "../ecs/battles";
 import {
   activeOrders,
@@ -9,7 +9,7 @@ import {
   orderableTerritories,
 } from "../ecs/queries";
 import type { Entity, World } from "../ecs/world";
-import { resourceValue, threatTo } from "./assess";
+import { threatTo } from "./assess";
 import { musterScore } from "./planMuster";
 import { planMarch } from "./planMarch";
 
@@ -22,7 +22,7 @@ const extractScore = (
   return extract &&
     isSecured(world, token, territory) &&
     hasGold(world, territory)
-    ? resourceValue(world, territory) * (1 + extract.bonus)
+    ? RESOURCE_VALUE.gold * (1 + extract.bonus)
     : 0;
 };
 

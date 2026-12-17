@@ -1,4 +1,4 @@
-import { CASTLES_TO_WIN, TEAM_COLORS } from "../config";
+import { TEAM_COLORS, VICTORY_POINTS_TO_WIN } from "../config";
 import {
   activeController,
   marchOrigin,
@@ -43,8 +43,10 @@ export const renderHud = (world: World, hud: Hud) => {
   hud.phases.order.setAlpha(phase === "order" ? 1 : 0.35);
   hud.phases.action.setAlpha(phase !== "order" ? 1 : 0.35);
   const viewer = viewingTeam(world);
-  const points = `${victoryPoints(world, viewer)}/${CASTLES_TO_WIN}`;
-  hud.resources.castle.setText(`Victory Points ${points}`);
+  const points = victoryPoints(world, viewer);
+  hud.resources.castle.setText(
+    `Victory Points ${points}/${VICTORY_POINTS_TO_WIN}`,
+  );
   hud.resources.gold.setText(`Gold ${gold[viewer]}`);
   rivalTeams(world).forEach((team, rival) => {
     const { disc, name } = hud.rivals[rival];

@@ -6,7 +6,7 @@ import { shuffle } from "../map/random";
 import {
   goalDistances,
   isHeld,
-  resourceValue,
+  territoryValue,
   threatTo,
 } from "./assess";
 
@@ -57,9 +57,9 @@ export const planMarch = (
   const score = (units: Entity[], destination: Entity) => {
     const abandoned =
       units.length === available.length
-        ? resourceValue(world, origin)
+        ? territoryValue(world, origin)
         : 0;
-    const gained = resourceValue(world, destination) - abandoned;
+    const gained = territoryValue(world, destination) - abandoned;
     const approaches = distance(destination) < distance(origin);
     return (
       gained * AI_WEIGHTS.territory +

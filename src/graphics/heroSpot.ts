@@ -27,9 +27,12 @@ const findObstacles = (world: World, territory: Entity) => {
   const units = unitsAt(world, territory).map(
     (unit) => spots[world.pieces.get(unit)!],
   );
-  return world.resources.has(territory)
-    ? [...units, spots.resource]
-    : units;
+  const { homeCastle, resource } = spots;
+  return [
+    ...units,
+    ...(homeCastle ? [homeCastle] : []),
+    ...(world.resources.has(territory) ? [resource] : []),
+  ];
 };
 
 export const heroSpot = (world: World, territory: Entity): Point => {

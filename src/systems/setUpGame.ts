@@ -13,6 +13,7 @@ import {
 } from "../ecs/world";
 import { findFairStarts, type Start } from "../map/fairStarts";
 import { shuffle } from "../map/random";
+import { findHomeSpots } from "../map/spots";
 import { createUnit } from "./createUnit";
 import { generateTerritories } from "./generateTerritories";
 
@@ -30,6 +31,7 @@ const setUpTeam = (
   { home, castles }: Start,
 ) => {
   world.teams.set(home, team);
+  world.spots.set(home, findHomeSpots(world.outlines.get(home)!));
   world.resources.set(home, "gold");
   for (const castle of castles) world.resources.set(castle, "castle");
   for (const kind of STARTING_ARMY)

@@ -45,7 +45,9 @@ export const RESOURCE_KINDS = ["castle", "gold"] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 
 export type SpotKind = PieceKind | "resource" | "order";
-export type TerritorySpots = Record<SpotKind, Point>;
+export type TerritorySpots = Record<SpotKind, Point> & {
+  homeCastle?: Point;
+};
 
 export interface Announcement {
   territory: Entity;

@@ -4,7 +4,7 @@ import {
   CONTROLLED_COLORS,
   TERRITORY_COLOR,
 } from "../config";
-import { controllingTeam } from "../ecs/queries";
+import { territoryTeam } from "../ecs/queries";
 import type { World } from "../ecs/world";
 import { drawOutline } from "../graphics/drawOutline";
 
@@ -14,7 +14,7 @@ export const renderTerritories = (
 ) => {
   graphics.clear().lineStyle(2, BORDER_COLOR);
   for (const [territory, outline] of world.outlines) {
-    const team = controllingTeam(world, territory);
+    const team = territoryTeam(world, territory);
     graphics.fillStyle(
       team ? CONTROLLED_COLORS[team] : TERRITORY_COLOR,
     );

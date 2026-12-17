@@ -42,7 +42,7 @@ export class MapScene extends Scene {
     const folders = {
       pieces: PIECE_KINDS,
       orders: ORDER_KINDS,
-      resources: RESOURCE_KINDS,
+      resources: [...RESOURCE_KINDS, "home-castle"],
       heroes: STARTING_HEROES.map(({ portrait }) => portrait),
     };
     for (const [folder, kinds] of Object.entries(folders))
